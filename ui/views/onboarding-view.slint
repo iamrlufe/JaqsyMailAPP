@@ -402,14 +402,14 @@ export component OnboardingView inherits Rectangle {
                         primary: root.account-protocol == "jmap";
                         clicked => { root.choose-protocol("jmap"); }
                     }
-                    Button {
-                        horizontal-stretch: 1;
-                        height: root.button-height;
-                        text: @tr("Exchange");
-                        enabled: !root.account-setup-in-progress;
-                        primary: root.account-protocol == "ews";
-                        clicked => { root.choose-protocol("ews"); }
-                    }
+                }
+                // A row of its own: four buttons don't fit a phone.
+                Button {
+                    height: root.button-height;
+                    text: @tr("Exchange");
+                    enabled: !root.account-setup-in-progress;
+                    primary: root.account-protocol == "ews";
+                    clicked => { root.choose-protocol("ews"); }
                 }
                 if root.account-protocol == "ews" : ExchangeFields {
                     enabled: !root.account-setup-in-progress;
