@@ -210,13 +210,10 @@ jobs:
             pulled=true
           fi
           docker logout ghcr.io > /dev/null || true
+          # Jaqsy Mail has no access to Flectar's private sync server image
+          # and hides Flectar Mail Sync, so without the image the tests skip.
           if [ "$pulled" = false ]; then
-            if [ "$FORK_PULL_REQUEST" = true ]; then
-              echo "::warning::A fork can't pull the Jaqsy Mail Sync server image; the end-to-end sync tests skip."
-            else
-              echo "::error::The Jaqsy Mail Sync server image can't be pulled, so the end-to-end sync tests can't run."
-              exit 1
-            fi
+            echo "::warning::Flectar's private sync server image can't be pulled; the end-to-end sync tests skip."
           fi
       - name: Run the default test suite
         run: cargo test --workspace --all-targets --locked

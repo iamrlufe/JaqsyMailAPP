@@ -46,7 +46,7 @@ PLAY_ICON = PROJECT / "fastlane/metadata/android/en-US/images/icon.png"
 # master's. A glyph gradient replaces the white envelope.
 VARIANTS = {
     "graphite": {"background": ("#121214", "#6C6F76")},
-    "light": {"background": ("#E4E4E9", "#FFFFFF"), "glyph": ("#0B7A85", "#2BC4CE")},
+    "light": {"background": ("#E4E4E9", "#FFFFFF"), "glyph": ("#A8842A", "#D9B54F")},
     "blue": {"background": ("#0A4FE0", "#38A1FF")},
     "green": {"background": ("#08814A", "#36C978")},
     "purple": {"background": ("#5A22D4", "#A65CF6")},
@@ -130,11 +130,11 @@ def windows_logos():
     return logos
 
 
-MASTER_STOPS = ('<stop stop-color="#0B7A85"/>', '<stop offset="1" stop-color="#2BC4CE"/>')
-GLYPH_FILL = re.compile(r'(<path d="M[^"]*") fill="white"')
-ANDROID_STOPS = ('android:startColor="#0B7A85"', 'android:endColor="#2BC4CE"')
+MASTER_STOPS = ('<stop stop-color="#0E0E0E"/>', '<stop offset="1" stop-color="#2B2B2B"/>')
+GLYPH_FILL = re.compile(r'(<path d="M[^"]*") fill="#C9A13B"')
+ANDROID_STOPS = ('android:startColor="#0E0E0E"', 'android:endColor="#2B2B2B"')
 ANDROID_GLYPH = re.compile(
-    r'<path\n(\s+)android:fillColor="#FFFFFFFF"\n\s+android:pathData="([^"]*)" />')
+    r'<path\n(\s+)android:fillColor="#FFC9A13B"\n(\s+android:fillType="evenOdd"\n)?\s+android:pathData="([^"]*)" />')
 
 
 def title(name):
@@ -163,7 +163,7 @@ def variant_svg(master, colors, source):
             '</defs>'), source)
         svg, count = GLYPH_FILL.subn(r'\1 fill="url(#glyph)"', svg)
         if count != 2:
-            raise ValueError(f"Expected two white envelope paths in {source}, found {count}")
+            raise ValueError(f"Expected two glyph paths in {source}, found {count}")
     return svg
 
 
@@ -186,7 +186,7 @@ def android_files():
                 indent = match.group(1)
                 inner = indent + "    "
                 return (
-                    f'<path\n{indent}android:pathData="{match.group(2)}">\n'
+                    f'<path\n{match.group(2) or ""}{indent}android:pathData="{match.group(3)}">\n'
                     f'{indent}<aapt:attr name="android:fillColor">\n'
                     f'{inner}<gradient\n'
                     f'{inner}    android:startX="12"\n'
@@ -207,7 +207,7 @@ def android_files():
                 "ic_launcher_foreground.xml")
             drawable, count = ANDROID_GLYPH.subn(gradient, drawable)
             if count != 2:
-                raise ValueError(f"Expected two white envelope paths in ic_launcher_foreground.xml, found {count}")
+                raise ValueError(f"Expected two glyph paths in ic_launcher_foreground.xml, found {count}")
             files[f"drawable/{glyph}.xml"] = drawable
         for directory in ("mipmap-anydpi-v26", "mipmap-anydpi-v33"):
             for shape in ("ic_launcher", "ic_launcher_round"):

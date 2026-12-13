@@ -351,9 +351,8 @@ msgid ""
 "Mail marks it, and nothing it writes goes out until you send it."
 msgstr ""
 
-#: ui/app-icon.slint:19 ui/components/theme-editor.slint:622
-#: ui/app-icon.slint:19 ui/components/theme-editor.slint:622 ui/views/mail-reading-pane.slint:2971
-msgid "Teal"
+#: ui/app-icon.slint:19 ui/components/composer-actions.slint:31
+msgid "Black"
 msgstr ""
 
 #: ui/app-icon.slint:20
@@ -5433,10 +5432,6 @@ msgstr ""
 msgid "Magenta"
 msgstr ""
 
-#: ui/components/composer-actions.slint:31
-msgid "Black"
-msgstr ""
-
 #. Grays for screen readers, numbered away from mid gray.
 #: ui/components/composer-actions.slint:36
 #: ui/components/composer-actions.slint:36
@@ -7753,6 +7748,11 @@ msgstr ""
 #: ui/components/theme-editor.slint:621 ui/components/theme-editor.slint:633 ui/dialogs/settings-dialog.slint:1785
 #: ui/components/theme-editor.slint:621 ui/components/theme-editor.slint:633 ui/dialogs/settings-dialog.slint:1785
 msgid "Default"
+msgstr ""
+
+#: ui/components/theme-editor.slint:622 ui/components/theme-editor.slint:634
+#: ui/components/theme-editor.slint:622 ui/components/theme-editor.slint:634
+msgid "Teal"
 msgstr ""
 
 #: ui/components/theme-editor.slint:625 ui/components/theme-editor.slint:646

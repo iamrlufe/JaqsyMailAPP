@@ -499,7 +499,7 @@ mod tests {
         // Theme cards come first and share some color names.
         let first = radios
             .iter()
-            .rposition(|(label, ..)| label == "Teal")
+            .rposition(|(label, ..)| label == "Black")
             .expect("the app icon picker");
         radios.drain(..first);
         radios.truncate(models::AppIcon::ALL.len());
@@ -548,7 +548,7 @@ mod tests {
         let labels: Vec<_> = choices.iter().map(|(label, ..)| label.as_str()).collect();
         assert_eq!(
             labels,
-            ["Teal", "Graphite", "Light", "Blue", "Green", "Purple"]
+            ["Black", "Graphite", "Light", "Blue", "Green", "Purple"]
         );
         let checked: Vec<_> = choices
             .iter()
