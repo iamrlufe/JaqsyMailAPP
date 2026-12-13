@@ -23,6 +23,10 @@ permissions:
 
 jobs:
   build:
+    # Jaqsy Mail has no Google Play listing yet. Set the repository variable
+    # GOOGLE_PLAY_ENABLED to true once the google-play environment has its
+    # credentials.
+    if: vars.GOOGLE_PLAY_ENABLED == 'true'
     name: Android App Bundle for Google Play
     runs-on: ubuntu-24.04
     # This environment holds only the upload key. Google Play signs the copies

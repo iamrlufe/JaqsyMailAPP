@@ -26,6 +26,10 @@ concurrency:
 
 jobs:
   listing:
+    # Jaqsy Mail has no Google Play listing yet. Set the repository variable
+    # GOOGLE_PLAY_ENABLED to true once the google-play environment has its
+    # credentials.
+    if: vars.GOOGLE_PLAY_ENABLED == 'true'
     name: Google Play store listing
     runs-on: ubuntu-24.04
     environment: google-play
