@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal SMTP sink with STARTTLS + AUTH PLAIN for testing Flectar Mail's send path.
+"""Minimal SMTP sink with STARTTLS + AUTH PLAIN for testing Jaqsy Mail's send path.
 Writes each received message to OUTDIR/<n>.eml. Port 10588."""
 import asyncio, ssl, base64, sys, os
 

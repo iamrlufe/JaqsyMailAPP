@@ -49,7 +49,7 @@ jobs:
     if: inputs.run_quality
     name: Shared quality suite
     uses: ./.github/workflows/quality.yml
-    # Its tests pull the Flectar Mail Sync server image. A called workflow's
+    # Its tests pull the Jaqsy Mail Sync server image. A called workflow's
     # token gets no more than the caller grants here, and GitHub refuses to
     # start a job that asks for more.
     permissions:

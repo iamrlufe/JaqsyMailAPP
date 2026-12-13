@@ -25,7 +25,7 @@ const SAVE_DELAY: Duration = Duration::from_millis(500);
 const READER_POLL: Duration = Duration::from_millis(50);
 const READER_DEADLINE: Duration = Duration::from_secs(10);
 /// Settings pages a tab can reopen: the `settings_tab` values of the UI.
-const SETTINGS_PAGES: [&str; 12] = [
+const SETTINGS_PAGES: [&str; 11] = [
     "General",
     "Accounts",
     "Contacts",
@@ -36,7 +36,6 @@ const SETTINGS_PAGES: [&str; 12] = [
     "Shortcuts",
     "Data",
     "Network",
-    "Services",
     "About",
 ];
 
@@ -2473,12 +2472,12 @@ mod tests {
         assert_eq!(saved.tabs[0].title, "Marketing");
         assert_eq!(
             saved.tabs[0].title_category.as_deref(),
-            Some("FlectarMailAutoMarketing")
+            Some("JaqsyMailAutoMarketing")
         );
         assert_eq!(saved.tabs[0].title_mailbox, None);
         assert_eq!(saved.tabs[1].title_category, None);
         let json = serde_json::to_string(&saved).unwrap();
-        assert!(json.contains(r#""title_category":"FlectarMailAutoMarketing""#));
+        assert!(json.contains(r#""title_category":"JaqsyMailAutoMarketing""#));
         assert_eq!(json.matches("title_category").count(), 1);
         let reloaded = TabStrip::restore(serde_json::from_str(&json).unwrap());
         assert_eq!(titles(&reloaded), titles(&strip));
@@ -2493,14 +2492,14 @@ mod tests {
         assert_eq!(
             read(
                 r#"{"tabs":[{"location":{"workspace":"mail","scope":"Category:5"},
-                    "title":"","title_category":"FlectarMailAutoNews"}]}"#
+                    "title":"","title_category":"JaqsyMailAutoNews"}]}"#
             ),
             MailTitle::Category(Category::News)
         );
         assert_eq!(
             read(
                 r#"{"tabs":[{"location":{"workspace":"mail","scope":"Category:5"},
-                    "title":"Offers","title_category":"FlectarMailAutoOutreach"}]}"#
+                    "title":"Offers","title_category":"JaqsyMailAutoOutreach"}]}"#
             ),
             MailTitle::Text("Offers".into())
         );

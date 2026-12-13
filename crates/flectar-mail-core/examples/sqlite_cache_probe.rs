@@ -293,7 +293,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let path = if let Some(profile_dir) = profile_dir {
         let profile_dir = std::path::PathBuf::from(profile_dir);
         std::fs::create_dir_all(&profile_dir)?;
-        profile_dir.join("flectar-mail.db")
+        profile_dir.join("jaqsy-mail.db")
     } else {
         temp.as_ref().unwrap().path().join("mail.db")
     };

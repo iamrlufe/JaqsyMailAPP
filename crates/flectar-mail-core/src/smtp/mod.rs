@@ -36,7 +36,7 @@ use tokio::time::{Instant, Sleep};
 /// The name the client gives in EHLO. The server records it in the Received
 /// field every recipient sees (RFC 5321 section 4.4), so it is never the
 /// device's own name.
-const EHLO_DOMAIN: &str = "flectar.local";
+const EHLO_DOMAIN: &str = "jaqsy.local";
 
 const SMTP_TIMEOUT: Duration = Duration::from_secs(30);
 /// A connection that moves no bytes for this long has stalled.

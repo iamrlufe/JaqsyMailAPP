@@ -52,7 +52,7 @@ use windows_sys::Win32::System::Threading::{
 
 /// The worker's AppContainer. The same name always gives the same SID, so
 /// files that were opened to it stay open to it.
-const CONTAINER: &str = "Flectar.Mail.PdfPreview";
+const CONTAINER: &str = "Jaqsy.Mail.PdfPreview";
 /// The access the worker needs to its own executable and to PDFium.
 const READ_AND_EXECUTE: u32 = FILE_GENERIC_READ | FILE_GENERIC_EXECUTE;
 

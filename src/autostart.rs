@@ -1,4 +1,4 @@
-//! Start Flectar Mail when the user signs in.
+//! Start Jaqsy Mail when the user signs in.
 //!
 //! The operating system's startup list is the source of truth. Users can also
 //! remove or disable the entry from their desktop settings, Task Manager or
@@ -105,7 +105,7 @@ fn launch_executable() -> io::Result<PathBuf> {
         .any(|component| component.as_os_str() == "AppTranslocation")
     {
         return Err(io::Error::other(
-            "move Flectar Mail to the Applications folder first",
+            "move Jaqsy Mail to the Applications folder first",
         ));
     }
     Ok(executable)
@@ -136,7 +136,7 @@ mod xdg {
         path::{Path, PathBuf},
     };
 
-    const FILE_NAME: &str = "com.flectar.mail.desktop";
+    const FILE_NAME: &str = "kz.jaqsy.mail.desktop";
     /// Records the launched executable without parsing the quoted `Exec` line.
     const EXECUTABLE_KEY: &str = "X-Flectar-Executable";
 
@@ -217,9 +217,9 @@ mod xdg {
         let contents = format!(
             "[Desktop Entry]\n\
              Type=Application\n\
-             Name=Flectar Mail\n\
-             Comment=Start Flectar Mail when you sign in\n\
-             Icon=com.flectar.mail\n\
+             Name=Jaqsy Mail\n\
+             Comment=Start Jaqsy Mail when you sign in\n\
+             Icon=kz.jaqsy.mail\n\
              TryExec={try_exec}\n\
              Exec={exec} {BACKGROUND_ARGUMENT}\n\
              Terminal=false\n\
@@ -335,7 +335,7 @@ mod xdg {
             for disabled in ["Hidden=true", "X-GNOME-Autostart-enabled=false"] {
                 std::fs::write(
                     &path,
-                    format!("[Desktop Entry]\nExec=flectar-mail\n{disabled}\n"),
+                    format!("[Desktop Entry]\nExec=jaqsy-mail\n{disabled}\n"),
                 )
                 .unwrap();
                 let entry = read_from(&path).unwrap().unwrap();
@@ -346,7 +346,7 @@ mod xdg {
             // Keys outside the main group do not describe the entry.
             std::fs::write(
                 &path,
-                "[Desktop Entry]\nExec=flectar-mail\n[Desktop Action x]\nHidden=true\n",
+                "[Desktop Entry]\nExec=jaqsy-mail\n[Desktop Action x]\nHidden=true\n",
             )
             .unwrap();
             assert!(read_from(&path).unwrap().unwrap().enabled);
@@ -421,7 +421,7 @@ mod startup_task {
 
     fn task() -> io::Result<StartupTask> {
         // The TaskId that the Store package manifest declares.
-        Ok(StartupTask::GetAsync(h!("FlectarMailStartup"))?.join()?)
+        Ok(StartupTask::GetAsync(h!("JaqsyMailStartup"))?.join()?)
     }
 
     pub(super) fn read() -> io::Result<Entry> {
@@ -509,7 +509,7 @@ mod registry {
     const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
     const APPROVED_KEY: &str =
         r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-    const VALUE_NAME: &str = "Flectar Mail";
+    const VALUE_NAME: &str = "Jaqsy Mail";
 
     pub(super) fn read() -> io::Result<Option<Entry>> {
         let Some(command) = get_value(RUN_KEY, RRF_RT_REG_SZ)? else {
@@ -645,7 +645,7 @@ mod registry {
 
         #[test]
         fn command_line_round_trips_the_executable() {
-            let executable = Path::new(r"C:\Users\A B\AppData\Local\Programs\Flectar Mail\flectar-mail.exe");
+            let executable = Path::new(r"C:\Users\A B\AppData\Local\Programs\Jaqsy Mail\jaqsy-mail.exe");
             let command = command_line(executable);
             assert_eq!(
                 command.to_str().unwrap(),
@@ -671,7 +671,7 @@ use login_item as imp;
 /// `SMAppService`. macOS lists it under Login Items attributed to Flectar
 /// Mail, may ask the user to approve it, and reports when the user turns it
 /// off there. `scripts/package-macos.sh` installs
-/// `platform/macos/com.flectar.mail.login.plist` into
+/// `platform/macos/kz.jaqsy.mail.login.plist` into
 /// `Contents/Library/LaunchAgents`, so it can only be registered from a
 /// bundle.
 #[cfg(target_os = "macos")]
@@ -682,7 +682,7 @@ mod login_item {
     use objc2_service_management::{SMAppService, SMAppServiceStatus};
     use std::{io, path::Path};
 
-    const AGENT: &str = "com.flectar.mail.login.plist";
+    const AGENT: &str = "kz.jaqsy.mail.login.plist";
 
     fn service() -> Retained<SMAppService> {
         // SAFETY: the name refers to a property list in the bundle's
@@ -776,7 +776,7 @@ mod portal {
         sync::{Mutex, PoisonError},
     };
 
-    const SIGN_IN_REASON: &str = "Start Flectar Mail when you sign in";
+    const SIGN_IN_REASON: &str = "Start Jaqsy Mail when you sign in";
     const BACKGROUND_REASON: &str = "Check for new mail while the window is closed";
 
     /// Every request also rewrites the sign-in entry from the record, so one
@@ -807,7 +807,7 @@ mod portal {
         let request = Background::request()
             .reason(reason)
             .auto_start(auto_start)
-            .command(["flectar-mail", BACKGROUND_ARGUMENT])
+            .command(["jaqsy-mail", BACKGROUND_ARGUMENT])
             .dbus_activatable(false);
         let response =
             tokio::runtime::Handle::current().block_on(async { request.send().await?.response() });

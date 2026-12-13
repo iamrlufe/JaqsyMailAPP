@@ -54,7 +54,7 @@ mod tests {
         );
         assert!(signing.flectar_key);
         // As keytool and Google Cloud show it, and as Microsoft Entra asks
-        // for the redirect msauth://com.flectar.mail/<hash>.
+        // for the redirect msauth://kz.jaqsy.mail/<hash>.
         assert_eq!(
             signing.sha1,
             "45:2F:53:36:78:85:4A:D8:01:68:0F:DF:3E:3B:62:18:35:76:3C:64"

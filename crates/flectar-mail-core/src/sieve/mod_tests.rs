@@ -67,7 +67,7 @@ async fn replies_go_in_the_apps_script_when_nothing_runs() {
     );
     assert_eq!(
         keeper.changes(),
-        ["PUTSCRIPT \"flectar-mail\"", "SETACTIVE \"flectar-mail\""]
+        ["PUTSCRIPT \"jaqsy-mail\"", "SETACTIVE \"jaqsy-mail\""]
     );
     assert_eq!(keeper.active().as_deref(), Some(script::NAME));
     let ours = keeper.script(script::NAME).unwrap();
@@ -92,7 +92,7 @@ async fn replies_go_in_the_apps_script_when_nothing_runs() {
 async fn turning_off_with_nothing_running_activates_nothing() {
     let keeper = Keeper::start(EVERYTHING).await;
     save_to(&keeper, &off(), None).await.unwrap();
-    assert_eq!(keeper.changes(), ["PUTSCRIPT \"flectar-mail\""]);
+    assert_eq!(keeper.changes(), ["PUTSCRIPT \"jaqsy-mail\""]);
     assert_eq!(keeper.active(), None);
     assert_eq!(read_from(&keeper).await, Some(off()));
 }
@@ -206,7 +206,7 @@ async fn a_script_that_runs_the_apps_stays_active() {
     let keeper = Keeper::start(EVERYTHING).await;
     keeper.put(
         "main",
-        "require \"include\";\r\ninclude :personal \"flectar-mail\";\r\ninclude :personal \"filters\";\r\n",
+        "require \"include\";\r\ninclude :personal \"jaqsy-mail\";\r\ninclude :personal \"filters\";\r\n",
         true,
     );
     keeper.put("filters", FILTERS, false);
@@ -214,7 +214,7 @@ async fn a_script_that_runs_the_apps_stays_active() {
         save_to(&keeper, &away(), None).await.unwrap(),
         AutoReplySaved::Done(away())
     );
-    assert_eq!(keeper.changes(), ["PUTSCRIPT \"flectar-mail\""]);
+    assert_eq!(keeper.changes(), ["PUTSCRIPT \"jaqsy-mail\""]);
     assert_eq!(keeper.active().as_deref(), Some("main"));
     assert!(!keeper.script(script::NAME).unwrap().contains("include"));
     assert_eq!(read_from(&keeper).await, Some(away()));

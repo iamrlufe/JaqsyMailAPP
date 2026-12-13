@@ -406,14 +406,14 @@ fn profile_from_before(directory: &std::path::Path) -> Paths {
 
 /// Store `secret` the way every profile named its secrets before.
 fn store_shared(user: &str, secret: &str) {
-    keyring::Entry::new("flectar-mail", user)
+    keyring::Entry::new("jaqsy-mail", user)
         .unwrap()
         .set_password(secret)
         .unwrap();
 }
 
 fn shared_owner() -> String {
-    keyring::Entry::new("flectar-mail", "profile")
+    keyring::Entry::new("jaqsy-mail", "profile")
         .unwrap()
         .get_password()
         .unwrap()
@@ -556,7 +556,7 @@ fn keep_profiles_apart(address: &str) {
 
     // Starting only reads the claim: a keyring that lost it, or hides it while
     // locked, keeps the profile's secrets and isn't written to.
-    let claim = keyring::Entry::new("flectar-mail", "profile").unwrap();
+    let claim = keyring::Entry::new("jaqsy-mail", "profile").unwrap();
     claim.delete_credential().unwrap();
     let after_reset = SystemCredentialStore::for_profile(&only_paths);
     assert_eq!(

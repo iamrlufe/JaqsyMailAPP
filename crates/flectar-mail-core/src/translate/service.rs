@@ -215,7 +215,7 @@ fn client() -> Result<reqwest::Client, TranslationError> {
             builder
                 .connect_timeout(Duration::from_secs(15))
                 .redirect(reqwest::redirect::Policy::none())
-                .user_agent(concat!("Flectar-Mail/", env!("CARGO_PKG_VERSION")))
+                .user_agent(concat!("Jaqsy-Mail/", env!("CARGO_PKG_VERSION")))
         });
     CLIENT
         .get(crate::net::proxy::Owner::App)

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run only in a disposable container of a supported RPM distribution (Fedora,
 # openSUSE or an Enterprise Linux rebuild): installs packages and a test user.
-# Installs Flectar Mail from the signed repository scripts/build-rpm-repo.sh
+# Installs Jaqsy Mail from the signed repository scripts/build-rpm-repo.sh
 # builds, through its published .repo file pointed at the local copy, with
 # package and metadata signature checks on.
 # Usage: bash scripts/test-rpm.sh /absolute/path/rpm-repo /results
@@ -38,12 +38,12 @@ project_dir="$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)"
 repo="$(realpath "${1:?Repository directory is required}")"
 results="$(realpath "${2:?Results directory is required}")"
 mkdir -p "$results"
-if rpm -q flectar-mail; then
-  printf 'Expected a clean container without Flectar Mail installed.\n' >&2
+if rpm -q jaqsy-mail; then
+  printf 'Expected a clean container without Jaqsy Mail installed.\n' >&2
   exit 1
 fi
 # openSUSE's base image has no find, so pick the package with a glob.
-packages=("$repo"/flectar-mail-*."$(uname -m)".rpm)
+packages=("$repo"/jaqsy-mail-*."$(uname -m)".rpm)
 package=${packages[0]}
 test -f "$package"
 
@@ -51,30 +51,30 @@ rpm -qip "$package"
 rpm -qp --requires "$package" | tee "$results/requires.txt"
 # The published .repo file, served from the local copy instead.
 sed -e "s|^baseurl=.*|baseurl=file://$repo|" \
-  -e "s|^gpgkey=.*|gpgkey=file://$repo/RPM-GPG-KEY-flectar-mail|" \
-  "$repo/flectar-mail.repo" >"$results/flectar-mail.repo"
-grep -qx 'gpgcheck=1' "$results/flectar-mail.repo"
-grep -qx 'repo_gpgcheck=1' "$results/flectar-mail.repo"
+  -e "s|^gpgkey=.*|gpgkey=file://$repo/RPM-GPG-KEY-jaqsy-mail|" \
+  "$repo/jaqsy-mail.repo" >"$results/jaqsy-mail.repo"
+grep -qx 'gpgcheck=1' "$results/jaqsy-mail.repo"
+grep -qx 'repo_gpgcheck=1' "$results/jaqsy-mail.repo"
 if [[ "$family" == suse ]]; then
-  cp "$results/flectar-mail.repo" /etc/zypp/repos.d/flectar-mail.repo
-  zypper --non-interactive --gpg-auto-import-keys refresh flectar-mail
+  cp "$results/jaqsy-mail.repo" /etc/zypp/repos.d/jaqsy-mail.repo
+  zypper --non-interactive --gpg-auto-import-keys refresh jaqsy-mail
 else
-  cp "$results/flectar-mail.repo" /etc/yum.repos.d/flectar-mail.repo
+  cp "$results/jaqsy-mail.repo" /etc/yum.repos.d/jaqsy-mail.repo
 fi
 # Resolve dependencies before adding any test tools. Build packages and weak
 # dependencies must not hide missing runtime requirements.
-install_packages flectar-mail
-rpm -V flectar-mail
+install_packages jaqsy-mail
+rpm -V jaqsy-mail
 # Installed through signature checks, by the repository's key.
 # rpmsign signs the header alone on current rpm, the whole package on older.
 rpm -q --queryformat '%|RSAHEADER?{%{RSAHEADER:pgpsig}}:{%|SIGPGP?{%{SIGPGP:pgpsig}}:{(none)}|}|\n' \
-  flectar-mail | tee "$results/signature.txt"
+  jaqsy-mail | tee "$results/signature.txt"
 if grep -q '(none)' "$results/signature.txt"; then
   printf 'Installed an unsigned package.\n' >&2
   exit 1
 fi
-test -x /usr/bin/flectar-mail
-test -f /usr/lib64/flectar-mail/libpdfium.so
+test -x /usr/bin/jaqsy-mail
+test -f /usr/lib64/jaqsy-mail/libpdfium.so
 rpm -qa | sort > "$results/installed-packages.txt"
 
 # Exercise dynamically loaded libraries and the installed PDF worker before
@@ -98,7 +98,7 @@ PY
 useradd --create-home flectar-rpm-test
 chown flectar-rpm-test:flectar-rpm-test "$results"
 runuser -u flectar-rpm-test -- python3 "$project_dir/scripts/test-pdf-preview.py" \
-  /usr/bin/flectar-mail "$results/pdf-preview.png"
+  /usr/bin/jaqsy-mail "$results/pdf-preview.png"
 
 # Enterprise Linux 10 dropped the X server, Xvfb included, and runs X11
 # programs through Xwayland, so it checks Wayland startup only.
@@ -116,13 +116,13 @@ else
   install_packages appstream desktop-file-utils dbus-daemon weston
   x11=0
 fi
-desktop-file-validate /usr/share/applications/com.flectar.mail.desktop
-appstreamcli validate --no-net /usr/share/metainfo/com.flectar.mail.metainfo.xml
+desktop-file-validate /usr/share/applications/kz.jaqsy.mail.desktop
+appstreamcli validate --no-net /usr/share/metainfo/kz.jaqsy.mail.metainfo.xml
 
 # Require an actual rendered frame and a successful exit, rather than treating
 # an application that hangs for 15 seconds as a successful launch.
 startup=(python3 "$project_dir/scripts/benchmark-startup.py"
-  --binary /usr/bin/flectar-mail --rounds 1 --settle-seconds 0 --idle-seconds 1)
+  --binary /usr/bin/jaqsy-mail --rounds 1 --settle-seconds 0 --idle-seconds 1)
 if ((x11)); then
   # Ask for the 24-bit screen desktops use. openSUSE's xvfb-run defaults to an
   # 8-bit one, which softbuffer cannot draw to.
@@ -150,17 +150,17 @@ runuser -u flectar-rpm-test -- env -u DISPLAY \
   XDG_RUNTIME_DIR="$runtime_dir" WAYLAND_DISPLAY=wayland-rpm \
   dbus-run-session -- "${startup[@]}" --output "$results/wayland.json"
 
-remove_packages flectar-mail
+remove_packages jaqsy-mail
 if [[ "$family" == suse ]]; then
-  rm /etc/zypp/repos.d/flectar-mail.repo
+  rm /etc/zypp/repos.d/jaqsy-mail.repo
 else
-  rm /etc/yum.repos.d/flectar-mail.repo
+  rm /etc/yum.repos.d/jaqsy-mail.repo
 fi
-if rpm -q flectar-mail; then exit 1; fi
-test ! -e /usr/bin/flectar-mail
-test ! -e /usr/lib64/flectar-mail
-test ! -e /usr/share/applications/com.flectar.mail.desktop
-test ! -e /usr/share/metainfo/com.flectar.mail.metainfo.xml
+if rpm -q jaqsy-mail; then exit 1; fi
+test ! -e /usr/bin/jaqsy-mail
+test ! -e /usr/lib64/jaqsy-mail
+test ! -e /usr/share/applications/kz.jaqsy.mail.desktop
+test ! -e /usr/share/metainfo/kz.jaqsy.mail.metainfo.xml
 if ((x11)); then
   printf 'RPM installation, PDF rendering, X11/Wayland startup and removal passed.\n'
 else

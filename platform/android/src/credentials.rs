@@ -13,7 +13,7 @@ use std::{
     sync::Mutex,
 };
 
-const KEY_ALIAS: &str = "com.flectar.mail.credentials.v1";
+const KEY_ALIAS: &str = "kz.jaqsy.mail.credentials.v1";
 const FORMAT_PREFIX: &str = "v1";
 const MAX_CREDENTIAL_FILE_BYTES: u64 = 1024 * 1024;
 

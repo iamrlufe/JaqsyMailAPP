@@ -14,7 +14,7 @@ from pathlib import Path
 import re
 import urllib.parse
 
-PACKAGE = "com.flectar.mail"
+PACKAGE = "kz.jaqsy.mail"
 
 
 def certificate_der(pem: str) -> bytes:

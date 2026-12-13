@@ -35,7 +35,7 @@ else
   echo "::notice::No RPM signing key; signing with a throwaway key."
   head -c 32 /dev/urandom | base64 >"$passphrase_file"
   gpg --batch --quiet --pinentry-mode loopback --passphrase-file "$passphrase_file" \
-    --quick-gen-key "Flectar Mail throwaway test key <noreply@flectar.com>" rsa4096 sign 1d
+    --quick-gen-key "Jaqsy Mail throwaway test key <noreply@flectar.com>" rsa4096 sign 1d
 fi
 fingerprint=$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')
 sign_args="--batch --pinentry-mode loopback --passphrase-file $passphrase_file"
@@ -51,7 +51,7 @@ for package in "$@"; do
     "$out/$name" >/dev/null
 done
 
-key="$out/RPM-GPG-KEY-flectar-mail"
+key="$out/RPM-GPG-KEY-jaqsy-mail"
 gpg --batch --armor --export "$fingerprint" >"$key"
 # Check every package against the exported key, in an empty RPM database.
 rpmdb=$(mktemp -d)
@@ -69,13 +69,13 @@ gpg $sign_args --local-user "$fingerprint" --armor --detach-sign "$out/repodata/
 cp "$key" "$out/repodata/repomd.xml.key"
 gpg --batch --verify "$out/repodata/repomd.xml.asc" "$out/repodata/repomd.xml"
 
-cat >"$out/flectar-mail.repo" <<EOF
-[flectar-mail]
-name=Flectar Mail
+cat >"$out/jaqsy-mail.repo" <<EOF
+[jaqsy-mail]
+name=Jaqsy Mail
 baseurl=$repo_url
 enabled=1
 gpgcheck=1
 repo_gpgcheck=1
-gpgkey=$repo_url/RPM-GPG-KEY-flectar-mail
+gpgkey=$repo_url/RPM-GPG-KEY-jaqsy-mail
 EOF
 printf 'Built the repository in %s, signed by %s\n' "$out" "$fingerprint"

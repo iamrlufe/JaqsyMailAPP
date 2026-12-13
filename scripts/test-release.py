@@ -247,7 +247,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(der).hexdigest(), pin)
         # The redirect registered in Entra for Android.
         self.assertEqual(dict(android_certificates.identities(der))["Microsoft redirect URI"],
-                         "msauth://com.flectar.mail/RS9TNniFStgBaA%2FfPjtiGDV2PGQ%3D")
+                         "msauth://kz.jaqsy.mail/RS9TNniFStgBaA%2FfPjtiGDV2PGQ%3D")
         upload_pin = (android / "play-upload-certificate.sha256").read_text()
         self.assertRegex(upload_pin, r"\A[0-9a-f]{64}\n\Z")
         self.assertNotEqual(upload_pin.strip(), pin)
@@ -279,15 +279,15 @@ class ReleaseTests(unittest.TestCase):
             module,
         )
         self.assertIn(f"DEPS file of\n# the {pinned.RELEASE} branch", module)
-        self.assertIn("install -Dm0755 out/Release/libpdfium.so /app/lib/flectar-mail/libpdfium.so", module)
-        for manifest in ("packaging/flatpak/com.flectar.mail.yml", "packaging/flathub/com.flectar.mail.yml"):
+        self.assertIn("install -Dm0755 out/Release/libpdfium.so /app/lib/jaqsy-mail/libpdfium.so", module)
+        for manifest in ("packaging/flatpak/kz.jaqsy.mail.yml", "packaging/flathub/kz.jaqsy.mail.yml"):
             text = (SCRIPTS.parent / manifest).read_text()
             with self.subTest(manifest=manifest):
                 self.assertIn("\nmodules:\n  # PDFium built from source; the app checks the PDF preview against it below.\n  - pdfium.yml\n", text)
-                self.assertIn("      - python3 scripts/test-pdf-preview.py /app/bin/flectar-mail\n", text)
+                self.assertIn("      - python3 scripts/test-pdf-preview.py /app/bin/jaqsy-mail\n", text)
 
     def test_flathub_manifest_follows_the_bundle(self):
-        bundle = (SCRIPTS.parent / "packaging/flatpak/com.flectar.mail.yml").read_text()
+        bundle = (SCRIPTS.parent / "packaging/flatpak/kz.jaqsy.mail.yml").read_text()
         template = flathub.TEMPLATE.read_text()
         # Permissions, runtime and cleanup must not drift between the two.
         # Only the bundle may reach the keyring, to move older credentials.
@@ -321,7 +321,7 @@ class ReleaseTests(unittest.TestCase):
         def modules(text):
             return [line for line in text.split("\nmodules:\n")[1].splitlines() if line.startswith("  - ")]
 
-        self.assertEqual(modules(template), ["  - pdfium.yml", "  - name: flectar-mail"])
+        self.assertEqual(modules(template), ["  - pdfium.yml", "  - name: jaqsy-mail"])
         self.assertEqual(modules(template), modules(bundle))
         self.assertEqual(commands(template), commands(bundle))
         self.assertEqual(environment(template), environment(bundle) - {"FLECTAR_UPDATE_CHECKS"})
@@ -494,11 +494,11 @@ class ReleaseTests(unittest.TestCase):
                 env={**os.environ, "ANDROID_HOME": str(root)}, text=True,
             )
             self.assertIn("Google Android OAuth SHA-1: CE:48:C4:6E:4A:A0:46:EF:00:7C:1F:96:5F:87:97:69:1B:A4:0E:9F", output)
-            self.assertIn("Microsoft redirect URI: msauth://com.flectar.mail/", output)
+            self.assertIn("Microsoft redirect URI: msauth://kz.jaqsy.mail/", output)
 
     def test_android_signing_uses_certificate_not_display_name(self):
         digest = "ab" * 32
-        for subject in ("CN=Flectar Mail Test, O=Android, C=US", "C=US,O=Android,CN=Flectar Mail Test"):
+        for subject in ("CN=Jaqsy Mail Test, O=Android, C=US", "C=US,O=Android,CN=Jaqsy Mail Test"):
             signing = (
                 "Verified using v2 scheme (APK Signature Scheme v2): true\n"
                 "Number of signers: 1\n"
@@ -516,7 +516,7 @@ class ReleaseTests(unittest.TestCase):
                     with self.assertRaises(ValueError):
                         verify_android_signing(signing.replace(": true", ": false"), mode, digest)
         # A plausible release subject cannot make a replacement key trusted.
-        production = signing.replace("CN=Flectar Mail Test", "CN=Flectar").replace(digest, "cd" * 32)
+        production = signing.replace("CN=Jaqsy Mail Test", "CN=Flectar").replace(digest, "cd" * 32)
         with self.assertRaises(ValueError):
             verify_android_signing(production, "production", digest)
 
@@ -524,7 +524,7 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "resources").mkdir()
-            for name in ("com.flectar.mail.desktop", "com.flectar.mail.metainfo.xml"):
+            for name in ("kz.jaqsy.mail.desktop", "kz.jaqsy.mail.metainfo.xml"):
                 shutil.copyfile(SCRIPTS.parent / "resources" / name, root / "resources" / name)
             for version in ("0.2.0-alpha.1", "0.2.0-beta.2", "0.2.0-rc.3", "0.2.0"):
                 with self.subTest(version=version):
@@ -532,10 +532,10 @@ class ReleaseTests(unittest.TestCase):
                     destination = root / version
                     with patch.dict(os.environ, {"SOURCE_DATE_EPOCH": "1767225600"}):
                         stage_linux_metadata(root, destination, arch="aarch64")
-                    desktop = (destination / "usr/share/applications/com.flectar.mail.desktop").read_text()
+                    desktop = (destination / "usr/share/applications/kz.jaqsy.mail.desktop").read_text()
                     self.assertIn(f"X-AppImage-Version={version}\n", desktop)
                     self.assertIn("X-AppImage-Arch=aarch64\n", desktop)
-                    release = ET.parse(destination / "usr/share/metainfo/com.flectar.mail.metainfo.xml").find("./releases/release")
+                    release = ET.parse(destination / "usr/share/metainfo/kz.jaqsy.mail.metainfo.xml").find("./releases/release")
                     self.assertEqual(release.get("version"), version)
                     self.assertEqual(release.get("date"), "2026-01-01")
                     self.assertEqual(release.get("type"), "development" if "-" in version else "stable")
@@ -551,21 +551,21 @@ class ReleaseTests(unittest.TestCase):
                             self.assertEqual(path.read_bytes(), (repeated / path.relative_to(destination)).read_bytes())
                     # A rebuild of the current release keeps its listed date,
                     # and the history keeps every published release.
-                    releases = ET.parse(destination / "usr/share/metainfo/com.flectar.mail.metainfo.xml").findall("./releases/release")
+                    releases = ET.parse(destination / "usr/share/metainfo/kz.jaqsy.mail.metainfo.xml").findall("./releases/release")
                     self.assertEqual(
                         [r.get("version") for r in releases[1:]],
-                        [r.get("version") for r in ET.parse(SCRIPTS.parent / "resources/com.flectar.mail.metainfo.xml").findall("./releases/release")],
+                        [r.get("version") for r in ET.parse(SCRIPTS.parent / "resources/kz.jaqsy.mail.metainfo.xml").findall("./releases/release")],
                     )
                 flatpak = root / f"{version}-flatpak"
                 with patch.dict(os.environ, {"SOURCE_DATE_EPOCH": "1767225600"}):
                     stage_linux_metadata(root, flatpak, flatpak=True)
-                desktop = (flatpak / "usr/share/applications/com.flectar.mail.desktop").read_text()
+                desktop = (flatpak / "usr/share/applications/kz.jaqsy.mail.desktop").read_text()
                 self.assertNotIn("X-AppImage-", desktop)
-            listed = ET.parse(root / "resources/com.flectar.mail.metainfo.xml").find("./releases/release")
+            listed = ET.parse(root / "resources/kz.jaqsy.mail.metainfo.xml").find("./releases/release")
             (root / "Cargo.toml").write_text(f'[package]\nversion = "{listed.get("version")}"\n')
             with patch.dict(os.environ, {"SOURCE_DATE_EPOCH": "1767225600"}):
                 stage_linux_metadata(root, root / "listed", arch="x86_64")
-            releases = ET.parse(root / "listed/usr/share/metainfo/com.flectar.mail.metainfo.xml").findall("./releases/release")
+            releases = ET.parse(root / "listed/usr/share/metainfo/kz.jaqsy.mail.metainfo.xml").findall("./releases/release")
             self.assertEqual(releases[0].get("version"), listed.get("version"))
             self.assertEqual(releases[0].get("date"), listed.get("date"))
             self.assertEqual(len([r for r in releases if r.get("version") == listed.get("version")]), 1)
@@ -573,7 +573,7 @@ class ReleaseTests(unittest.TestCase):
             for arch in (None, "amd64", "arm64"):
                 with self.subTest(arch=arch), self.assertRaisesRegex(ValueError, "architecture"):
                     stage_linux_metadata(root, root / "unnamed", arch=arch)
-            for name in ("com.flectar.mail.desktop", "com.flectar.mail.metainfo.xml"):
+            for name in ("kz.jaqsy.mail.desktop", "kz.jaqsy.mail.metainfo.xml"):
                 self.assertEqual((root / "resources" / name).read_bytes(), (SCRIPTS.parent / "resources" / name).read_bytes())
 
     def test_appimage_integration_keeps_mail_link_arguments(self):
@@ -581,16 +581,16 @@ class ReleaseTests(unittest.TestCase):
         # action passes an empty one; integration only replaces the program.
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            appdir = root / "Flectar Mail.AppDir"
+            appdir = root / "Jaqsy Mail.AppDir"
             stage_linux_metadata(SCRIPTS.parent, appdir, arch="x86_64")
             for icon in (
-                "usr/share/icons/hicolor/512x512/apps/com.flectar.mail.png",
-                "usr/share/icons/hicolor/scalable/apps/com.flectar.mail.svg",
+                "usr/share/icons/hicolor/512x512/apps/kz.jaqsy.mail.png",
+                "usr/share/icons/hicolor/scalable/apps/kz.jaqsy.mail.svg",
             ):
                 (appdir / icon).parent.mkdir(parents=True, exist_ok=True)
                 (appdir / icon).write_text("icon")
             shutil.copyfile(SCRIPTS.parent / "resources/AppRun", appdir / "AppRun")
-            appimage = root / "downloads/Flectar Mail.AppImage"
+            appimage = root / "downloads/Jaqsy Mail.AppImage"
             appimage.parent.mkdir()
             appimage.write_text("appimage")
             home = root / "home"
@@ -600,8 +600,8 @@ class ReleaseTests(unittest.TestCase):
                 capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            installed = home / "Applications/flectar-mail.AppImage"
-            desktop = (home / ".local/share/applications/com.flectar.mail.desktop").read_text()
+            installed = home / "Applications/jaqsy-mail.AppImage"
+            desktop = (home / ".local/share/applications/kz.jaqsy.mail.desktop").read_text()
             exec_lines = [line for line in desktop.splitlines() if line.startswith("Exec=")]
             self.assertEqual(exec_lines, [f'Exec="{installed}" %U', f'Exec="{installed}" mailto:'])
             self.assertIn("MimeType=x-scheme-handler/mailto;\n", desktop)
@@ -628,7 +628,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertIn(f'AppUserModelToastActivatorCLSID: "{installed}"', shortcut)
         self.assertIn(
             rf'Subkey: "Software\Classes\CLSID\{{{{{installed}}}\LocalServer32"; ValueType: string; '
-            rf'ValueName: ""; ValueData: """{{app}}\flectar-mail.exe"" {argument}"',
+            rf'ValueName: ""; ValueData: """{{app}}\jaqsy-mail.exe"" {argument}"',
             installer,
         )
         manifest = ET.parse(root / "platform/windows/msix/AppxManifest.xml.in").getroot()
@@ -675,7 +675,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(entries[(rf"{capabilities}\URLAssociations", "mailto")], prog_id)
         self.assertEqual(
             entries[(rf"Software\Classes\{prog_id}\shell\open\command", "")],
-            rf'""{{app}}\flectar-mail.exe"" {option} ""%1""',
+            rf'""{{app}}\jaqsy-mail.exe"" {option} ""%1""',
         )
 
     def test_linux_package_metadata(self):
@@ -687,9 +687,9 @@ class ReleaseTests(unittest.TestCase):
                 "scripts/build-deb.sh", "scripts/build-appimage.sh",
                 "scripts/stage-linux-metadata.py", "resources/AppRun",
                 "LICENSE", "THIRD_PARTY_NOTICES.md",
-                "resources/com.flectar.mail.desktop", "resources/com.flectar.mail.metainfo.xml",
-                "resources/app-icon/flectar-mail-masked-512.png",
-                "resources/app-icon/flectar-mail-masked.svg",
+                "resources/kz.jaqsy.mail.desktop", "resources/kz.jaqsy.mail.metainfo.xml",
+                "resources/app-icon/jaqsy-mail-masked-512.png",
+                "resources/app-icon/jaqsy-mail-masked.svg",
                 "resources/fonts/google-sans-flex/OFL.txt",
                 "resources/fonts/google-sans-flex/README.md",
                 "resources/debian/source-control.in", "resources/debian/control.in",
@@ -701,7 +701,7 @@ class ReleaseTests(unittest.TestCase):
             shutil.copytree(SCRIPTS.parent / "LICENSES", root / "LICENSES")
             (root / "Cargo.toml").write_text('[package]\nversion = "0.1.0-alpha.1"\n')
             (root / "target/release").mkdir(parents=True)
-            shutil.copyfile("/bin/true", root / "target/release/flectar-mail")
+            shutil.copyfile("/bin/true", root / "target/release/jaqsy-mail")
             # This test checks package metadata using fixture ELFs. Stub only
             # the download/renderer helpers in the disposable checkout; actual
             # native PDF rendering is exercised by the dedicated smoke tests.
@@ -755,7 +755,7 @@ class ReleaseTests(unittest.TestCase):
                 "#!/usr/bin/env python3\n"
                 "import sys\n"
                 "assert sys.argv[1] == '-d'\n"
-                "runpath = '$ORIGIN/../lib' if sys.argv[2].endswith('/usr/bin/flectar-mail') else '$ORIGIN'\n"
+                "runpath = '$ORIGIN/../lib' if sys.argv[2].endswith('/usr/bin/jaqsy-mail') else '$ORIGIN'\n"
                 "print(f' 0x000000000000001d (RUNPATH)            Library runpath: [{runpath}]')\n"
             )
             readelf.chmod(0o755)
@@ -810,15 +810,15 @@ class ReleaseTests(unittest.TestCase):
                         env=environment, capture_output=True, text=True,
                     )
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                    package = root / f"target/deb/flectar-mail_0.1.0~alpha.1_{debian}.deb"
+                    package = root / f"target/deb/jaqsy-mail_0.1.0~alpha.1_{debian}.deb"
                     self.assertTrue(package.is_file())
                     for field, expected in (("Version", "0.1.0~alpha.1"), ("Architecture", debian)):
                         value = subprocess.check_output(["dpkg-deb", "--field", str(package), field], text=True)
                         self.assertEqual(value.strip(), expected)
                     extracted = root / f"extracted-{machine}"
                     subprocess.run(["dpkg-deb", "--extract", str(package), str(extracted)], check=True)
-                    desktop_path = "usr/share/applications/com.flectar.mail.desktop"
-                    metainfo_path = "usr/share/metainfo/com.flectar.mail.metainfo.xml"
+                    desktop_path = "usr/share/applications/kz.jaqsy.mail.desktop"
+                    metainfo_path = "usr/share/metainfo/kz.jaqsy.mail.metainfo.xml"
                     desktop = (extracted / desktop_path).read_text()
                     self.assertIn("X-AppImage-Version=0.1.0-alpha.1\n", desktop)
                     self.assertIn(f"X-AppImage-Arch={machine}\n", desktop)
@@ -847,7 +847,7 @@ library = pathlib.Path(sys.argv[sys.argv.index("--library") + 1])
 assert library.name == "libxkbcommon-x11.so.0"
 for name in ("libxkbcommon-x11.so.0", "libxkbcommon.so.0"):
     shutil.copyfile(library.parent / name, appdir / "usr/lib" / name)
-(appdir / "com.flectar.mail.desktop").symlink_to("usr/share/applications/com.flectar.mail.desktop")
+(appdir / "kz.jaqsy.mail.desktop").symlink_to("usr/share/applications/kz.jaqsy.mail.desktop")
 ''')
                     pack = tools / f"appimagetool-{machine}.AppImage"
                     pack.write_text('''#!/usr/bin/env python3
@@ -861,8 +861,8 @@ appdir, output = map(pathlib.Path, arguments)
 output.write_text(json.dumps({
     "version": os.environ.get("VERSION"),
     "runtime": runtime.read_text(),
-    "desktop": (appdir / "com.flectar.mail.desktop").read_text(),
-    "metainfo": (appdir / "usr/share/metainfo/com.flectar.mail.metainfo.xml").read_text(),
+    "desktop": (appdir / "kz.jaqsy.mail.desktop").read_text(),
+    "metainfo": (appdir / "usr/share/metainfo/kz.jaqsy.mail.metainfo.xml").read_text(),
 }))
 ''')
                     deploy.chmod(0o755)
@@ -887,7 +887,7 @@ output.write_text(json.dumps({
                     self.assertEqual(runs, [
                         ["linuxdeploy", str(unpacked), "1", "patchelf stand-in"], ["appimagetool"],
                     ])
-                    packaged = json.loads((root / "target/appimage/flectar-mail.AppImage").read_text())
+                    packaged = json.loads((root / "target/appimage/jaqsy-mail.AppImage").read_text())
                     # The runtime is always given, never left to appimagetool.
                     self.assertEqual(packaged["runtime"], f"{machine} runtime")
                     self.assertEqual(packaged["version"], "0.1.0-alpha.1")
@@ -904,13 +904,13 @@ output.write_text(json.dumps({
                         json.loads(line)
                         for line in (root / "linux-elf-calls.jsonl").read_text().splitlines()
                     ]
-                    executable = str(root / "target/release/flectar-mail")
+                    executable = str(root / "target/release/jaqsy-mail")
                     self.assertEqual(calls, [
                         ["arch", executable],
-                        ["verify", str(root / "target/deb/debian/flectar-mail")],
+                        ["verify", str(root / "target/deb/debian/jaqsy-mail")],
                         ["arch", executable],
-                        ["verify", str(root / "target/appimage/flectar-mail.AppDir")],
-                        ["verify", str(root / "target/appimage/.flectar-mail.AppImage.new")],
+                        ["verify", str(root / "target/appimage/jaqsy-mail.AppDir")],
+                        ["verify", str(root / "target/appimage/.jaqsy-mail.AppImage.new")],
                     ])
 
                     # Without stand-ins the packager downloads each tool from its
@@ -922,7 +922,7 @@ output.write_text(json.dumps({
                     (tools / f"patchelf-{machine}.tar.gz").write_bytes(b"damaged")
                     stand_ins["PATCHELF"] = str(unpacked)
                     # Reuse the executable rather than count another build.
-                    (root / "target/release/flectar-mail").chmod(0o755)
+                    (root / "target/release/jaqsy-mail").chmod(0o755)
                     downloads = (
                         ("LINUXDEPLOY", rf"linuxdeploy/linuxdeploy/releases/download/[^/]+/linuxdeploy-{machine}\.AppImage"),
                         ("PATCHELF", rf"NixOS/patchelf/releases/download/([^/]+)/patchelf-\1-{machine}\.tar\.gz"),
@@ -1036,7 +1036,7 @@ output.write_text(json.dumps({
             root = Path(directory)
             layout = root / "package/windows"
             (layout / "LICENSES").mkdir(parents=True)
-            for name in ("flectar-mail.exe", "pdfium.dll", "dxcompiler.dll", "LICENSE", "LICENSES/MIT.txt"):
+            for name in ("jaqsy-mail.exe", "pdfium.dll", "dxcompiler.dll", "LICENSE", "LICENSES/MIT.txt"):
                 (layout / name).write_text(name)
             # Stand-ins for the Windows SDK tools record their arguments and
             # keep what they would have packaged.
@@ -1084,13 +1084,13 @@ else:
             for arch in ("x64", "arm64"):
                 result = subprocess.run(
                     [*build, "pack", "--arch", arch, "--version", "1.100.8.0", str(layout),
-                     str(root / f"out/flectar-mail-{arch}.msix")],
+                     str(root / f"out/jaqsy-mail-{arch}.msix")],
                     env=environment, capture_output=True, text=True,
                 )
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
                 self.assertIn("placeholder identity", result.stdout)
-                packaged = keep / f"flectar-mail-{arch}.msix"
-                self.assertEqual((packaged / "flectar-mail.exe").read_text(), "flectar-mail.exe")
+                packaged = keep / f"jaqsy-mail-{arch}.msix"
+                self.assertEqual((packaged / "jaqsy-mail.exe").read_text(), "jaqsy-mail.exe")
                 self.assertEqual((packaged / "dxcompiler.dll").read_text(), "dxcompiler.dll")
                 self.assertTrue((packaged / "LICENSES/MIT.txt").is_file())
                 manifest = ET.parse(packaged / "AppxManifest.xml").getroot()
@@ -1135,20 +1135,20 @@ else:
             autostart = (SCRIPTS.parent / "src/autostart.rs").read_text()
             extension = manifest.find("m:Applications/m:Application/m:Extensions/uap5:Extension", ns)
             self.assertEqual(extension.get("Category"), "windows.startupTask")
-            self.assertEqual(extension.get("Executable"), "flectar-mail.exe")
+            self.assertEqual(extension.get("Executable"), "jaqsy-mail.exe")
             task = extension.find("uap5:StartupTask", ns).get("TaskId")
             self.assertIn(f'h!("{task}")', autostart)
             parameters = extension.get("{http://schemas.microsoft.com/appx/manifest/uap/windows10/10}Parameters")
             self.assertIn(f'BACKGROUND_ARGUMENT: &str = "{parameters}"', autostart)
 
             result = subprocess.run(
-                [*build, "bundle", "--version", "1.100.8.0", str(root / "out/flectar-mail.msixbundle"),
-                 str(root / "out/flectar-mail-x64.msix"), str(root / "out/flectar-mail-arm64.msix")],
+                [*build, "bundle", "--version", "1.100.8.0", str(root / "out/jaqsy-mail.msixbundle"),
+                 str(root / "out/jaqsy-mail-x64.msix"), str(root / "out/jaqsy-mail-arm64.msix")],
                 env=environment, capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertEqual(json.loads((root / "out/flectar-mail.msixbundle").read_text()),
-                             ["flectar-mail-arm64.msix", "flectar-mail-x64.msix"])
+            self.assertEqual(json.loads((root / "out/jaqsy-mail.msixbundle").read_text()),
+                             ["jaqsy-mail-arm64.msix", "jaqsy-mail-x64.msix"])
             bundled = [json.loads(line) for line in calls.read_text().splitlines()][-1]
             self.assertEqual(bundled[:5], ["makeappx", "bundle", "/o", "/bv", "1.100.8.0"])
 
@@ -1215,12 +1215,12 @@ else:
     def test_ios_app_packages_into_an_unsigned_ipa(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            app = root / "FlectarMail.app"
+            app = root / "JaqsyMail.app"
             (app / "Frameworks/PDFium.framework").mkdir(parents=True)
-            (app / "Licenses/Flectar Mail").mkdir(parents=True)
+            (app / "Licenses/Jaqsy Mail").mkdir(parents=True)
             info = {
-                "CFBundleExecutable": "FlectarMail",
-                "CFBundleIdentifier": "com.flectar.mail",
+                "CFBundleExecutable": "JaqsyMail",
+                "CFBundleIdentifier": "kz.jaqsy.mail",
                 "CFBundleShortVersionString": "0.1.0",
                 "CFBundleVersion": "1000008",
                 "MinimumOSVersion": "17.0",
@@ -1228,9 +1228,9 @@ else:
             # Xcode writes the built Info.plist in binary form.
             (app / "Info.plist").write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
             for name, mode in (
-                ("FlectarMail", 0o755),
+                ("JaqsyMail", 0o755),
                 ("Frameworks/PDFium.framework/PDFium", 0o755),
-                ("Licenses/Flectar Mail/LICENSE", 0o644),
+                ("Licenses/Jaqsy Mail/LICENSE", 0o644),
             ):
                 (app / name).write_bytes(name.encode())
                 (app / name).chmod(mode)
@@ -1238,33 +1238,33 @@ else:
             with patch.dict(os.environ, {"SOURCE_DATE_EPOCH": "1767225600"}):
                 ios_release.write_ipa(app, ipa, "0.1.0", "1000008")
                 first = ipa.read_bytes()
-                (app / "FlectarMail").touch()
+                (app / "JaqsyMail").touch()
                 ios_release.write_ipa(app, ipa, "0.1.0", "1000008")
             # The same app always packages into the same IPA.
             self.assertEqual(ipa.read_bytes(), first)
             self.assertEqual(list(root.glob("*.partial")), [])
             with zipfile.ZipFile(ipa) as archive:
                 entries = {entry.filename: entry for entry in archive.infolist()}
-                self.assertEqual(plistlib.loads(archive.read("Payload/FlectarMail.app/Info.plist")), info)
+                self.assertEqual(plistlib.loads(archive.read("Payload/JaqsyMail.app/Info.plist")), info)
             self.assertEqual(sorted(entries), [
                 "Payload/",
-                "Payload/FlectarMail.app/",
-                "Payload/FlectarMail.app/FlectarMail",
-                "Payload/FlectarMail.app/Frameworks/",
-                "Payload/FlectarMail.app/Frameworks/PDFium.framework/",
-                "Payload/FlectarMail.app/Frameworks/PDFium.framework/PDFium",
-                "Payload/FlectarMail.app/Info.plist",
-                "Payload/FlectarMail.app/Licenses/",
-                "Payload/FlectarMail.app/Licenses/Flectar Mail/",
-                "Payload/FlectarMail.app/Licenses/Flectar Mail/LICENSE",
+                "Payload/JaqsyMail.app/",
+                "Payload/JaqsyMail.app/Frameworks/",
+                "Payload/JaqsyMail.app/Frameworks/PDFium.framework/",
+                "Payload/JaqsyMail.app/Frameworks/PDFium.framework/PDFium",
+                "Payload/JaqsyMail.app/Info.plist",
+                "Payload/JaqsyMail.app/JaqsyMail",
+                "Payload/JaqsyMail.app/Licenses/",
+                "Payload/JaqsyMail.app/Licenses/Jaqsy Mail/",
+                "Payload/JaqsyMail.app/Licenses/Jaqsy Mail/LICENSE",
             ])
             # Executables stay executable.
             for name, mode in (
-                ("FlectarMail", 0o755),
+                ("JaqsyMail", 0o755),
                 ("Frameworks/PDFium.framework/PDFium", 0o755),
-                ("Licenses/Flectar Mail/LICENSE", 0o644),
+                ("Licenses/Jaqsy Mail/LICENSE", 0o644),
             ):
-                self.assertEqual(entries[f"Payload/FlectarMail.app/{name}"].external_attr >> 16 & 0o777, mode)
+                self.assertEqual(entries[f"Payload/JaqsyMail.app/{name}"].external_attr >> 16 & 0o777, mode)
             self.assertEqual({entry.date_time for entry in entries.values()}, {(2026, 1, 1, 0, 0, 0)})
 
             # Another identity or version, or a missing executable, is refused.
@@ -1282,10 +1282,10 @@ else:
                     with self.assertRaises(ValueError):
                         ios_release.write_ipa(app, root / "refused.ipa", "0.1.0", "1000008")
             (app / "Info.plist").write_bytes(plistlib.dumps(info))
-            (app / "FlectarMail").chmod(0o644)
+            (app / "JaqsyMail").chmod(0o644)
             with self.assertRaises(ValueError):
                 ios_release.write_ipa(app, root / "refused.ipa", "0.1.0", "1000008")
-            (app / "FlectarMail").chmod(0o755)
+            (app / "JaqsyMail").chmod(0o755)
             # Sideloading tools sign the app; signing material and symbolic
             # links would not survive that.
             for name in ("_CodeSignature", "Frameworks/PDFium.framework/_CodeSignature", "embedded.mobileprovision"):
@@ -1294,7 +1294,7 @@ else:
                     with self.assertRaisesRegex(ValueError, "unsigned"):
                         ios_release.write_ipa(app, root / "refused.ipa", "0.1.0", "1000008")
                     (app / name).rmdir()
-            (app / "Frameworks/link").symlink_to("../FlectarMail")
+            (app / "Frameworks/link").symlink_to("../JaqsyMail")
             with self.assertRaisesRegex(ValueError, "symbolic link"):
                 ios_release.write_ipa(app, root / "refused.ipa", "0.1.0", "1000008")
             (app / "Frameworks/link").unlink()
@@ -1309,7 +1309,7 @@ else:
             (root / "scripts").mkdir()
             for name in ("package-ios.sh", "ios-release.py", "android-version-code.py"):
                 shutil.copyfile(SCRIPTS / name, root / "scripts" / name)
-            (root / "Cargo.toml").write_text('[package]\nname = "flectar-mail"\nversion = "0.1.0-alpha.8"\n')
+            (root / "Cargo.toml").write_text('[package]\nname = "jaqsy-mail"\nversion = "0.1.0-alpha.8"\n')
             tools = root / "bin"
             tools.mkdir()
             calls = root / "calls.log"
@@ -1322,14 +1322,14 @@ with open({str(calls)!r}, "a") as log:
     log.write("xcodebuild " + " ".join(sys.argv[1:]) + "\\n")
 arguments = sys.argv[1:]
 settings = dict(argument.split("=", 1) for argument in arguments if "=" in argument)
-app = Path(arguments[arguments.index("-archivePath") + 1], "Products/Applications/FlectarMail.app")
+app = Path(arguments[arguments.index("-archivePath") + 1], "Products/Applications/JaqsyMail.app")
 (app / "Frameworks/PDFium.framework").mkdir(parents=True)
-for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
+for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
     (app / name).write_bytes(b"binary")
     (app / name).chmod(0o755)
 (app / "Info.plist").write_bytes(plistlib.dumps({{
-    "CFBundleExecutable": "FlectarMail",
-    "CFBundleIdentifier": "com.flectar.mail",
+    "CFBundleExecutable": "JaqsyMail",
+    "CFBundleIdentifier": "kz.jaqsy.mail",
     "CFBundleShortVersionString": settings["MARKETING_VERSION"],
     "CFBundleVersion": settings["CURRENT_PROJECT_VERSION"],
     "MinimumOSVersion": "17.0",
@@ -1346,15 +1346,15 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
                 capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
-            with zipfile.ZipFile(root / "out/flectar-mail-ios-arm64.ipa") as archive:
-                info = plistlib.loads(archive.read("Payload/FlectarMail.app/Info.plist"))
+            with zipfile.ZipFile(root / "out/jaqsy-mail-ios-arm64.ipa") as archive:
+                info = plistlib.loads(archive.read("Payload/JaqsyMail.app/Info.plist"))
             # Prereleases share the numeric version; the build number orders them.
             self.assertEqual(info["CFBundleShortVersionString"], "0.1.0")
             self.assertEqual(info["CFBundleVersion"], str(android_version_code("0.1.0-alpha.8")))
             log = calls.read_text()
             self.assertIn(f"xcodegen generate --spec {root}/platform/ios/project.yml", log)
             self.assertIn("CODE_SIGNING_ALLOWED=NO", log)
-            self.assertIn(f"-archivePath {root}/out/FlectarMail.xcarchive", log)
+            self.assertIn(f"-archivePath {root}/out/JaqsyMail.xcarchive", log)
 
             result = subprocess.run(
                 ["bash", "scripts/package-ios.sh", "signed"], cwd=root,
@@ -1362,7 +1362,7 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
             )
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("must be unsigned", result.stderr)
-            self.assertFalse((root / "signed/flectar-mail-ios-arm64.ipa").exists())
+            self.assertFalse((root / "signed/jaqsy-mail-ios-arm64.ipa").exists())
 
     def test_macos_app_signs_with_the_hardened_runtime(self):
         # Run the real script with stand-ins for the macOS tools.
@@ -1370,7 +1370,7 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
             root = Path(directory)
             for name in (
                 "scripts/package-macos.sh", "platform/macos/Info.plist.in",
-                "platform/macos/com.flectar.mail.login.plist", "platform/macos/flectar-mail.entitlements",
+                "platform/macos/kz.jaqsy.mail.login.plist", "platform/macos/jaqsy-mail.entitlements",
                 "LICENSE", "THIRD_PARTY_NOTICES.md",
                 "resources/fonts/google-sans-flex/OFL.txt", "resources/fonts/google-sans-flex/README.md",
                 "resources/fonts/noto-emoji/OFL.txt", "resources/fonts/noto-emoji/README.md",
@@ -1378,8 +1378,8 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
                 (root / name).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(SCRIPTS.parent / name, root / name)
             shutil.copytree(SCRIPTS.parent / "LICENSES", root / "LICENSES")
-            (root / "Cargo.toml").write_text('[package]\nname = "flectar-mail"\nversion = "0.1.0-beta.1"\n')
-            binary = root / "flectar-mail"
+            (root / "Cargo.toml").write_text('[package]\nname = "jaqsy-mail"\nversion = "0.1.0-beta.1"\n')
+            binary = root / "jaqsy-mail"
             binary.write_bytes(b"binary")
             binary.chmod(0o755)
             calls = root / "calls.jsonl"
@@ -1444,15 +1444,15 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
             command = ["bash", "scripts/package-macos.sh", str(binary), str(root / "out"), "arm64"]
             result = subprocess.run(command, cwd=root, env=environment, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            app = str(root / "out/Flectar Mail.app")
-            entitlements = str(root / "platform/macos/flectar-mail.entitlements")
+            app = str(root / "out/Jaqsy Mail.app")
+            entitlements = str(root / "platform/macos/jaqsy-mail.entitlements")
             log = [json.loads(line) for line in calls.read_text().splitlines()]
             self.assertEqual(log, [
                 ["codesign", "--force", "--sign", "-", f"{app}/Contents/Frameworks/libpdfium.dylib"],
                 ["codesign", "--force", "--options", "runtime", "--entitlements", entitlements, "--sign", "-", app],
                 ["codesign", "--display", "--verbose=2", app],
                 # The PDF worker must still load PDFium under the hardened runtime.
-                ["test-pdf-preview", f"{app}/Contents/MacOS/flectar-mail"],
+                ["test-pdf-preview", f"{app}/Contents/MacOS/jaqsy-mail"],
                 ["codesign", "--verify", "--deep", "--strict", app],
             ])
             # The only exception lets the worker load the ad-hoc signed PDFium.
@@ -1480,21 +1480,21 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
     def write_ios_ipa(path, version, **changes):
         """A minimal IPA of `version`, as scripts/package-ios.sh stamps it."""
         info = {
-            "CFBundleExecutable": "FlectarMail",
-            "CFBundleIdentifier": "com.flectar.mail",
+            "CFBundleExecutable": "JaqsyMail",
+            "CFBundleIdentifier": "kz.jaqsy.mail",
             "CFBundleShortVersionString": version.split("-")[0],
             "CFBundleVersion": str(android_version_code(version)),
             "MinimumOSVersion": "17.0",
-            "NSLocalNetworkUsageDescription": "Flectar Mail connects to mail servers on your local network.",
+            "NSLocalNetworkUsageDescription": "Jaqsy Mail connects to mail servers on your local network.",
             "UILaunchScreen": {},
             **changes,
         }
         path.parent.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(path, "w") as archive:
-            archive.writestr("Payload/FlectarMail.app/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
+            archive.writestr("Payload/JaqsyMail.app/Info.plist", plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
             # A framework's Info.plist is not the app's.
             archive.writestr(
-                "Payload/FlectarMail.app/Frameworks/PDFium.framework/Info.plist",
+                "Payload/JaqsyMail.app/Frameworks/PDFium.framework/Info.plist",
                 plistlib.dumps({"CFBundleIdentifier": "org.pdfium"}),
             )
         return path
@@ -1502,37 +1502,37 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
     def test_ios_source_describes_the_release_ipa(self):
         with tempfile.TemporaryDirectory() as directory:
             ipa = self.write_ios_ipa(Path(directory) / "app.ipa", "0.1.0-beta.1")
-            document = ios_release.source(ipa, "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+            document = ios_release.source(ipa, "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             app = document["apps"][0]
             self.assertEqual(app["versions"], [{
                 "version": "0.1.0",
                 "buildVersion": str(android_version_code("0.1.0-beta.1")),
                 "marketingVersion": "0.1.0-beta.1",
                 "date": "2026-11-20T10:00:00Z",
-                "localizedDescription": "Release notes: https://github.com/flectar/mail/releases/tag/v0.1.0-beta.1",
-                "downloadURL": "https://github.com/flectar/mail/releases/download/v0.1.0-beta.1/flectar-mail-0.1.0-beta.1-ios-arm64.ipa",
+                "localizedDescription": "Release notes: https://github.com/iamrlufe/JaqsyMailAPP/releases/tag/v0.1.0-beta.1",
+                "downloadURL": "https://github.com/iamrlufe/JaqsyMailAPP/releases/download/v0.1.0-beta.1/jaqsy-mail-0.1.0-beta.1-ios-arm64.ipa",
                 "size": ipa.stat().st_size,
                 "sha256": hashlib.sha256(ipa.read_bytes()).hexdigest(),
                 "minOSVersion": "17.0",
             }])
-            self.assertEqual(app["bundleIdentifier"], "com.flectar.mail")
+            self.assertEqual(app["bundleIdentifier"], "kz.jaqsy.mail")
             # The address people add once; the latest release always has it.
             self.assertEqual(
                 document["sourceURL"],
-                "https://github.com/flectar/mail/releases/latest/download/flectar-mail-altstore-source.json",
+                "https://github.com/iamrlufe/JaqsyMailAPP/releases/latest/download/jaqsy-mail-altstore-source.json",
             )
             # AltStore and SideStore refuse apps that ask for a permission
             # their source does not list.
             self.assertEqual(app["appPermissions"], {
                 "entitlements": [],
-                "privacy": {"NSLocalNetworkUsageDescription": "Flectar Mail connects to mail servers on your local network."},
+                "privacy": {"NSLocalNetworkUsageDescription": "Jaqsy Mail connects to mail servers on your local network."},
             })
             # Releases that predate version lists read the newest version here.
             latest = app["versions"][0]
             for key, field in (("version", "version"), ("versionDate", "date"), ("downloadURL", "downloadURL"), ("size", "size")):
                 self.assertEqual(app[key], latest[field])
             # Images come from the release's tag, and exist there.
-            prefix = "https://raw.githubusercontent.com/flectar/mail/v0.1.0-beta.1/"
+            prefix = "https://raw.githubusercontent.com/iamrlufe/JaqsyMailAPP/v0.1.0-beta.1/"
             shots = [shot for device in app["screenshots"].values() for shot in device]
             self.assertTrue(app["screenshots"]["ipad"])
             for address in (document["iconURL"], app["iconURL"], *(shot["imageURL"] for shot in shots), *app["screenshotURLs"]):
@@ -1547,7 +1547,7 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
                 with self.subTest(change=change):
                     self.write_ios_ipa(ipa, "0.1.0-beta.1", **change)
                     with self.assertRaises(ValueError):
-                        ios_release.source(ipa, "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                        ios_release.source(ipa, "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
 
     def test_staging_and_checksums(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1556,36 +1556,36 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
             source.mkdir()
             # Workflow artifacts unpack into folders named after the artifact.
             names = (
-                "flectar-mail-linux-x64/appimage/flectar-mail.AppImage",
-                "flectar-mail-linux-x64/deb/flectar-mail_0.1.0~beta.1_amd64.deb",
-                "flectar-mail-linux-arm64/appimage/flectar-mail.AppImage",
-                "flectar-mail-linux-arm64/deb/flectar-mail_0.1.0~beta.1_arm64.deb",
-                "flectar-mail-rpm-x64/flectar-mail.rpm",
-                "flectar-mail-rpm-arm64/flectar-mail.rpm",
-                "flectar-mail-flatpak-x64/flectar-mail.flatpak",
-                "flectar-mail-flatpak-arm64/flectar-mail.flatpak",
-                "flectar-mail-windows-x64/flectar-mail-windows-x64.zip",
-                "flectar-mail-windows-x64/flectar-mail-windows-x64-setup.exe",
-                "flectar-mail-windows-arm64/flectar-mail-windows-arm64.zip",
-                "flectar-mail-windows-arm64/flectar-mail-windows-arm64-setup.exe",
-                "flectar-mail-macos-arm64/flectar-mail-macos-arm64.zip",
-                "flectar-mail-macos-arm64/flectar-mail-macos-arm64.dmg",
-                "flectar-mail-macos-x64/flectar-mail-macos-x64.zip",
-                "flectar-mail-macos-x64/flectar-mail-macos-x64.dmg",
-                "flectar-mail-ios-arm64/flectar-mail-ios-arm64.ipa",
-                "flectar-mail-android-signed-arm64/flectar-mail.apk",
+                "jaqsy-mail-linux-x64/appimage/jaqsy-mail.AppImage",
+                "jaqsy-mail-linux-x64/deb/jaqsy-mail_0.1.0~beta.1_amd64.deb",
+                "jaqsy-mail-linux-arm64/appimage/jaqsy-mail.AppImage",
+                "jaqsy-mail-linux-arm64/deb/jaqsy-mail_0.1.0~beta.1_arm64.deb",
+                "jaqsy-mail-rpm-x64/jaqsy-mail.rpm",
+                "jaqsy-mail-rpm-arm64/jaqsy-mail.rpm",
+                "jaqsy-mail-flatpak-x64/jaqsy-mail.flatpak",
+                "jaqsy-mail-flatpak-arm64/jaqsy-mail.flatpak",
+                "jaqsy-mail-windows-x64/jaqsy-mail-windows-x64.zip",
+                "jaqsy-mail-windows-x64/jaqsy-mail-windows-x64-setup.exe",
+                "jaqsy-mail-windows-arm64/jaqsy-mail-windows-arm64.zip",
+                "jaqsy-mail-windows-arm64/jaqsy-mail-windows-arm64-setup.exe",
+                "jaqsy-mail-macos-arm64/jaqsy-mail-macos-arm64.zip",
+                "jaqsy-mail-macos-arm64/jaqsy-mail-macos-arm64.dmg",
+                "jaqsy-mail-macos-x64/jaqsy-mail-macos-x64.zip",
+                "jaqsy-mail-macos-x64/jaqsy-mail-macos-x64.dmg",
+                "jaqsy-mail-ios-arm64/jaqsy-mail-ios-arm64.ipa",
+                "jaqsy-mail-android-signed-arm64/jaqsy-mail.apk",
             )
             for name in names:
                 path = source / name
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(name.encode())
-            ipa = self.write_ios_ipa(source / "flectar-mail-ios-arm64/flectar-mail-ios-arm64.ipa", "0.1.0-beta.1")
-            (source / "flectar-mail-linux-x64/startup-benchmark/benchmark.json").parent.mkdir()
-            (source / "flectar-mail-linux-x64/startup-benchmark/benchmark.json").write_text("{}")
+            ipa = self.write_ios_ipa(source / "jaqsy-mail-ios-arm64/jaqsy-mail-ios-arm64.ipa", "0.1.0-beta.1")
+            (source / "jaqsy-mail-linux-x64/startup-benchmark/benchmark.json").parent.mkdir()
+            (source / "jaqsy-mail-linux-x64/startup-benchmark/benchmark.json").write_text("{}")
             dist = root / "dist"
-            prepare(source, dist, "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+            prepare(source, dist, "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             self.assertEqual(len(list(dist.iterdir())), 20)
-            self.assertTrue((dist / "flectar-mail-0.1.0-beta.1-android-arm64.apk").is_file())
+            self.assertTrue((dist / "jaqsy-mail-0.1.0-beta.1-android-arm64.apk").is_file())
             self.assertEqual((dist / ios_release.ipa_name("0.1.0-beta.1")).read_bytes(), ipa.read_bytes())
             # The AltStore source describes the staged IPA and is checksummed
             # like every other download.
@@ -1594,16 +1594,16 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
             self.assertIn(f"  {ios_release.SOURCE_NAME}\n", (dist / "SHA256SUMS").read_text())
             # Each download comes from its own architecture's artifact.
             for download, name in (
-                ("flectar-mail-0.1.0-beta.1-linux-x64.AppImage", names[0]),
-                ("flectar-mail-0.1.0-beta.1-linux-x64.deb", names[1]),
-                ("flectar-mail-0.1.0-beta.1-linux-arm64.AppImage", names[2]),
-                ("flectar-mail-0.1.0-beta.1-linux-arm64.deb", names[3]),
-                ("flectar-mail-0.1.0-beta.1-linux-x64.rpm", names[4]),
-                ("flectar-mail-0.1.0-beta.1-linux-arm64.rpm", names[5]),
-                ("flectar-mail-0.1.0-beta.1-linux-x64.flatpak", names[6]),
-                ("flectar-mail-0.1.0-beta.1-linux-arm64.flatpak", names[7]),
-                ("flectar-mail-0.1.0-beta.1-windows-arm64.zip", names[10]),
-                ("flectar-mail-0.1.0-beta.1-windows-arm64-setup.exe", names[11]),
+                ("jaqsy-mail-0.1.0-beta.1-linux-x64.AppImage", names[0]),
+                ("jaqsy-mail-0.1.0-beta.1-linux-x64.deb", names[1]),
+                ("jaqsy-mail-0.1.0-beta.1-linux-arm64.AppImage", names[2]),
+                ("jaqsy-mail-0.1.0-beta.1-linux-arm64.deb", names[3]),
+                ("jaqsy-mail-0.1.0-beta.1-linux-x64.rpm", names[4]),
+                ("jaqsy-mail-0.1.0-beta.1-linux-arm64.rpm", names[5]),
+                ("jaqsy-mail-0.1.0-beta.1-linux-x64.flatpak", names[6]),
+                ("jaqsy-mail-0.1.0-beta.1-linux-arm64.flatpak", names[7]),
+                ("jaqsy-mail-0.1.0-beta.1-windows-arm64.zip", names[10]),
+                ("jaqsy-mail-0.1.0-beta.1-windows-arm64-setup.exe", names[11]),
             ):
                 self.assertEqual((dist / download).read_bytes(), name.encode())
             for path in dist.iterdir():
@@ -1616,46 +1616,46 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
             missing = source / names[-1]
             missing.unlink()
             with self.assertRaises(ValueError):
-                prepare(source, root / "missing", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "missing", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             self.assertFalse((root / "missing").exists())
             missing.write_bytes(b"")
             with self.assertRaises(ValueError):
-                prepare(source, root / "empty", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "empty", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             missing.write_bytes(b"apk")
             (missing.parent / "copy").mkdir()
             (missing.parent / "copy" / missing.name).write_bytes(b"duplicate")
             with self.assertRaises(ValueError):
-                prepare(source, root / "duplicate", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "duplicate", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             shutil.rmtree(missing.parent / "copy")
 
             # A package in another architecture's artifact does not count.
-            arm_rpm = source / "flectar-mail-rpm-arm64/flectar-mail.rpm"
-            arm_rpm.rename(source / "flectar-mail-rpm-x64/arm64.rpm")
-            with self.assertRaisesRegex(ValueError, "flectar-mail-rpm-arm64/flectar-mail.rpm"):
-                prepare(source, root / "wrong-artifact", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
-            (source / "flectar-mail-rpm-x64/arm64.rpm").rename(arm_rpm)
+            arm_rpm = source / "jaqsy-mail-rpm-arm64/jaqsy-mail.rpm"
+            arm_rpm.rename(source / "jaqsy-mail-rpm-x64/arm64.rpm")
+            with self.assertRaisesRegex(ValueError, "jaqsy-mail-rpm-arm64/jaqsy-mail.rpm"):
+                prepare(source, root / "wrong-artifact", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
+            (source / "jaqsy-mail-rpm-x64/arm64.rpm").rename(arm_rpm)
 
             # An IPA built for another version stops the release before
             # anything is staged.
             self.write_ios_ipa(ipa, "0.1.0-beta.2")
             with self.assertRaisesRegex(ValueError, "CFBundleVersion"):
-                prepare(source, root / "other-ipa", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "other-ipa", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             self.assertFalse((root / "other-ipa").exists())
 
             # Stable releases also require exactly one signed Android APK.
-            for artifact, arch in (("flectar-mail-linux-x64", "amd64"), ("flectar-mail-linux-arm64", "arm64")):
+            for artifact, arch in (("jaqsy-mail-linux-x64", "amd64"), ("jaqsy-mail-linux-arm64", "arm64")):
                 folder = source / artifact / "deb"
-                (folder / f"flectar-mail_0.1.0~beta.1_{arch}.deb").rename(folder / f"flectar-mail_0.1.0_{arch}.deb")
-            self.write_ios_ipa(source / "flectar-mail-ios-arm64/flectar-mail-ios-arm64.ipa", "0.1.0")
+                (folder / f"jaqsy-mail_0.1.0~beta.1_{arch}.deb").rename(folder / f"jaqsy-mail_0.1.0_{arch}.deb")
+            self.write_ios_ipa(source / "jaqsy-mail-ios-arm64/jaqsy-mail-ios-arm64.ipa", "0.1.0")
             stable_dist = root / "stable"
-            prepare(source, stable_dist, "0.1.0", "flectar/mail", "2026-11-20T10:00:00Z")
+            prepare(source, stable_dist, "0.1.0", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             self.assertEqual(len(list(stable_dist.iterdir())), 20)
-            self.assertTrue((stable_dist / "flectar-mail-0.1.0-linux-x64.deb").is_file())
-            self.assertTrue((stable_dist / "flectar-mail-0.1.0-linux-arm64.deb").is_file())
-            self.assertTrue((stable_dist / "flectar-mail-0.1.0-android-arm64.apk").is_file())
+            self.assertTrue((stable_dist / "jaqsy-mail-0.1.0-linux-x64.deb").is_file())
+            self.assertTrue((stable_dist / "jaqsy-mail-0.1.0-linux-arm64.deb").is_file())
+            self.assertTrue((stable_dist / "jaqsy-mail-0.1.0-android-arm64.apk").is_file())
             missing.unlink()
             with self.assertRaises(ValueError):
-                prepare(source, root / "missing-stable", "0.1.0", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "missing-stable", "0.1.0", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
 
     def test_notes_distinguish_android_preview(self):
         for version in ("0.1.0-beta.1", "0.1.0"):
@@ -1665,16 +1665,16 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
         self.assertIn("Apple silicon and Intel", release_assets.release_notes("0.1.0-beta.1"))
         self.assertIn("Linux and Windows on x64 and arm64", release_assets.release_notes("0.1.0-beta.1"))
         self.assertIn("-linux-arm64.rpm", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn("sudo apt install ./flectar-mail-0.1.0-beta.1-linux-x64.deb", release_assets.release_notes("0.1.0-beta.1"))
+        self.assertIn("sudo apt install ./jaqsy-mail-0.1.0-beta.1-linux-x64.deb", release_assets.release_notes("0.1.0-beta.1"))
         self.assertIn("Sideload it with AltStore", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn(ios_release.source_address("flectar/mail"), release_assets.release_notes("0.1.0-beta.1"))
+        self.assertIn(ios_release.source_address("iamrlufe/JaqsyMailAPP"), release_assets.release_notes("0.1.0-beta.1"))
 
     def test_metadata_rejects_stale_android_lockfile(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "platform/android").mkdir(parents=True)
             (root / "Cargo.toml").write_text('[package]\nversion = "0.2.0-beta.1"\n')
-            lock = '[[package]]\nname = "flectar-mail"\nversion = "0.2.0-beta.1"\n'
+            lock = '[[package]]\nname = "jaqsy-mail"\nversion = "0.2.0-beta.1"\n'
             (root / "Cargo.lock").write_text(lock)
             android_lock = root / "platform/android/Cargo.lock"
             android_lock.write_text(lock.replace("0.2.0-beta.1", "0.1.0"))
@@ -1684,7 +1684,7 @@ for name in ("FlectarMail", "Frameworks/PDFium.framework/PDFium"):
             self.assertIn("platform/android/Cargo.lock", result.stderr)
             android_lock.write_text(lock)
             # A tag must head the AppStream release history, which keeps its date.
-            metainfo = root / "resources/com.flectar.mail.metainfo.xml"
+            metainfo = root / "resources/kz.jaqsy.mail.metainfo.xml"
             metainfo.parent.mkdir()
             listing = '<component><releases>{}<release version="0.1.0" date="2026-01-01"/></releases></component>'
             for releases in ("", '<release version="0.2.0-alpha.1" date="2026-02-01"/>'):

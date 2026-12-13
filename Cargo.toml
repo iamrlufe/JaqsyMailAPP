@@ -37,12 +37,12 @@ vello = { path = "crates/vello" }
 jmap-client = { path = "crates/jmap-client" }
 
 [package]
-name = "flectar-mail"
+name = "jaqsy-mail"
 version = "0.1.0-beta.1"
 description = "A native email client built with Rust, Slint, and Blitz"
 license = "AGPL-3.0-only"
-repository = "https://github.com/flectar/mail"
-homepage = "https://flectar.com"
+repository = "https://github.com/iamrlufe/JaqsyMailAPP"
+homepage = "https://jaqsy.kz"
 publish = false
 edition = "2024"
 rust-version = "1.95"
@@ -50,10 +50,13 @@ build = "build.rs"
 autobins = false
 
 [lib]
+# The library keeps its upstream crate name so code shared with Flectar Mail
+# merges cleanly; the package and the executable carry the Jaqsy Mail name.
+name = "flectar_mail"
 path = "src/lib.rs"
 
 [[bin]]
-name = "flectar-mail"
+name = "jaqsy-mail"
 path = "src/desktop.rs"
 
 [features]
@@ -135,7 +138,7 @@ image = { version = "0.25", default-features = false, features = ["gif", "ico", 
 # them in the composer (src/photo_shrink.rs).
 jpeg-decoder = { version = "0.3.2", default-features = false }
 keyboard-types = "0.8"
-# Flectar Mail Sync's pairing QR codes, drawn by the app itself.
+# Jaqsy Mail Sync's pairing QR codes, drawn by the app itself.
 qrcode = { version = "0.14", default-features = false }
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "http2"] }
 # Compares release versions for update notices (src/updates.rs).
@@ -296,13 +299,13 @@ objc2-ui-kit = { version = "0.3", default-features = false, features = ["std", "
 arboard = { version = "3.6", default-features = false, features = ["image-data", "wayland-data-control"] }
 # The same async-io backend for the file chooser portal; see ashpd above.
 rfd = { version = "0.16", default-features = false, features = ["async-std", "xdg-portal"] }
-# The official MCP SDK, for `flectar-mail mcp`. Only that bridge process runs
+# The official MCP SDK, for `jaqsy-mail mcp`. Only that bridge process runs
 # it; the running app answers the bridge over its own small protocol.
 rmcp = { version = "3.10", default-features = false, features = ["server", "transport-io"] }
 
 [package.metadata.appimage]
-icon = "resources/app-icon/flectar-mail-masked-512.png"
-desktop_entry = "resources/com.flectar.mail.desktop"
+icon = "resources/app-icon/jaqsy-mail-masked-512.png"
+desktop_entry = "resources/kz.jaqsy.mail.desktop"
 auto_link = true
 auto_link_exclude_list = [
     "ld-linux*.so*",

@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "FlectarMailAndroid"
+rootProject.name = "JaqsyMailAndroid"
 include(":app")

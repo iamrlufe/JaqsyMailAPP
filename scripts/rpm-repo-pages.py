@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
-INSTALL_GUIDE = "https://github.com/flectar/mail/blob/main/docs/install.md#rpm"
-PROJECT = "https://github.com/flectar/mail"
+INSTALL_GUIDE = "https://github.com/iamrlufe/JaqsyMailAPP/blob/main/docs/install.md#rpm"
+PROJECT = "https://github.com/iamrlufe/JaqsyMailAPP"
 
 STYLE = """\
 :root { color-scheme: light dark; --text: #1f2328; --muted: #59636e; --line: #d1d9e0; --code: #f6f8fa; --link: #0969da; }
@@ -80,7 +80,7 @@ def base_url(repo_file: Path) -> str:
 
 
 def repository_page(repo: Path, fingerprint: str) -> str:
-    repo_file = f"{base_url(repo / 'flectar-mail.repo')}/flectar-mail.repo"
+    repo_file = f"{base_url(repo / 'jaqsy-mail.repo')}/jaqsy-mail.repo"
     files = sorted(p for p in repo.rglob("*") if p.is_file() and p.name != "index.html")
     if not any(p.suffix == ".rpm" for p in files):
         raise SystemExit(f"{repo} holds no RPMs")
@@ -93,32 +93,32 @@ def repository_page(repo: Path, fingerprint: str) -> str:
         )
     url = html.escape(repo_file)
     body = (
-        "<h1>Flectar Mail RPM repository</h1>\n"
-        "<p>Signed packages of Flectar Mail for Fedora, openSUSE and Red Hat Enterprise Linux, "
+        "<h1>Jaqsy Mail RPM repository</h1>\n"
+        "<p>Signed packages of Jaqsy Mail for Fedora, openSUSE and Red Hat Enterprise Linux, "
         "on x86_64 and aarch64. "
         f'The <a href="{INSTALL_GUIDE}">install guide</a> lists the supported releases.</p>\n'
         "<h2>Fedora and Enterprise Linux</h2>\n"
-        f"<pre><code>sudo curl -fsSLo /etc/yum.repos.d/flectar-mail.repo {url}\n"
-        "sudo dnf install flectar-mail</code></pre>\n"
+        f"<pre><code>sudo curl -fsSLo /etc/yum.repos.d/jaqsy-mail.repo {url}\n"
+        "sudo dnf install jaqsy-mail</code></pre>\n"
         "<h2>openSUSE</h2>\n"
-        f"<pre><code>sudo zypper addrepo {url}\nsudo zypper install flectar-mail</code></pre>\n"
+        f"<pre><code>sudo zypper addrepo {url}\nsudo zypper install jaqsy-mail</code></pre>\n"
         "<p>The first install asks you to trust the repository's signing key, "
-        '"Flectar Mail packages". Check that its fingerprint is '
+        '"Jaqsy Mail packages". Check that its fingerprint is '
         f"<code>{html.escape(spaced(fingerprint))}</code> before you accept it.</p>\n"
         "<h2>Files</h2>\n"
         '<table>\n<thead><tr><th scope="col">Name</th><th scope="col">Size</th></tr></thead>\n'
         f"<tbody>\n{''.join(rows)}</tbody>\n</table>\n"
     )
-    return page("Flectar Mail RPM repository", body)
+    return page("Jaqsy Mail RPM repository", body)
 
 
 def site_page() -> str:
     body = (
-        "<h1>Flectar Mail</h1>\n"
-        '<p>This site hosts Flectar Mail\'s <a href="rpm/">RPM repository</a>. '
+        "<h1>Jaqsy Mail</h1>\n"
+        '<p>This site hosts Jaqsy Mail\'s <a href="rpm/">RPM repository</a>. '
         f'Other downloads and the source code are on <a href="{PROJECT}">GitHub</a>.</p>\n'
     )
-    return page("Flectar Mail", body)
+    return page("Jaqsy Mail", body)
 
 
 def main() -> None:

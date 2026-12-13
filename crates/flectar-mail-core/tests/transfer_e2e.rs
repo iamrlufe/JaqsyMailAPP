@@ -120,7 +120,7 @@ async fn mail_moves_between_imap_accounts_with_its_state() {
     // SAFETY: single-threaded test setup, before any threads read the env.
     unsafe { std::env::set_var("FLECTAR_MAIL_TLS_INSECURE", "1") };
     let credentials = std::env::temp_dir().join(format!(
-        "flectar-mail-transfer-creds-{}.json",
+        "jaqsy-mail-transfer-creds-{}.json",
         std::process::id()
     ));
     unsafe { std::env::set_var("FLECTAR_MAIL_CREDENTIALS_INSECURE_FILE", &credentials) };

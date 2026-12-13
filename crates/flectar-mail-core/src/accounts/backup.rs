@@ -10,7 +10,7 @@
 use crate::models::PortableAccountConfig;
 use serde_json::{Map, Value};
 
-pub const FORMAT: &str = "flectar-mail-account-backup";
+pub const FORMAT: &str = "jaqsy-mail-account-backup";
 pub const VERSION: u64 = 2;
 
 /// Parse the `accounts` array of a backup written with format `version`.

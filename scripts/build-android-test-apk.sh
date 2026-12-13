@@ -59,7 +59,7 @@ export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$toolchain/aarch64-linux-andro
 
 # Local development may generate its own key; these APKs are never published.
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-keystore_dir="$data_home/flectar-mail/android"
+keystore_dir="$data_home/jaqsy-mail/android"
 keystore="${FLECTAR_ANDROID_TEST_KEYSTORE:-$keystore_dir/test-signing.keystore}"
 mkdir -p "$keystore_dir"
 
@@ -76,7 +76,7 @@ if [[ ! -f "$keystore" ]]; then
     -storepass android \
     -alias androiddebugkey \
     -keypass android \
-    -dname 'CN=Flectar Mail Test,O=Android,C=US' \
+    -dname 'CN=Jaqsy Mail Test,O=Android,C=US' \
     -keyalg RSA \
     -keysize 2048 \
     -validity 10000
@@ -112,5 +112,5 @@ export FLECTAR_ANDROID_KEY_PASSWORD=android
 gradle_apk="$target_dir/android/gradle/app/outputs/apk/release/app-release.apk"
 artifact_dir="$target_dir/android/release/apk"
 mkdir -p "$artifact_dir"
-cp "$gradle_apk" "$artifact_dir/flectar-mail.apk"
-printf 'Built Google-AuthorizationClient Android package %s\n' "$artifact_dir/flectar-mail.apk"
+cp "$gradle_apk" "$artifact_dir/jaqsy-mail.apk"
+printf 'Built Google-AuthorizationClient Android package %s\n' "$artifact_dir/jaqsy-mail.apk"

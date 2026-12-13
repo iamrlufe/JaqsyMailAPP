@@ -1,4 +1,4 @@
-//! Show the window when the user opens Flectar Mail again from the Dock,
+//! Show the window when the user opens Jaqsy Mail again from the Dock,
 //! Finder or Spotlight.
 //!
 //! macOS does not start a second process for an application that is already
@@ -26,7 +26,7 @@ thread_local! {
 define_class!(
     #[unsafe(super(NSObject))]
     #[thread_kind = MainThreadOnly]
-    #[name = "FlectarMailReopenHandler"]
+    #[name = "JaqsyMailReopenHandler"]
     struct ReopenHandler;
 
     impl ReopenHandler {

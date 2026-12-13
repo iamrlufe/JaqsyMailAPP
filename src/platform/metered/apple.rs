@@ -37,7 +37,7 @@ pub(super) fn watch(changed: impl Fn(bool) + Send + Sync + 'static) {
             return;
         }
         let queue =
-            dispatch_queue_create(c"com.flectar.mail.metered".as_ptr(), std::ptr::null_mut());
+            dispatch_queue_create(c"kz.jaqsy.mail.metered".as_ptr(), std::ptr::null_mut());
         let handler = RcBlock::new(move |path: Path| {
             changed(nw_path_is_expensive(path) || nw_path_is_constrained(path));
         });

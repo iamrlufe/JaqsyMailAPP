@@ -88,7 +88,7 @@ fn note_refusal(error: Option<&NSError>) {
 
 /// The bundle the framework knows the app by (platform/macos/Info.plist.in).
 #[cfg(target_os = "macos")]
-const BUNDLE_ID: &str = "com.flectar.mail";
+const BUNDLE_ID: &str = "kz.jaqsy.mail";
 /// Where a notification keeps what a click on it opens.
 const ROUTE_KEY: &str = "route";
 /// The button sets of mail notifications: the second button archives where
@@ -127,7 +127,7 @@ pub(crate) fn launched_for_click() -> bool {
     false
 }
 
-/// Whether this process runs from the Flectar Mail app bundle.
+/// Whether this process runs from the Jaqsy Mail app bundle.
 #[cfg(target_os = "macos")]
 fn in_app_bundle() -> bool {
     let bundle = NSBundle::mainBundle();
@@ -731,7 +731,7 @@ define_class!(
     // no state.
     #[unsafe(super(NSObject))]
     #[thread_kind = AnyThread]
-    #[name = "FlectarMailNotificationDelegate"]
+    #[name = "JaqsyMailNotificationDelegate"]
     struct Delegate;
 
     unsafe impl NSObjectProtocol for Delegate {}

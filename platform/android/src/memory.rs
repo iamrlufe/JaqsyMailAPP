@@ -2,7 +2,7 @@ use jni::{objects::JClass, sys::jint};
 
 /// `FlectarActivity.onTrimMemory`, with the device's API level.
 #[unsafe(no_mangle)]
-extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeTrimMemory(
+extern "system" fn Java_kz_jaqsy_mail_FlectarActivity_nativeTrimMemory(
     _env: jni::JNIEnv,
     _class: JClass,
     level: jint,

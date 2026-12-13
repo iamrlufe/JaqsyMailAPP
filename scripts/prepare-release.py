@@ -31,24 +31,24 @@ def prepare(source: Path, destination: Path, version: str, repository: str, date
     # Each workflow artifact unpacks into source/<artifact name>.
     packages = (
         # (workflow artifact, package file, download name)
-        ("flectar-mail-linux-x64", "flectar-mail.AppImage", f"flectar-mail-{version}-linux-x64.AppImage"),
-        ("flectar-mail-linux-x64", f"flectar-mail_{deb_version}_amd64.deb", f"flectar-mail-{version}-linux-x64.deb"),
-        ("flectar-mail-linux-arm64", "flectar-mail.AppImage", f"flectar-mail-{version}-linux-arm64.AppImage"),
-        ("flectar-mail-linux-arm64", f"flectar-mail_{deb_version}_arm64.deb", f"flectar-mail-{version}-linux-arm64.deb"),
-        ("flectar-mail-rpm-x64", "flectar-mail.rpm", f"flectar-mail-{version}-linux-x64.rpm"),
-        ("flectar-mail-rpm-arm64", "flectar-mail.rpm", f"flectar-mail-{version}-linux-arm64.rpm"),
-        ("flectar-mail-flatpak-x64", "flectar-mail.flatpak", f"flectar-mail-{version}-linux-x64.flatpak"),
-        ("flectar-mail-flatpak-arm64", "flectar-mail.flatpak", f"flectar-mail-{version}-linux-arm64.flatpak"),
-        ("flectar-mail-windows-x64", "flectar-mail-windows-x64.zip", f"flectar-mail-{version}-windows-x64.zip"),
-        ("flectar-mail-windows-x64", "flectar-mail-windows-x64-setup.exe", f"flectar-mail-{version}-windows-x64-setup.exe"),
-        ("flectar-mail-windows-arm64", "flectar-mail-windows-arm64.zip", f"flectar-mail-{version}-windows-arm64.zip"),
-        ("flectar-mail-windows-arm64", "flectar-mail-windows-arm64-setup.exe", f"flectar-mail-{version}-windows-arm64-setup.exe"),
-        ("flectar-mail-macos-arm64", "flectar-mail-macos-arm64.zip", f"flectar-mail-{version}-macos-arm64.zip"),
-        ("flectar-mail-macos-arm64", "flectar-mail-macos-arm64.dmg", f"flectar-mail-{version}-macos-arm64.dmg"),
-        ("flectar-mail-macos-x64", "flectar-mail-macos-x64.zip", f"flectar-mail-{version}-macos-x64.zip"),
-        ("flectar-mail-macos-x64", "flectar-mail-macos-x64.dmg", f"flectar-mail-{version}-macos-x64.dmg"),
-        ("flectar-mail-ios-arm64", "flectar-mail-ios-arm64.ipa", ios_release.ipa_name(version)),
-        ("flectar-mail-android-signed-arm64", "flectar-mail.apk", f"flectar-mail-{version}-android-arm64.apk"),
+        ("jaqsy-mail-linux-x64", "jaqsy-mail.AppImage", f"jaqsy-mail-{version}-linux-x64.AppImage"),
+        ("jaqsy-mail-linux-x64", f"jaqsy-mail_{deb_version}_amd64.deb", f"jaqsy-mail-{version}-linux-x64.deb"),
+        ("jaqsy-mail-linux-arm64", "jaqsy-mail.AppImage", f"jaqsy-mail-{version}-linux-arm64.AppImage"),
+        ("jaqsy-mail-linux-arm64", f"jaqsy-mail_{deb_version}_arm64.deb", f"jaqsy-mail-{version}-linux-arm64.deb"),
+        ("jaqsy-mail-rpm-x64", "jaqsy-mail.rpm", f"jaqsy-mail-{version}-linux-x64.rpm"),
+        ("jaqsy-mail-rpm-arm64", "jaqsy-mail.rpm", f"jaqsy-mail-{version}-linux-arm64.rpm"),
+        ("jaqsy-mail-flatpak-x64", "jaqsy-mail.flatpak", f"jaqsy-mail-{version}-linux-x64.flatpak"),
+        ("jaqsy-mail-flatpak-arm64", "jaqsy-mail.flatpak", f"jaqsy-mail-{version}-linux-arm64.flatpak"),
+        ("jaqsy-mail-windows-x64", "jaqsy-mail-windows-x64.zip", f"jaqsy-mail-{version}-windows-x64.zip"),
+        ("jaqsy-mail-windows-x64", "jaqsy-mail-windows-x64-setup.exe", f"jaqsy-mail-{version}-windows-x64-setup.exe"),
+        ("jaqsy-mail-windows-arm64", "jaqsy-mail-windows-arm64.zip", f"jaqsy-mail-{version}-windows-arm64.zip"),
+        ("jaqsy-mail-windows-arm64", "jaqsy-mail-windows-arm64-setup.exe", f"jaqsy-mail-{version}-windows-arm64-setup.exe"),
+        ("jaqsy-mail-macos-arm64", "jaqsy-mail-macos-arm64.zip", f"jaqsy-mail-{version}-macos-arm64.zip"),
+        ("jaqsy-mail-macos-arm64", "jaqsy-mail-macos-arm64.dmg", f"jaqsy-mail-{version}-macos-arm64.dmg"),
+        ("jaqsy-mail-macos-x64", "jaqsy-mail-macos-x64.zip", f"jaqsy-mail-{version}-macos-x64.zip"),
+        ("jaqsy-mail-macos-x64", "jaqsy-mail-macos-x64.dmg", f"jaqsy-mail-{version}-macos-x64.dmg"),
+        ("jaqsy-mail-ios-arm64", "jaqsy-mail-ios-arm64.ipa", ios_release.ipa_name(version)),
+        ("jaqsy-mail-android-signed-arm64", "jaqsy-mail.apk", f"jaqsy-mail-{version}-android-arm64.apk"),
     )
     # Validate every input before copying anything; unrelated benchmark files
     # are intentionally excluded from the public downloads.
@@ -88,7 +88,7 @@ def release_notes(version: str) -> str:
         "silicon and Intel. Linux testers can choose AppImage, Debian, RPM, or "
         "Flatpak on either architecture.\n\n"
         "The Debian packages need Debian 12 or later, or Ubuntu 22.04 or later. "
-        f"Install one with `sudo apt install ./flectar-mail-{version}-linux-x64.deb` "
+        f"Install one with `sudo apt install ./jaqsy-mail-{version}-linux-x64.deb` "
         "(or `-linux-arm64.deb`).\n\n"
         "The RPMs support Fedora 43 and 44, openSUSE Tumbleweed and Leap 16.0, and "
         "Red Hat Enterprise Linux 10 and its rebuilds, on x86_64 and aarch64. Each "
@@ -96,7 +96,7 @@ def release_notes(version: str) -> str:
         "them, including PDF rendering and startup. They are signed, and the "
         "repository at https://flectar.github.io/mail/rpm/ serves the same files "
         "and keeps them updated; docs/install.md has the commands. To install a "
-        f"download directly, use `sudo dnf install ./flectar-mail-{version}-linux-x64.rpm` "
+        f"download directly, use `sudo dnf install ./jaqsy-mail-{version}-linux-x64.rpm` "
         "(or `-linux-arm64.rpm`), or `sudo zypper install` on openSUSE; if a graphical "
         "installer reports a conflict, this command shows the dependency details.\n\n"
         "Gmail and Outlook sign-in require a bundled OAuth registration or your own "
@@ -112,9 +112,9 @@ def release_notes(version: str) -> str:
         "records signed build-provenance attestations.\n\n"
         "The iOS app (iOS 17 or later) is unsigned. Sideload it with AltStore, "
         "SideStore, or Sideloadly, which sign it with your Apple ID; see "
-        "https://github.com/flectar/mail/blob/main/docs/install.md#ios. In AltStore "
+        "https://github.com/iamrlufe/JaqsyMailAPP/blob/main/docs/install.md#ios. In AltStore "
         "or SideStore, add the source "
-        f"{ios_release.source_address('flectar/mail')} to receive updates.\n\n"
+        f"{ios_release.source_address('iamrlufe/JaqsyMailAPP')} to receive updates.\n\n"
         + android
     )
 

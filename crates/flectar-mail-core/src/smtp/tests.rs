@@ -345,7 +345,7 @@ async fn ehlo_never_names_the_device() {
     .await;
     // The server writes the name into the Received field every recipient
     // sees.
-    assert_eq!(ehlo.recv().await.unwrap(), "EHLO flectar.local\r\n");
+    assert_eq!(ehlo.recv().await.unwrap(), "EHLO jaqsy.local\r\n");
 }
 
 /// A note for the end of a message, which records that it ran, after

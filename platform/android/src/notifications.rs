@@ -38,9 +38,9 @@ pub(super) struct AndroidNotifications {
 
 static HOST: OnceLock<Arc<AndroidNotifications>> = OnceLock::new();
 
-const NOTIFICATIONS: &str = "com.flectar.mail.Notifications";
-const MAIL_CHECKS: &str = "com.flectar.mail.MailChecks";
-const REMINDERS: &str = "com.flectar.mail.Reminders";
+const NOTIFICATIONS: &str = "kz.jaqsy.mail.Notifications";
+const MAIL_CHECKS: &str = "kz.jaqsy.mail.MailChecks";
+const REMINDERS: &str = "kz.jaqsy.mail.Reminders";
 
 impl AndroidNotifications {
     /// The process's service, made from `context`, any Context of the app,
@@ -197,7 +197,7 @@ impl AndroidNotifications {
         match shown {
             Ok(true) => Ok(()),
             Ok(false) => Err(Failure::Unavailable(
-                "notifications are off for Flectar Mail".into(),
+                "notifications are off for Jaqsy Mail".into(),
             )),
             Err(error) => Err(Failure::Retry(error)),
         }
@@ -497,7 +497,7 @@ fn background_services(env: &mut JNIEnv, context: &JObject) -> Result<EngineServ
 
 /// The activity came to the front.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeResumed(
+pub extern "system" fn Java_kz_jaqsy_mail_FlectarActivity_nativeResumed(
     _env: JNIEnv,
     _class: JClass,
 ) {
@@ -506,7 +506,7 @@ pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeResumed(
 
 /// The activity left the front.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativePaused(
+pub extern "system" fn Java_kz_jaqsy_mail_FlectarActivity_nativePaused(
     _env: JNIEnv,
     _class: JClass,
 ) {
@@ -516,7 +516,7 @@ pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativePaused(
 /// A tap on a notification: open what it is about once the mail store is
 /// open.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeNotificationOpened(
+pub extern "system" fn Java_kz_jaqsy_mail_FlectarActivity_nativeNotificationOpened(
     mut env: JNIEnv,
     _class: JClass,
     request: JString,
@@ -535,7 +535,7 @@ pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeNotificationO
 
 /// The user answered the permission dialog, or Android answered for them.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeNotificationPermissionAnswered(
+pub extern "system" fn Java_kz_jaqsy_mail_FlectarActivity_nativeNotificationPermissionAnswered(
     _env: JNIEnv,
     _class: JClass,
 ) {
@@ -550,7 +550,7 @@ pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeNotificationP
 
 /// A button on a notification: returns once its action is saved.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_NotificationActionReceiver_nativeRespond(
+pub extern "system" fn Java_kz_jaqsy_mail_NotificationActionReceiver_nativeRespond(
     mut env: JNIEnv,
     _class: JClass,
     context: JObject,
@@ -565,7 +565,7 @@ pub extern "system" fn Java_com_flectar_mail_NotificationActionReceiver_nativeRe
 /// The alarm for the next reminder went off, or what cancels or moves it
 /// happened: show what is due and set the alarm again. Returns once done.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_ReminderReceiver_nativeRemind(
+pub extern "system" fn Java_kz_jaqsy_mail_ReminderReceiver_nativeRemind(
     mut env: JNIEnv,
     _class: JClass,
     context: JObject,
@@ -576,7 +576,7 @@ pub extern "system" fn Java_com_flectar_mail_ReminderReceiver_nativeRemind(
 /// A reminder's Join: dismiss the reminder, and give back the meeting link
 /// to open, or null.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_JoinActivity_nativeJoin(
+pub extern "system" fn Java_kz_jaqsy_mail_JoinActivity_nativeJoin(
     mut env: JNIEnv,
     _class: JClass,
     context: JObject,
@@ -596,7 +596,7 @@ pub extern "system" fn Java_com_flectar_mail_JoinActivity_nativeJoin(
 
 /// A check for new mail: returns once done.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_MailCheckJob_nativeCheck(
+pub extern "system" fn Java_kz_jaqsy_mail_MailCheckJob_nativeCheck(
     mut env: JNIEnv,
     _class: JClass,
     context: JObject,
@@ -608,7 +608,7 @@ pub extern "system" fn Java_com_flectar_mail_MailCheckJob_nativeCheck(
 
 /// Android wants the check's time back.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_MailCheckJob_nativeStop(
+pub extern "system" fn Java_kz_jaqsy_mail_MailCheckJob_nativeStop(
     _env: JNIEnv,
     _class: JClass,
     job: jint,

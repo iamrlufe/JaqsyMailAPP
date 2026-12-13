@@ -90,7 +90,7 @@ async fn older_unread_mail_is_counted_as_only_on_the_server() {
     // SAFETY: single-threaded test setup, before any threads read the env.
     unsafe { std::env::set_var("FLECTAR_MAIL_TLS_INSECURE", "1") };
     let credentials = std::env::temp_dir().join(format!(
-        "flectar-mail-server-only-creds-{}.json",
+        "jaqsy-mail-server-only-creds-{}.json",
         std::process::id()
     ));
     unsafe { std::env::set_var("FLECTAR_MAIL_CREDENTIALS_INSECURE_FILE", &credentials) };

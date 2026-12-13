@@ -1,4 +1,4 @@
--- Send later with Flectar Mail Sync: any of the user's devices sends a
+-- Send later with Jaqsy Mail Sync: any of the user's devices sends a
 -- scheduled message when the one that scheduled it is off. The message
 -- itself waits in the account's Drafts on the mail server, found by its
 -- Message-ID; this table is what syncs, along with which device claimed

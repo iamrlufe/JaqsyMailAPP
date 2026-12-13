@@ -143,7 +143,7 @@ async fn actions(db: &Db) -> Vec<(String, String, i64)> {
 #[tokio::test(flavor = "multi_thread")]
 async fn offline_actions_queue_locally_and_survive_restart() {
     let creds_file = std::env::temp_dir().join(format!(
-        "flectar-mail-offline-creds-{}.json",
+        "jaqsy-mail-offline-creds-{}.json",
         std::process::id()
     ));
     // SAFETY: single-threaded test setup, before any threads read the env.
@@ -267,7 +267,7 @@ async fn offline_actions_queue_locally_and_survive_restart() {
 }
 
 /// An Outlook account this device has no sign-in for, as one that arrives
-/// through Flectar Mail Sync from another kind of device.
+/// through Jaqsy Mail Sync from another kind of device.
 async fn seed_unsigned_outlook(db: &Db, port: u16) -> i64 {
     db.write(move |conn| {
         let account_id = repo::accounts::insert(

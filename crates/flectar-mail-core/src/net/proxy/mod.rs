@@ -29,7 +29,7 @@ use std::time::Duration;
 use tokio::net::TcpStream;
 
 /// What the app calls itself to proxies, as in its other HTTP requests.
-pub(crate) const USER_AGENT: &str = concat!("Flectar-Mail/", env!("CARGO_PKG_VERSION"));
+pub(crate) const USER_AGENT: &str = concat!("Jaqsy-Mail/", env!("CARGO_PKG_VERSION"));
 
 /// How long a proxy may take to set up a tunnel once it's connected.
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
@@ -154,7 +154,7 @@ pub enum ProxyError {
     /// The proxy asks for a way of signing in that isn't supported, such as
     /// Kerberos or NTLM. `offered` names the ways, when the proxy said.
     #[error(
-        "the proxy {proxy} asks for a way of signing in Flectar Mail doesn't support{}",
+        "the proxy {proxy} asks for a way of signing in Jaqsy Mail doesn't support{}",
         in_parentheses(.offered)
     )]
     UnsupportedSignIn { proxy: String, offered: String },
@@ -337,8 +337,7 @@ pub async fn connect_for(
     }
     Err(first_error.unwrap_or_else(|| {
         ProxyError::Settings(
-            "the system's proxy settings name a kind of proxy Flectar Mail can't use for mail"
-                .into(),
+            "the system's proxy settings name a kind of proxy Jaqsy Mail can't use for mail".into(),
         )
         .into()
     }))

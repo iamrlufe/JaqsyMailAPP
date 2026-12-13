@@ -94,7 +94,7 @@ pub async fn post_one_click(url: &str) -> Result<()> {
         .redirect(reqwest::redirect::Policy::none())
         .connect_timeout(Duration::from_secs(8))
         .timeout(Duration::from_secs(20))
-        .user_agent(concat!("flectar-mail/", env!("CARGO_PKG_VERSION")));
+        .user_agent(concat!("jaqsy-mail/", env!("CARGO_PKG_VERSION")));
     match crate::net::proxy::http_proxy(crate::net::proxy::Owner::App, &url) {
         // The proxy looks the name up. Looking it up here as well would send
         // the lookup past the proxy, so only an address in the URL is checked.

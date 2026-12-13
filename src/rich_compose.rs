@@ -18,7 +18,7 @@ pub(crate) const CODE: u8 = 1 << 4;
 /// What starts each line of a quote block in the document's text.
 pub(crate) const QUOTE_MARKER: &str = "│ ";
 /// Marks HTML the composer copied, which pastes back as it was.
-const COPIED_MARK: &str = "<!--flectar-mail-composer-->";
+const COPIED_MARK: &str = "<!--jaqsy-mail-composer-->";
 
 /// HTML the composer copied, without the mark that says so, for a translation
 /// service, which keeps no comments (#240).
@@ -5718,7 +5718,7 @@ mod tests {
         assert_eq!(plain, "huge words");
         assert_eq!(
             html,
-            "<!--flectar-mail-composer--><div><span style=\"color:#cc0000;font-size:xx-large\">huge words</span></div>"
+            "<!--jaqsy-mail-composer--><div><span style=\"color:#cc0000;font-size:xx-large\">huge words</span></div>"
         );
         document.update_selection(3, 3);
         assert!(document.selection_html().is_none());

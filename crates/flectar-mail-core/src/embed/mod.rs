@@ -1,7 +1,7 @@
 //! Local, offline-first text embeddings for semantic search + RAG.
 //!
 //! Uses candle (pure Rust, CPU) to run small BERT-family sentence encoders
-//! (BGE / MiniLM). No ONNX runtime, no native ML libs - Flectar Mail stays a single
+//! (BGE / MiniLM). No ONNX runtime, no native ML libs - Jaqsy Mail stays a single
 //! static binary. Inference is CPU-heavy, so callers must run [`Embedder::embed`]
 //! off the DB writer thread (e.g. under `tokio::task::spawn_blocking`).
 
@@ -729,7 +729,7 @@ mod tests {
     #[tokio::test]
     #[ignore]
     async fn embed_smoke() {
-        let tmp = std::env::temp_dir().join("flectar-mail-embed-test");
+        let tmp = std::env::temp_dir().join("jaqsy-mail-embed-test");
         std::fs::create_dir_all(&tmp).unwrap();
         let spec = spec(DEFAULT_MODEL).unwrap();
         let dir = ensure_model(&tmp, spec).await.unwrap();

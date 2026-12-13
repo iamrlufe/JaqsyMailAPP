@@ -1,4 +1,4 @@
-//! Flectar Mail Sync (issue #39) keeps this device's setup the same on the user's
+//! Jaqsy Mail Sync (issue #39) keeps this device's setup the same on the user's
 //! other devices: accounts with their per-account preferences, the synced
 //! preferences, signatures and mail profiles. It goes through an end-to-end
 //! encrypted server that cannot read it. Mail, contacts and calendars keep
@@ -57,7 +57,7 @@ const MAX_RETRY_BACKOFF: Duration = Duration::from_secs(15 * 60);
 const TURNED_AWAY_RETRY: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// What this device knows of its sync group: which device it is, whether
-/// Flectar Mail Sync can be reached, and whether the group has other
+/// Jaqsy Mail Sync can be reached, and whether the group has other
 /// devices.
 pub(crate) struct GroupView {
     me: Option<String>,
@@ -326,7 +326,7 @@ struct Pairing {
 
 /// The sync service a [`Core`] holds.
 pub(crate) struct Service {
-    /// The client of Flectar Mail Sync, or why it couldn't be built. Built
+    /// The client of Jaqsy Mail Sync, or why it couldn't be built. Built
     /// without the app's proxy and certificate checks, it would go around
     /// them, so then there is none.
     http: std::result::Result<reqwest::Client, String>,
@@ -419,7 +419,7 @@ impl Service {
     pub(crate) fn new() -> Self {
         // Through the app's proxy setting, like the app's other connections.
         let http = crate::net::proxy::http_builder(crate::net::proxy::Owner::App)
-            .user_agent(concat!("flectar-mail/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("jaqsy-mail/", env!("CARGO_PKG_VERSION")))
             .connect_timeout(Duration::from_secs(15))
             // No overall timeout: event streams stay open and pairing reads
             // wait up to 25 s. Servers send a keep-alive every 15 s.
@@ -456,7 +456,7 @@ impl Service {
 
     fn require_client(&self) -> Result<Arc<SyncClient>> {
         self.client()
-            .ok_or_else(|| CoreError::Other("Flectar Mail Sync is off on this device".into()))
+            .ok_or_else(|| CoreError::Other("Jaqsy Mail Sync is off on this device".into()))
     }
 
     fn end_pairing(&self) {
@@ -663,7 +663,7 @@ impl Core {
                 Ok(true) => last_pull = tokio::time::Instant::now(),
                 Ok(false) => {}
                 Err(error) => {
-                    tracing::info!(%error, "Flectar Mail Sync run failed");
+                    tracing::info!(%error, "Jaqsy Mail Sync run failed");
                 }
             }
             let failed = matches!(
@@ -800,7 +800,7 @@ impl Core {
         fetched
     }
 
-    /// Remove from Flectar Mail Sync's storage the files this device stored
+    /// Remove from Jaqsy Mail Sync's storage the files this device stored
     /// that nothing needs any more: their send went out, was cancelled or
     /// forgotten, or its message was stored again.
     async fn remove_unneeded_files(&self, me: &str, client: &SyncClient) {
@@ -1006,7 +1006,7 @@ impl Core {
         let service = self.sync_service();
         service.resume_pending.store(false, Ordering::Relaxed);
         if let Err(error) = self.resume_device_sync().await {
-            tracing::warn!(%error, "could not resume Flectar Mail Sync");
+            tracing::warn!(%error, "could not resume Jaqsy Mail Sync");
             // Everything stays as it was until the keys can be read.
             service.resume_pending.store(true, Ordering::Relaxed);
             self.set_sync_state(DeviceSyncState::Error(error.to_string()));
@@ -1017,24 +1017,23 @@ impl Core {
         let Some(row) = self.db.read(|conn| store::load_row(conn)).await? else {
             return Ok(());
         };
-        let secrets = match credentials::load_async(self.credentials.clone(), 0, Slot::DeviceSync)
-            .await
-        {
-            Ok(encoded) => STANDARD
-                .decode(encoded.trim())
-                .map_err(|_| CoreError::Other("stored Flectar Mail Sync keys are damaged".into()))
-                .and_then(|bytes| Secrets::from_bytes(&bytes).map_err(sync_error))?,
-            Err(error) if credentials::is_missing(&error) => {
-                // The keys are gone, so this device cannot sign in to its
-                // group again: it has to rejoin.
-                tracing::warn!("Flectar Mail Sync keys are missing; turning sync off");
-                self.drop_sync_state(DeviceSyncState::Off, scheduled::Departure::Alone)
-                    .await?;
-                return Ok(());
-            }
-            // Locked or unreachable, such as a keyring not unlocked yet.
-            Err(error) => return Err(error),
-        };
+        let secrets =
+            match credentials::load_async(self.credentials.clone(), 0, Slot::DeviceSync).await {
+                Ok(encoded) => STANDARD
+                    .decode(encoded.trim())
+                    .map_err(|_| CoreError::Other("stored Jaqsy Mail Sync keys are damaged".into()))
+                    .and_then(|bytes| Secrets::from_bytes(&bytes).map_err(sync_error))?,
+                Err(error) if credentials::is_missing(&error) => {
+                    // The keys are gone, so this device cannot sign in to its
+                    // group again: it has to rejoin.
+                    tracing::warn!("Jaqsy Mail Sync keys are missing; turning sync off");
+                    self.drop_sync_state(DeviceSyncState::Off, scheduled::Departure::Alone)
+                        .await?;
+                    return Ok(());
+                }
+                // Locked or unreachable, such as a keyring not unlocked yet.
+                Err(error) => return Err(error),
+            };
         let device = secrets.identity.device_id();
         let floor = flectar_mail_sync_client::Stamp {
             ms: row.clock.0,
@@ -1125,7 +1124,7 @@ impl Core {
                         }
                     }
                     Err(error) => {
-                        tracing::debug!(%error, "Flectar Mail Sync events unavailable");
+                        tracing::debug!(%error, "Jaqsy Mail Sync events unavailable");
                     }
                 }
                 tokio::time::sleep(backoff).await;
@@ -1214,7 +1213,7 @@ impl Core {
                 .write(move |conn| {
                     let tx = conn.transaction()?;
                     let row = store::load_row(&tx)?
-                        .ok_or_else(|| CoreError::Other("Flectar Mail Sync is off".into()))?;
+                        .ok_or_else(|| CoreError::Other("Jaqsy Mail Sync is off".into()))?;
                     let mirror = store::load_mirror(&tx)?;
                     let local =
                         collections::snapshot(&tx, &names, &mirror, (device_id, device_body))?;
@@ -1244,7 +1243,7 @@ impl Core {
             Ok(report) => report,
             Err(error) => return self.sync_failed(error).await,
         };
-        tracing::debug!(?report, "Flectar Mail Sync run");
+        tracing::debug!(?report, "Jaqsy Mail Sync run");
 
         let secrets = run.secrets.take();
         let applied = {
@@ -1291,7 +1290,7 @@ impl Core {
         if let Some(secrets) = secrets
             && let Err(error) = self.store_sync_secrets(&secrets).await
         {
-            tracing::warn!(%error, "could not store new Flectar Mail Sync keys");
+            tracing::warn!(%error, "could not store new Jaqsy Mail Sync keys");
         }
 
         for follow_up in applied.follow_ups {
@@ -1416,7 +1415,7 @@ impl Core {
     /// it keeps what was known.
     async fn check_billing(&self) {
         if let Err(error) = self.device_sync_refresh_billing().await {
-            tracing::debug!(%error, "could not read Flectar Mail Sync billing");
+            tracing::debug!(%error, "could not read Jaqsy Mail Sync billing");
         }
     }
 
@@ -1626,7 +1625,7 @@ impl Core {
         if let Err(error) =
             credentials::store_async(self.credentials.clone(), 0, Slot::SyncTrial, text).await
         {
-            tracing::warn!(%error, "could not remember the Flectar Mail Sync trial");
+            tracing::warn!(%error, "could not remember the Jaqsy Mail Sync trial");
         }
     }
 
@@ -1977,7 +1976,7 @@ impl Core {
             let own = client.identity().device_id();
             if let Err(error) = client.remove_device(own).await {
                 // The other devices can still remove this one themselves.
-                tracing::warn!(%error, "could not leave the Flectar Mail Sync group");
+                tracing::warn!(%error, "could not leave the Jaqsy Mail Sync group");
             }
         }
         self.drop_sync_state(DeviceSyncState::Off, departure).await
@@ -1991,7 +1990,7 @@ impl Core {
             let own = client.identity().device_id();
             if let Err(error) = client.remove_device(own).await {
                 // The other devices can still remove this one themselves.
-                tracing::warn!(%error, "could not leave the Flectar Mail Sync group");
+                tracing::warn!(%error, "could not leave the Jaqsy Mail Sync group");
             }
         }
         self.drop_sync_state(DeviceSyncState::Off, scheduled::Departure::Kept)

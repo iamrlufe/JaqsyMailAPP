@@ -959,11 +959,7 @@ pub struct InviteSpec<'a> {
 fn calendar_shell(method: &str, body: impl FnOnce(&mut String)) -> String {
     let mut out = String::new();
     push_prop(&mut out, "BEGIN", "VCALENDAR");
-    push_prop(
-        &mut out,
-        "PRODID",
-        "-//FlectarMail//FlectarMail Calendar//EN",
-    );
+    push_prop(&mut out, "PRODID", "-//JaqsyMail//JaqsyMail Calendar//EN");
     push_prop(&mut out, "VERSION", "2.0");
     push_prop(&mut out, "METHOD", method);
     push_prop(&mut out, "BEGIN", "VEVENT");
@@ -2086,11 +2082,7 @@ pub fn build_reply_ics(spec: &ReplySpec) -> String {
 
     let mut out = String::new();
     push_prop(&mut out, "BEGIN", "VCALENDAR");
-    push_prop(
-        &mut out,
-        "PRODID",
-        "-//FlectarMail//FlectarMail Calendar//EN",
-    );
+    push_prop(&mut out, "PRODID", "-//JaqsyMail//JaqsyMail Calendar//EN");
     push_prop(&mut out, "VERSION", "2.0");
     push_prop(&mut out, "METHOD", "REPLY");
     for zone in invitation
@@ -2552,7 +2544,7 @@ mod tests {
             },
         ];
         let ics = build_request_ics(&InviteSpec {
-            uid: "abc-123@flectar-mail",
+            uid: "abc-123@jaqsy-mail",
             sequence: 0,
             summary: "Planning; H2, kickoff",
             description: Some("Line one\nline two"),
@@ -2568,7 +2560,7 @@ mod tests {
         assert_eq!(evs.len(), 1);
         let ev = &evs[0];
         assert_eq!(ev.method.as_deref(), Some("REQUEST"));
-        assert_eq!(ev.uid, "abc-123@flectar-mail");
+        assert_eq!(ev.uid, "abc-123@jaqsy-mail");
         assert_eq!(ev.summary.as_deref(), Some("Planning; H2, kickoff"));
         assert_eq!(ev.location.as_deref(), Some("Room 9"));
         assert_eq!(ev.organizer.as_deref(), Some("bd@northbeam.com"));

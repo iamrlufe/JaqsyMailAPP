@@ -1,5 +1,5 @@
 //! End-to-end test against a local Dovecot (see README / CI setup):
-//!   docker run -d --name flectar-mail-dovecot -e USER_PASSWORD='{plain}pass' \
+//!   docker run -d --name jaqsy-mail-dovecot -e USER_PASSWORD='{plain}pass' \
 //!     -p 10993:31993 -p 10587:31587 dovecot/dovecot:latest
 //! seeded with 6 messages (2 in one thread, 2 automated senders).
 //!
@@ -77,11 +77,11 @@ async fn seed_mailbox() {
         msg(
             4,
             "GitHub <notifications@github.com>",
-            "[flectar-mail] CI failed on master",
+            "[jaqsy-mail] CI failed on master",
             "Run #4512 failed on master.\r\n",
             None,
             3,
-            "List-Id: <flectar-mail.github.com>\r\n",
+            "List-Id: <jaqsy-mail.github.com>\r\n",
         ),
         msg(
             5,
@@ -181,10 +181,8 @@ async fn full_sync_triage_and_search() {
     }
     // SAFETY: single-threaded test setup, before any threads read the env.
     unsafe { std::env::set_var("FLECTAR_MAIL_TLS_INSECURE", "1") };
-    let creds_file = std::env::temp_dir().join(format!(
-        "flectar-mail-test-creds-{}.json",
-        std::process::id()
-    ));
+    let creds_file =
+        std::env::temp_dir().join(format!("jaqsy-mail-test-creds-{}.json", std::process::id()));
     unsafe { std::env::set_var("FLECTAR_MAIL_CREDENTIALS_INSECURE_FILE", &creds_file) };
     let _ = tracing_subscriber::fmt()
         .with_env_filter(
@@ -602,7 +600,7 @@ async fn a_folder_deleted_on_the_server_goes_away_and_the_account_stays_online()
     // SAFETY: single-threaded test setup, before any threads read the env.
     unsafe { std::env::set_var("FLECTAR_MAIL_TLS_INSECURE", "1") };
     let creds_file = std::env::temp_dir().join(format!(
-        "flectar-mail-test-creds-deleted-folder-{}.json",
+        "jaqsy-mail-test-creds-deleted-folder-{}.json",
         std::process::id()
     ));
     unsafe { std::env::set_var("FLECTAR_MAIL_CREDENTIALS_INSECURE_FILE", &creds_file) };

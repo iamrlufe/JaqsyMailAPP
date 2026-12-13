@@ -31,7 +31,7 @@ APP_CERTIFICATE_PEM = (
     + base64.encodebytes(APP_CERTIFICATE).decode()
     + "-----END CERTIFICATE-----\n"
 )
-APP_REDIRECT = "msauth://com.flectar.mail/" + urllib.parse.quote(
+APP_REDIRECT = "msauth://kz.jaqsy.mail/" + urllib.parse.quote(
     base64.b64encode(hashlib.sha1(APP_CERTIFICATE).digest()).decode(), safe=""
 )
 
@@ -176,7 +176,7 @@ class AndroidOAuthTests(unittest.TestCase):
                     self.assertIn("not a valid", result.stderr)
 
     def test_production_requires_real_ids_before_compilation(self):
-        values = {**VALID, REDIRECT: "msauth://com.flectar.mail/fixture-signature"}
+        values = {**VALID, REDIRECT: "msauth://kz.jaqsy.mail/fixture-signature"}
         result, recorded = self.run_build("build-android-release.sh", values)
         self.assertEqual(result.returncode, 73, result.stdout + result.stderr)
         self.assertEqual(recorded, values)
@@ -190,7 +190,7 @@ class AndroidOAuthTests(unittest.TestCase):
         self.assertIsNone(recorded)
 
     def test_production_needs_no_google_id(self):
-        values = {MICROSOFT: VALID[MICROSOFT], REDIRECT: "msauth://com.flectar.mail/fixture-signature"}
+        values = {MICROSOFT: VALID[MICROSOFT], REDIRECT: "msauth://kz.jaqsy.mail/fixture-signature"}
         result, recorded = self.run_build("build-android-release.sh", values)
         self.assertEqual(result.returncode, 73, result.stdout + result.stderr)
         self.assertEqual(recorded, {GOOGLE: None, **values})
@@ -204,10 +204,10 @@ class AndroidOAuthTests(unittest.TestCase):
         self.assertEqual(recorded, values)
         result, recorded = self.run_build("build-android-release.sh", {}, preview=True, signing_key="upload")
         self.assertEqual(result.returncode, 73, result.stdout + result.stderr)
-        upload_redirect = "msauth://com.flectar.mail/" + urllib.parse.quote(
+        upload_redirect = "msauth://kz.jaqsy.mail/" + urllib.parse.quote(
             base64.b64encode(hashlib.sha1(b"OAuth test public certificate").digest()).decode(), safe=""
         )
-        for preview, redirect in ((False, upload_redirect), (True, "msauth://com.flectar.mail/other")):
+        for preview, redirect in ((False, upload_redirect), (True, "msauth://kz.jaqsy.mail/other")):
             with self.subTest(redirect=redirect):
                 result, recorded = self.run_build("build-android-release.sh", {**values, REDIRECT: redirect},
                                                   preview=preview, signing_key="upload")

@@ -1,4 +1,4 @@
--- Flectar Mail Sync seals deletions as records of their own, stamped by the
+-- Jaqsy Mail Sync seals deletions as records of their own, stamped by the
 -- device that made them (records version 2), so the server can't delete
 -- anything on its own. Every mirrored version now has a stamp and a
 -- collection, a deletion's too, so this device can refuse the version

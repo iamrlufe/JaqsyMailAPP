@@ -102,7 +102,7 @@ pub(super) fn follow_changes() {
     if !LISTENER.get().is_null() {
         return;
     }
-    let class: Vec<u16> = "FlectarMailTrayChanges\0".encode_utf16().collect();
+    let class: Vec<u16> = "JaqsyMailTrayChanges\0".encode_utf16().collect();
     // SAFETY: the class name is NUL-terminated and outlives both calls; the
     // window procedure lives for the whole process.
     let window = unsafe {

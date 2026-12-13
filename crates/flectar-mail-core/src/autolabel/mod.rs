@@ -38,10 +38,10 @@ impl Category {
     /// name, so users can rename the labels freely.
     pub const fn keyword(self) -> &'static str {
         match self {
-            Category::Marketing => "FlectarMailAutoMarketing",
-            Category::News => "FlectarMailAutoNews",
-            Category::Social => "FlectarMailAutoSocial",
-            Category::Pitch => "FlectarMailAutoPitch",
+            Category::Marketing => "JaqsyMailAutoMarketing",
+            Category::News => "JaqsyMailAutoNews",
+            Category::Social => "JaqsyMailAutoSocial",
+            Category::Pitch => "JaqsyMailAutoPitch",
         }
     }
 
@@ -49,10 +49,10 @@ impl Category {
     /// the empty "no category" cache value).
     pub fn from_keyword(kw: &str) -> Option<Category> {
         match kw {
-            "FlectarMailAutoMarketing" => Some(Category::Marketing),
-            "FlectarMailAutoNews" => Some(Category::News),
-            "FlectarMailAutoSocial" => Some(Category::Social),
-            "FlectarMailAutoPitch" => Some(Category::Pitch),
+            "JaqsyMailAutoMarketing" => Some(Category::Marketing),
+            "JaqsyMailAutoNews" => Some(Category::News),
+            "JaqsyMailAutoSocial" => Some(Category::Social),
+            "JaqsyMailAutoPitch" => Some(Category::Pitch),
             _ => None,
         }
     }
@@ -368,7 +368,7 @@ mod tests {
         let n: i64 = c
             .query_row(
                 "SELECT COUNT(*) FROM message_labels ml JOIN labels l ON l.id = ml.label_id
-                 WHERE ml.message_id = ?1 AND l.keyword = 'FlectarMailAutoMarketing'",
+                 WHERE ml.message_id = ?1 AND l.keyword = 'JaqsyMailAutoMarketing'",
                 rusqlite::params![msg],
                 |r| r.get(0),
             )

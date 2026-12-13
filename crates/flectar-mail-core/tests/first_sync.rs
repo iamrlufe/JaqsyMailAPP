@@ -60,7 +60,7 @@ async fn first_sync_drains_bodies_fast_and_updates_live() {
     // SAFETY: single-threaded test setup, before any threads read the env.
     unsafe { std::env::set_var("FLECTAR_MAIL_TLS_INSECURE", "1") };
     let creds_file = std::env::temp_dir().join(format!(
-        "flectar-mail-firstsync-creds-{}.json",
+        "jaqsy-mail-firstsync-creds-{}.json",
         std::process::id()
     ));
     unsafe { std::env::set_var("FLECTAR_MAIL_CREDENTIALS_INSECURE_FILE", &creds_file) };

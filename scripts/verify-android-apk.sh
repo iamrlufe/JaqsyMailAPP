@@ -2,7 +2,7 @@
 set -euo pipefail
 
 project_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-apk="${1:-$project_dir/target/android/release/apk/flectar-mail.apk}"
+apk="${1:-$project_dir/target/android/release/apk/jaqsy-mail.apk}"
 signing_mode="${2:-test}"
 android_sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 
@@ -36,7 +36,7 @@ assert_contains() {
   fi
 }
 
-assert_contains "$badging" "package: name='com.flectar.mail'" 'package identity'
+assert_contains "$badging" "package: name='kz.jaqsy.mail'" 'package identity'
 if [[ -n "${FLECTAR_ANDROID_VERSION_NAME:-}" ]]; then
   assert_contains "$badging" "versionName='$FLECTAR_ANDROID_VERSION_NAME'" 'release version name'
 fi
@@ -59,7 +59,7 @@ assert_contains "$badging" 'application-icon-' 'launcher icon'
 # Release builds may shorten resource paths, so find the network security
 # config through the resource table.
 security_config_entry="$($aapt dump --values resources "$apk" | awk '
-  / com\.flectar\.mail:xml\/network_security_config: t=/ { id = $2; next }
+  / kz\.jaqsy\.mail:xml\/network_security_config: t=/ { id = $2; next }
   id != "" && /\(string8\) "/ { sub(/.*\(string8\) "/, ""); sub(/".*/, ""); print id, $0; exit }')"
 security_config_id="${security_config_entry%% *}"
 security_config_path="${security_config_entry#* }"
@@ -73,14 +73,14 @@ assert_contains "$security_config" 'cleartextTrafficPermitted=(type 0x12)0x0' 'c
 assert_contains "$security_config" 'src="system"' 'system certificate authorities trusted'
 assert_contains "$security_config" 'src="user"' 'user-added certificate authorities trusted'
 assert_contains "$xmltree" 'android:scheme(0x01010027)="msauth"' 'Microsoft OAuth callback scheme'
-assert_contains "$xmltree" 'android:host(0x01010028)="com.flectar.mail"' 'Microsoft OAuth callback host'
+assert_contains "$xmltree" 'android:host(0x01010028)="kz.jaqsy.mail"' 'Microsoft OAuth callback host'
 assert_contains "$xmltree" 'android:exported(0x01010010)=(type 0x12)0xffffffff' 'explicitly exported callback/launcher Activity'
-assert_contains "$xmltree" 'com.flectar.mail.FlectarActivity' 'Google AuthorizationClient Activity host'
-assert_contains "$xmltree" 'com.flectar.mail.NotificationActionReceiver' 'notification button receiver'
-assert_contains "$xmltree" 'com.flectar.mail.ReminderReceiver' 'reminder alarm receiver'
+assert_contains "$xmltree" 'kz.jaqsy.mail.FlectarActivity' 'Google AuthorizationClient Activity host'
+assert_contains "$xmltree" 'kz.jaqsy.mail.NotificationActionReceiver' 'notification button receiver'
+assert_contains "$xmltree" 'kz.jaqsy.mail.ReminderReceiver' 'reminder alarm receiver'
 assert_contains "$xmltree" 'android.intent.action.BOOT_COMPLETED' 'reminder alarm set again after a restart'
-assert_contains "$xmltree" 'com.flectar.mail.JoinActivity' 'reminder Join activity'
-assert_contains "$xmltree" 'com.flectar.mail.MailCheckJob' 'background mail check job'
+assert_contains "$xmltree" 'kz.jaqsy.mail.JoinActivity' 'reminder Join activity'
+assert_contains "$xmltree" 'kz.jaqsy.mail.MailCheckJob' 'background mail check job'
 assert_contains "$xmltree" 'android.permission.BIND_JOB_SERVICE' 'mail check job binding permission'
 assert_contains "$xmltree" 'android:allowBackup(0x01010280)=(type 0x12)0x0' 'Android backup disabled'
 
@@ -118,7 +118,7 @@ if [[ "$signing_mode" == production || "${CI:-}" == true || "${GITHUB_ACTIONS:-}
   expected_sha256="$(cat "$project_dir/platform/android/$pin")"
 elif [[ "$signing_mode" == test ]]; then
   data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-  keystore="${FLECTAR_ANDROID_TEST_KEYSTORE:-$data_home/flectar-mail/android/test-signing.keystore}"
+  keystore="${FLECTAR_ANDROID_TEST_KEYSTORE:-$data_home/jaqsy-mail/android/test-signing.keystore}"
   if [[ ! -f "$keystore" ]]; then
     printf 'Expected test keystore not found: %s\n' "$keystore" >&2
     exit 1

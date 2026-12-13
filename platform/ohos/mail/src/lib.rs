@@ -1,4 +1,4 @@
-//! Flectar Mail shell for OpenHarmony.
+//! Jaqsy Mail shell for OpenHarmony.
 //!
 //! Mirrors `platform/android/src/lib.rs`: a thin cdylib that builds the
 //! `PlatformContext` (app-private paths, the Asset Store credential store, the
@@ -85,7 +85,7 @@ mod observability {
                 0,
                 4,
                 0xD00D,
-                c"flectar-mail".as_ptr(),
+                c"jaqsy-mail".as_ptr(),
                 c"%{public}s".as_ptr(),
                 buffer.as_ptr().cast::<core::ffi::c_char>(),
             );
@@ -359,7 +359,7 @@ fn run_mail() -> std::result::Result<(), Box<dyn std::error::Error + Send + Sync
     });
     bridge::install_app_language(app_language.clone());
     platform.app_language = app_language;
-    // Flectar Mail Sync lists this device by its market name.
+    // Jaqsy Mail Sync lists this device by its market name.
     if let Some(name) = device::name() {
         flectar_mail::platform::configure_device_name(&name);
     }

@@ -80,8 +80,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let temp = tempfile::tempdir()?;
     if !empty_profile {
-        let source_db = Path::new(&source).join("flectar-mail.db");
-        std::fs::copy(source_db, temp.path().join("flectar-mail.db"))?;
+        let source_db = Path::new(&source).join("jaqsy-mail.db");
+        std::fs::copy(source_db, temp.path().join("jaqsy-mail.db"))?;
     }
     let started = Instant::now();
     let core =

@@ -9,7 +9,7 @@ use std::{io::Write, path::Path};
 
 /// The form in .github/ISSUE_TEMPLATE/email-rendering.yml. GitHub fills a
 /// form field from the query parameter named after the field's `id`.
-const ISSUE_FORM: &str = "https://github.com/flectar/mail/issues/new?template=email-rendering.yml";
+const ISSUE_FORM: &str = "https://github.com/iamrlufe/JaqsyMailAPP/issues/new?template=email-rendering.yml";
 
 /// GitHub rejects issues longer than 65,536 characters. HTML up to this
 /// length goes on the clipboard and leaves room for the rest of the form.
@@ -236,7 +236,7 @@ impl Environment {
             ""
         };
         format!(
-            "Flectar Mail {}{package}\n{} {}{distribution}\n{renderer} renderer, {:.0}% zoom{fit}, {} message colors{images}",
+            "Jaqsy Mail {}{package}\n{} {}{distribution}\n{renderer} renderer, {:.0}% zoom{fit}, {} message colors{images}",
             self.version,
             self.system,
             self.architecture,
@@ -347,7 +347,7 @@ mod tests {
     fn describes_the_app_system_and_reader() {
         assert_eq!(
             environment().describe(),
-            "Flectar Mail 0.1.0-alpha.7 (AppImage)\n\
+            "Jaqsy Mail 0.1.0-alpha.7 (AppImage)\n\
              Linux x86_64 (Arch Linux)\n\
              GPU renderer, 85% zoom (fit to width), dark message colors, remote images blocked"
         );
@@ -364,7 +364,7 @@ mod tests {
         };
         assert_eq!(
             plain.describe(),
-            "Flectar Mail 0.1.0-alpha.7\n\
+            "Jaqsy Mail 0.1.0-alpha.7\n\
              Windows x86_64\n\
              CPU renderer, 125% zoom, original message colors"
         );
@@ -376,7 +376,7 @@ mod tests {
         let url = issue_url(&environment);
         let parsed = url::Url::parse(&url).unwrap();
         assert_eq!(parsed.host_str(), Some("github.com"));
-        assert_eq!(parsed.path(), "/flectar/mail/issues/new");
+        assert_eq!(parsed.path(), "/iamrlufe/JaqsyMailAPP/issues/new");
         let query: Vec<(String, String)> = parsed.query_pairs().into_owned().collect();
         assert_eq!(
             query,
@@ -580,7 +580,7 @@ mod tests {
             .1
             .into_owned();
         assert!(
-            environment.starts_with(&format!("Flectar Mail {}", env!("CARGO_PKG_VERSION"))),
+            environment.starts_with(&format!("Jaqsy Mail {}", env!("CARGO_PKG_VERSION"))),
             "{environment}"
         );
         assert!(

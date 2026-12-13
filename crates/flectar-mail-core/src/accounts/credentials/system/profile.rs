@@ -353,8 +353,8 @@ mod tests {
         let id = "0123456789abcdef0123456789abcdef";
         for valid in [
             format!(r#"{{"profile":"{id}"}}"#),
-            format!(r#"{{"profile":"{id}","service":"flectar-mail"}}"#),
-            format!(r#"{{"profile":"{id}","service":"flectar-mail-{id}"}}"#),
+            format!(r#"{{"profile":"{id}","service":"jaqsy-mail"}}"#),
+            format!(r#"{{"profile":"{id}","service":"jaqsy-mail-{id}"}}"#),
         ] {
             std::fs::write(&file, valid).unwrap();
             assert!(read(&file).unwrap().is_some());
@@ -366,7 +366,7 @@ mod tests {
             format!(r#"{{"profile":"{id}0"}}"#),
             // Another profile's service.
             format!(
-                r#"{{"profile":"{id}","service":"flectar-mail-{}"}}"#,
+                r#"{{"profile":"{id}","service":"jaqsy-mail-{}"}}"#,
                 "f".repeat(32)
             ),
             format!(r#"{{"profile":"{id}","service":"other"}}"#),

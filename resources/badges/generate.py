@@ -53,7 +53,7 @@ BADGES = {
 
 
 def download(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "flectar-mail-badges"})
+    request = urllib.request.Request(url, headers={"User-Agent": "jaqsy-mail-badges"})
     with urllib.request.urlopen(request, timeout=30) as response:
         return response.read()
 

@@ -20,7 +20,7 @@ def stage(project: Path, destination: Path, *, arch: str | None = None, flatpak:
     if not re.fullmatch(r"\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.[1-9]\d*)?", version):
         raise ValueError(f"Unsupported release version: {version}")
     resources = project / "resources"
-    desktop = (resources / "com.flectar.mail.desktop").read_text(encoding="utf-8")
+    desktop = (resources / "kz.jaqsy.mail.desktop").read_text(encoding="utf-8")
     desktop, count = re.subn(
         r"^X-AppImage-Version=.*$", f"X-AppImage-Version={version}", desktop,
         flags=re.MULTILINE,
@@ -38,7 +38,7 @@ def stage(project: Path, destination: Path, *, arch: str | None = None, flatpak:
         if count != 1:
             raise ValueError("Expected one X-AppImage-Arch field in the desktop template")
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
-    metainfo = ET.parse(resources / "com.flectar.mail.metainfo.xml", parser=parser)
+    metainfo = ET.parse(resources / "kz.jaqsy.mail.metainfo.xml", parser=parser)
     releases = metainfo.find("./releases")
     if releases is None:
         raise ValueError("Missing releases in the AppStream template")
@@ -57,8 +57,8 @@ def stage(project: Path, destination: Path, *, arch: str | None = None, flatpak:
         release.tail = releases.text
         releases.insert(0, release)
     release.set("type", "development" if "-" in version else "stable")
-    desktop_path = destination / "usr/share/applications/com.flectar.mail.desktop"
-    metainfo_path = destination / "usr/share/metainfo/com.flectar.mail.metainfo.xml"
+    desktop_path = destination / "usr/share/applications/kz.jaqsy.mail.desktop"
+    metainfo_path = destination / "usr/share/metainfo/kz.jaqsy.mail.metainfo.xml"
     desktop_path.parent.mkdir(parents=True, exist_ok=True)
     metainfo_path.parent.mkdir(parents=True, exist_ok=True)
     desktop_path.write_text(desktop, encoding="utf-8")

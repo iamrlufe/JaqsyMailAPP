@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      # The Flectar Mail Sync server image, for the end-to-end sync tests.
+      # The Jaqsy Mail Sync server image, for the end-to-end sync tests.
       packages: read
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
@@ -98,25 +98,6 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Check formatting
         run: cargo fmt --all -- --check
-      - name: Leave translation catalogs to Weblate
-        # Weblate's msgmerge add-on owns lang/*/LC_MESSAGES; edits from other
-        # branches conflict with its pending commits and lock the component.
-        if: >-
-          github.event_name == 'pull_request' &&
-          !(github.head_ref == 'weblate-flectar-mail-mail' &&
-            github.event.pull_request.head.repo.full_name == github.repository)
-        shell: bash
-        run: |
-          set -euo pipefail
-          # The checkout is the pull request's merge commit; its first parent
-          # is the base branch.
-          git fetch --quiet --deepen=1 origin "$GITHUB_SHA"
-          changed=$(git diff --name-only HEAD^1 HEAD -- 'lang/*/LC_MESSAGES/*.po')
-          if [[ -n $changed ]]; then
-            printf '%s\n' "$changed"
-            echo "::error::Only Weblate edits lang/*/LC_MESSAGES. Commit lang/flectar-mail.pot alone (scripts/update-translation-template.sh) and translate on https://translate.flectar.com/."
-            exit 1
-          fi
       - name: Validate repository support files
         shell: bash
         run: |
@@ -195,11 +176,11 @@ jobs:
       - name: Check every default target
         run: cargo check --workspace --all-targets --locked
       - name: Check the capability-minimal application
-        run: cargo check -p flectar-mail --no-default-features --locked
+        run: cargo check -p jaqsy-mail --no-default-features --locked
       - name: Check the Flatpak application profile
-        run: cargo check -p flectar-mail --no-default-features --features remote-content,gpu-renderer,flatpak --locked
+        run: cargo check -p jaqsy-mail --no-default-features --features remote-content,gpu-renderer,flatpak --locked
       - name: Check the CPU-only renderer build
-        run: cargo check -p flectar-mail --no-default-features --features remote-content --locked
+        run: cargo check -p jaqsy-mail --no-default-features --features remote-content --locked
       - name: Lint without warnings
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Validate translations
@@ -207,7 +188,7 @@ jobs:
         run: |
           cargo install slint-tr-extractor --version 1.19.0 --locked
           bash scripts/check-translations.sh
-      - name: Fetch the Flectar Mail Sync server for the end-to-end sync tests
+      - name: Fetch the Jaqsy Mail Sync server for the end-to-end sync tests
         # The server is private: its image grants this repository read
         # access. A pull request from a fork can't pull it, so there the
         # end-to-end sync tests skip. Anywhere else a failed pull fails the
@@ -229,13 +210,10 @@ jobs:
             pulled=true
           fi
           docker logout ghcr.io > /dev/null || true
+          # Jaqsy Mail has no access to Flectar's private sync server image
+          # and hides Flectar Mail Sync, so without the image the tests skip.
           if [ "$pulled" = false ]; then
-            if [ "$FORK_PULL_REQUEST" = true ]; then
-              echo "::warning::A fork can't pull the Flectar Mail Sync server image; the end-to-end sync tests skip."
-            else
-              echo "::error::The Flectar Mail Sync server image can't be pulled, so the end-to-end sync tests can't run."
-              exit 1
-            fi
+            echo "::warning::Flectar's private sync server image can't be pulled; the end-to-end sync tests skip."
           fi
       - name: Run the default test suite
         run: cargo test --workspace --all-targets --locked
@@ -247,7 +225,7 @@ jobs:
           python3 scripts/test-pdf-preview.py --fixture "$RUNNER_TEMP/mobile-preview.pdf"
           FLECTAR_TEST_PDFIUM="$PWD/target/pdfium-mobile-test/libpdfium.so" \
           FLECTAR_TEST_PDF="$RUNNER_TEMP/mobile-preview.pdf" \
-            cargo test -p flectar-mail --lib --locked mobile_native_pages_and_rejection -- --ignored
+            cargo test -p jaqsy-mail --lib --locked mobile_native_pages_and_rejection -- --ignored
 
   platforms:
     if: github.event_name != 'schedule'
@@ -270,7 +248,7 @@ jobs:
             # The app's deployment target (platform/ios/project.yml).
             command: >-
               IPHONEOS_DEPLOYMENT_TARGET=17.0
-              cargo clippy --locked --target aarch64-apple-ios --bin flectar-mail
+              cargo clippy --locked --target aarch64-apple-ios --bin jaqsy-mail
               --no-default-features --features remote-content,ios -- -D warnings
           - name: Android
             runner: ubuntu-24.04
@@ -321,7 +299,7 @@ jobs:
         run: ${{ matrix.command }}
       - name: Test macOS PDF worker isolation
         if: matrix.name == 'macOS'
-        run: cargo test -p flectar-mail --lib --locked macos_pdf_sandbox_denies_files_and_network
+        run: cargo test -p jaqsy-mail --lib --locked macos_pdf_sandbox_denies_files_and_network
       # rustc links without compiler-rt, so an Objective-C `@available` check
       # above the deployment target would only fail when the release build
       # links the app.
@@ -332,7 +310,7 @@ jobs:
           archive=""
           # Cargo 1.100 keeps a build script's output in build/<package>/<hash>,
           # earlier versions in build/<package>-<hash>.
-          for candidate in target/aarch64-apple-ios/debug/build/flectar-mail{-*,/*}/out/libflectar_documents.a; do
+          for candidate in target/aarch64-apple-ios/debug/build/jaqsy-mail{-*,/*}/out/libflectar_documents.a; do
             if [[ -z "$archive" || "$candidate" -nt "$archive" ]]; then archive="$candidate"; fi
           done
           if [[ -z "$archive" ]]; then
@@ -409,7 +387,7 @@ jobs:
           cargo build --release
       - name: Install it under the app's id
         working-directory: packaging/flatpak/secret-portal-test
-        run: flatpak-builder --user --install --force-clean --disable-rofiles-fuse build com.flectar.mail.yml
+        run: flatpak-builder --user --install --force-clean --disable-rofiles-fuse build kz.jaqsy.mail.yml
       - name: Store, reload and move credentials through the portal
         run: dbus-run-session -- bash packaging/flatpak/secret-portal-test/run.sh
 

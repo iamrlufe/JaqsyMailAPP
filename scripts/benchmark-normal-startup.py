@@ -97,8 +97,8 @@ def run_once(
 ) -> dict:
     with tempfile.TemporaryDirectory(prefix="flectar-normal-startup-") as temporary:
         root = Path(temporary)
-        startup.copy_profile(profile_data, root / "data" / "flectar-mail")
-        startup.copy_profile(profile_cache, root / "cache" / "flectar-mail")
+        startup.copy_profile(profile_data, root / "data" / "jaqsy-mail")
+        startup.copy_profile(profile_cache, root / "cache" / "jaqsy-mail")
         environment = os.environ.copy()
         for name in (
             "FLECTAR_STARTUP_METRICS",

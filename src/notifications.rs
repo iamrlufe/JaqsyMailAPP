@@ -376,7 +376,7 @@ pub struct Response {
     pub activation_token: Option<String>,
 }
 
-const PAYLOAD_PREFIX: &str = "flectar-mail-notification:1";
+const PAYLOAD_PREFIX: &str = "jaqsy-mail-notification:1";
 
 /// The text a notification carries back to the app when clicked: what it
 /// leads to and what was asked. Systems hand it to the app unchanged. A
@@ -1562,7 +1562,7 @@ mod tests {
         }
         assert_eq!(
             payload(reminder, Act::Snooze),
-            "flectar-mail-notification:1;snooze;3;;;8;1764064800000;1764068400000"
+            "jaqsy-mail-notification:1;snooze;3;;;8;1764064800000;1764068400000"
         );
     }
 
@@ -1571,14 +1571,14 @@ mod tests {
         for text in [
             "",
             "mailto:someone@example.com",
-            "flectar-mail-notification:2;open;1;;",
-            "flectar-mail-notification:1;launch;1;;",
-            "flectar-mail-notification:1;open;x;;",
-            "flectar-mail-notification:1;open;1;2",
-            "flectar-mail-notification:1;open;1;2;3;4",
-            "flectar-mail-notification:1;join;1;;;8;0",
-            "flectar-mail-notification:1;join;1;;;8;0;x",
-            "flectar-mail-notification:1;join;1;;;8;0;5;6",
+            "jaqsy-mail-notification:2;open;1;;",
+            "jaqsy-mail-notification:1;launch;1;;",
+            "jaqsy-mail-notification:1;open;x;;",
+            "jaqsy-mail-notification:1;open;1;2",
+            "jaqsy-mail-notification:1;open;1;2;3;4",
+            "jaqsy-mail-notification:1;join;1;;;8;0",
+            "jaqsy-mail-notification:1;join;1;;;8;0;x",
+            "jaqsy-mail-notification:1;join;1;;;8;0;5;6",
         ] {
             assert_eq!(parse_payload(text), None, "{text}");
         }

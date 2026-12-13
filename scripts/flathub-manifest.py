@@ -2,7 +2,7 @@
 """Write the Flathub manifest and the sources it lists.
 
 With --tag and --commit the manifest builds that release from GitHub, which is
-what the com.flectar.mail repository on Flathub holds. With --local it builds
+what the kz.jaqsy.mail repository on Flathub holds. With --local it builds
 this checkout instead, so CI can build and lint the Flathub variant of a pull
 request before any tag exists. Flathub's builder only reads sources inside the
 manifest's directory, so that manifest goes in the checkout's root.
@@ -14,7 +14,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / "packaging/flathub/com.flectar.mail.yml"
+TEMPLATE = ROOT / "packaging/flathub/kz.jaqsy.mail.yml"
 CARGO_SOURCES = ROOT / "packaging/flatpak/cargo-sources.json"
 # Shared with the bundle manifest, which lists it from the same directory.
 PDFIUM_MODULE = ROOT / "packaging/flatpak/pdfium.yml"
@@ -23,7 +23,7 @@ PDFIUM_FILES = (ROOT / "packaging/flatpak/generate_shim_headers.py",)
 LOCAL_MANIFEST = ROOT / ".flathub-local.yml"
 GIT_SOURCE = re.compile(
     r"^(?P<indent> +)- type: git\n"
-    r"(?P=indent)  url: https://github\.com/flectar/mail\.git\n"
+    r"(?P=indent)  url: https://github\.com/iamrlufe/JaqsyMailAPP\.git\n"
     r"(?P=indent)  tag: '@TAG@'\n"
     r"(?P=indent)  commit: '@COMMIT@'\n",
     re.MULTILINE,
@@ -66,7 +66,7 @@ def manifest(*, tag: str | None = None, commit: str | None = None, local: bool =
 
 def write(destination: Path, **options) -> None:
     destination.mkdir(parents=True, exist_ok=True)
-    (destination / "com.flectar.mail.yml").write_text(manifest(**options), encoding="utf-8")
+    (destination / "kz.jaqsy.mail.yml").write_text(manifest(**options), encoding="utf-8")
     shutil.copyfile(CARGO_SOURCES, destination / "cargo-sources.json")
     shutil.copyfile(PDFIUM_MODULE, destination / "pdfium.yml")
     for path in PDFIUM_FILES:
@@ -92,4 +92,4 @@ if __name__ == "__main__":
         if args.destination is None:
             parser.error("a release needs a destination directory")
         write(args.destination, tag=args.tag, commit=args.commit)
-        print(args.destination / "com.flectar.mail.yml")
+        print(args.destination / "kz.jaqsy.mail.yml")

@@ -19,7 +19,7 @@ const MAX_GRAPH_CALENDARS: usize = 10_000;
 fn graph_http_client(owner: Owner) -> Result<reqwest::Client> {
     static HTTP: SharedClient = SharedClient::new(|builder| {
         builder
-            .user_agent("flectar-mail-graph/0.1")
+            .user_agent("jaqsy-mail-graph/0.1")
             .connect_timeout(std::time::Duration::from_secs(10))
             .timeout(std::time::Duration::from_secs(30))
             .redirect(reqwest::redirect::Policy::none())

@@ -23,7 +23,7 @@ VARIANTS = ["en-GB", "en-US", "pt-BR", "pt-PT", "zh-Hans", "zh-Hant", "es-419", 
 
 def fetch(path):
     request = urllib.request.Request(
-        f"{CLDR}/{path}", headers={"User-Agent": "flectar-mail-ci (+https://github.com/flectar/mail)"}
+        f"{CLDR}/{path}", headers={"User-Agent": "jaqsy-mail-ci (+https://github.com/iamrlufe/JaqsyMailAPP)"}
     )
     try:
         with urllib.request.urlopen(request, timeout=60) as response:

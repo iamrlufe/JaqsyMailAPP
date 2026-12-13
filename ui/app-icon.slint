@@ -16,7 +16,7 @@ export global AppIcon {
     in property <string> platform;
     in property <AppIconVariant> variant: AppIconVariant.orange;
     out property <[AppIconOption]> options: [
-        { variant: AppIconVariant.orange, name: @tr("Orange") },
+        { variant: AppIconVariant.orange, name: @tr("Black") },
         { variant: AppIconVariant.graphite, name: @tr("Graphite") },
         { variant: AppIconVariant.light, name: @tr("Light") },
         { variant: AppIconVariant.blue, name: @tr("Blue") },
@@ -34,7 +34,7 @@ export global AppIcon {
             : variant == AppIconVariant.blue ? @image-url("../resources/app-icon/variants/blue.svg")
             : variant == AppIconVariant.green ? @image-url("../resources/app-icon/variants/green.svg")
             : variant == AppIconVariant.purple ? @image-url("../resources/app-icon/variants/purple.svg")
-            : @image-url("../resources/app-icon/flectar-mail-masked.svg");
+            : @image-url("../resources/app-icon/jaqsy-mail-masked.svg");
     }
 
     // Trays draw at 16-44 px. The tray backends keep several decoded copies
@@ -46,6 +46,6 @@ export global AppIcon {
             : variant == AppIconVariant.blue ? @image-url("../resources/app-icon/variants/blue-tray.png")
             : variant == AppIconVariant.green ? @image-url("../resources/app-icon/variants/green-tray.png")
             : variant == AppIconVariant.purple ? @image-url("../resources/app-icon/variants/purple-tray.png")
-            : @image-url("../resources/app-icon/flectar-mail-tray.png");
+            : @image-url("../resources/app-icon/jaqsy-mail-tray.png");
     }
 }

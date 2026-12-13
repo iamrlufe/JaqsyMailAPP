@@ -27,8 +27,8 @@ impl Paths {
             )
         })?;
         Ok(Self::new(
-            data_root.join("flectar-mail"),
-            cache_root.join("flectar-mail"),
+            data_root.join("jaqsy-mail"),
+            cache_root.join("jaqsy-mail"),
         ))
     }
 
@@ -44,7 +44,7 @@ impl Paths {
     }
 
     pub fn db_file(&self) -> PathBuf {
-        self.data_dir.join("flectar-mail.db")
+        self.data_dir.join("jaqsy-mail.db")
     }
 
     /// Calendar data lives in its own SQLite database so large mailbox writes,
@@ -157,7 +157,7 @@ mod tests {
         let root = std::path::Path::new("/private/app");
         let paths = Paths::new(root.join("data"), root.join("cache"));
 
-        assert_eq!(paths.db_file(), root.join("data/flectar-mail.db"));
+        assert_eq!(paths.db_file(), root.join("data/jaqsy-mail.db"));
         assert_eq!(
             paths.calendar_db_file(),
             root.join("data/flectar-calendar.db")

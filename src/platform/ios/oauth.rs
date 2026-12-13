@@ -5,7 +5,7 @@
 //! `FLECTAR_GOOGLE_IOS_CLIENT_ID` and `FLECTAR_MICROSOFT_IOS_CLIENT_ID`
 //! (platform/ios/README.md): Google's iOS clients redirect to their reversed
 //! client ID, and Microsoft's iOS platform registration to
-//! `msauth.com.flectar.mail://auth`.
+//! `msauth.kz.jaqsy.mail://auth`.
 
 use super::super::web_authentication::{Outcome, SessionPresenter, WebAuthentication};
 use std::{

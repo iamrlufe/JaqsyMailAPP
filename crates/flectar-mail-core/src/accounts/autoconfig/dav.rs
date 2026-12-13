@@ -208,7 +208,7 @@ fn probe_client() -> reqwest::Result<reqwest::Client> {
     proxy::http_builder(Owner::App)
         // Each redirect is checked and followed below.
         .redirect(reqwest::redirect::Policy::none())
-        .user_agent(concat!("Flectar-Mail/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Jaqsy-Mail/", env!("CARGO_PKG_VERSION")))
         .build()
 }
 

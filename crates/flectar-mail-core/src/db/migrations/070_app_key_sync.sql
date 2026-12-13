@@ -1,5 +1,5 @@
 -- App keys, the Google and Microsoft app registrations entered in Sign-in
--- settings, which Flectar Mail Sync carries to the user's other devices of
+-- settings, which Jaqsy Mail Sync carries to the user's other devices of
 -- the same kind along with their passwords and sign-ins. They travel sealed
 -- under a key derived from the group's keys; this device's settings hold
 -- the keys it uses.

@@ -72,10 +72,8 @@ async fn reply_send_reaches_smtp_and_sent_folder() {
     };
     // SAFETY: single-threaded test setup, before any threads read the env.
     unsafe { std::env::set_var("FLECTAR_MAIL_TLS_INSECURE", "1") };
-    let creds_file = std::env::temp_dir().join(format!(
-        "flectar-mail-send-creds-{}.json",
-        std::process::id()
-    ));
+    let creds_file =
+        std::env::temp_dir().join(format!("jaqsy-mail-send-creds-{}.json", std::process::id()));
     unsafe { std::env::set_var("FLECTAR_MAIL_CREDENTIALS_INSECURE_FILE", &creds_file) };
     let _ = tracing_subscriber::fmt()
         .with_env_filter(

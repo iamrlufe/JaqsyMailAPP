@@ -16,11 +16,11 @@ short_version="${version%%-*}"
 build_version="$(python3 "$project_dir/scripts/android-version-code.py" "$version")"
 
 xcodegen generate --spec "$project_dir/platform/ios/project.yml"
-archive="$output_dir/FlectarMail.xcarchive"
+archive="$output_dir/JaqsyMail.xcarchive"
 rm -rf "$archive"
 xcodebuild \
-  -project "$project_dir/platform/ios/FlectarMail.xcodeproj" \
-  -scheme FlectarMail \
+  -project "$project_dir/platform/ios/JaqsyMail.xcodeproj" \
+  -scheme JaqsyMail \
   -configuration Release \
   -sdk iphoneos \
   -destination 'generic/platform=iOS' \
@@ -32,7 +32,7 @@ xcodebuild \
 
 # A signature would only be replaced, and entitlements would have to be
 # declared in the AltStore source.
-app="$archive/Products/Applications/FlectarMail.app"
+app="$archive/Products/Applications/JaqsyMail.app"
 for code in "$app" "$app"/Frameworks/*.framework; do
   if codesign --display "$code" 2>/dev/null; then
     printf '%s is signed; the IPA must be unsigned.\n' "$code" >&2
@@ -40,6 +40,6 @@ for code in "$app" "$app"/Frameworks/*.framework; do
   fi
 done
 
-python3 "$project_dir/scripts/ios-release.py" ipa "$app" "$output_dir/flectar-mail-ios-arm64.ipa" \
+python3 "$project_dir/scripts/ios-release.py" ipa "$app" "$output_dir/jaqsy-mail-ios-arm64.ipa" \
   --short-version "$short_version" --build-version "$build_version"
-printf 'Built %s (%s, build %s)\n' "$output_dir/flectar-mail-ios-arm64.ipa" "$version" "$build_version"
+printf 'Built %s (%s, build %s)\n' "$output_dir/jaqsy-mail-ios-arm64.ipa" "$version" "$build_version"

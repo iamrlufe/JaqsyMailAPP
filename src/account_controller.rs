@@ -997,7 +997,7 @@ pub(super) fn print_shown_message(
         .html
         .ok_or_else(|| "message body is not ready".to_owned())?;
     let printable = crate::email_document::export_html(&html, true);
-    open_temporary_html("flectar-mail-print-", &printable)
+    open_temporary_html("jaqsy-mail-print-", &printable)
 }
 
 /// Open the message `reader` shows in the browser.
@@ -1011,7 +1011,7 @@ pub(super) fn open_shown_message_in_browser(
         .html
         .unwrap_or_else(|| preview_document(&message.preview));
     open_temporary_html(
-        "flectar-mail-message-",
+        "jaqsy-mail-message-",
         &crate::email_document::export_html(&html, false),
     )
 }
@@ -1037,7 +1037,7 @@ fn open_temporary_html(prefix: &str, html: &str) -> Result<(), String> {
         return Err(error.to_string());
     }
     let _ = std::thread::Builder::new()
-        .name("flectar-mail-temp-cleanup".into())
+        .name("jaqsy-mail-temp-cleanup".into())
         .spawn(move || {
             std::thread::sleep(std::time::Duration::from_secs(10 * 60));
             let _ = std::fs::remove_file(path);

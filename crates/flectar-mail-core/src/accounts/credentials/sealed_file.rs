@@ -26,7 +26,7 @@ use std::sync::Mutex;
 const TAG: &[u8; 8] = b"FMSEAL01";
 const SALT_LEN: usize = 32;
 const HEADER_LEN: usize = TAG.len() + SALT_LEN + NONCE_LEN;
-const KEY_INFO: &[u8] = b"flectar-mail sealed credentials v1";
+const KEY_INFO: &[u8] = b"jaqsy-mail sealed credentials v1";
 /// The portal's secret is at least this long; a shorter one is not a key.
 const MIN_MASTER_LEN: usize = 16;
 /// Far more than any profile's credentials; refuses to read a runaway file.
@@ -214,7 +214,7 @@ fn sealing_failed() -> CoreError {
 
 fn unreadable(path: &Path) -> CoreError {
     CoreError::CredentialStoreUnavailable(format!(
-        "{} can't be opened with the secret the desktop keyring holds for Flectar Mail",
+        "{} can't be opened with the secret the desktop keyring holds for Jaqsy Mail",
         path.display()
     ))
 }

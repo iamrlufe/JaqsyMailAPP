@@ -241,7 +241,7 @@ pub(super) fn targets_exist(rule: &MailRule, folders: &[FolderInfo], labels: &[L
 
 /// Where `rule` runs, as the list and the editor tell: "server" when the
 /// servers of all its accounts run it, "some" for some of them, or "app"
-/// while Flectar Mail is open, with why. Empty when no server of its
+/// while Jaqsy Mail is open, with why. Empty when no server of its
 /// accounts runs rules, or the rule is off.
 pub(super) fn place(
     rule: &MailRule,
@@ -689,15 +689,15 @@ mod tests {
                 label(1, "Mine", None, false),
                 label(2, "Work", Some(1), false),
                 label(3, "Other", Some(2), false),
-                category(4, "News", "FlectarMailAutoNews"),
-                category(5, "Marketing", "FlectarMailAutoMarketing"),
+                category(4, "News", "JaqsyMailAutoNews"),
+                category(5, "Marketing", "JaqsyMailAutoMarketing"),
                 // Given a name of its own, a category keeps it.
-                category(6, "Offers", "FlectarMailAutoSocial"),
+                category(6, "Offers", "JaqsyMailAutoSocial"),
                 // A name alone makes no category.
                 label(7, "Pitch", None, true),
                 // Neither does a manual label, whatever its keyword.
                 Label {
-                    keyword: "FlectarMailAutoPitch".into(),
+                    keyword: "JaqsyMailAutoPitch".into(),
                     ..label(8, "Pitch", None, false)
                 },
             ],

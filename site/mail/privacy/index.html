@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Политика конфиденциальности Jaqsy Mail</title>
+<link rel="icon" href="/icon.png">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><a href="/"><img src="/icon.png" alt=""> Jaqsy Mail</a></header>
+<main>
+<h1>Политика конфиденциальности Jaqsy Mail</h1>
+<p class="meta">Действует с 13 декабря 2026 года</p>
+<nav class="lang"><a href="#en">English version below</a></nav>
+
+<p>Jaqsy Mail — почтовый клиент для Windows, macOS, Linux, Android и iOS. Он
+основан на открытом проекте <a href="https://github.com/flectar/mail">Flectar Mail</a>
+и распространяется с открытым исходным кодом
+(<a href="https://github.com/iamrlufe/JaqsyMailAPP">github.com/iamrlufe/JaqsyMailAPP</a>).
+Здесь описано, какие данные обрабатывает приложение и куда они передаются.</p>
+
+<h2>Коротко</h2>
+<ul>
+<li>Разработчики Jaqsy Mail не получают ваши письма, контакты, календари, пароли или сведения об использовании приложения.</li>
+<li>В приложении нет аналитики, телеметрии, сбора отчётов о сбоях, рекламы и трекеров.</li>
+<li>Приложение подключается напрямую к почтовым серверам и сервисам, которые вы сами указали.</li>
+</ul>
+
+<h2>Что хранится на устройстве</h2>
+<p>Учётные записи, письма, вложения, черновики, папки, календари, контакты, файлы,
+отмеченные для работы без сети, и настройки хранятся только на вашем устройстве.
+Пароли и токены входа хранятся в системном хранилище учётных данных: Windows
+Credential Manager, связке ключей macOS и iOS, Secret Service в Linux, Android
+Keystore. Резервные копии настроек не содержат паролей и токенов. Локальная база
+приложения дополнительно не шифруется, поэтому рекомендуем включить шифрование
+диска устройства.</p>
+
+<h2>Сетевые подключения</h2>
+<h3>Серверы, которые вы указали</h3>
+<p>Приложение обменивается данными с вашими почтовыми серверами и сервисами:
+IMAP, SMTP, POP3, JMAP, CalDAV, CardDAV, WebDAV, ManageSieve, Microsoft Exchange,
+Gmail и Google API, Microsoft Graph. Вход в Google и Microsoft происходит на
+страницах этих компаний, а токены передаются напрямую на ваше устройство.</p>
+
+<h3>Настройка учётной записи</h3>
+<p>Чтобы найти настройки сервера, приложение может запросить DNS-записи домена
+вашего адреса, адреса вида <code>autoconfig.&lt;домен&gt;</code> и
+<code>autodiscover.&lt;домен&gt;</code>, сайт домена и базу
+<code>autoconfig.thunderbird.net</code>. Передаётся только имя домена, но эти
+серверы видят ваш IP-адрес.</p>
+
+<h3>Функции, которые работают только при включении</h3>
+<ul>
+<li><strong>Внешние изображения</strong> (по умолчанию выключены): загружаются с серверов отправителя, которые видят ваш IP-адрес и факт открытия письма.</li>
+<li><strong>Значки отправителей</strong> (только при включённом внешнем содержимом): имя домена отправителя передаётся сервису <code>twenty-icons.com</code>.</li>
+<li><strong>Проверка обновлений</strong>: копии, скачанные с GitHub, раз в день обращаются к <code>api.github.com</code>. Данные учётных записей и писем не передаются, GitHub видит ваш IP-адрес. Проверку можно отключить в настройках, в разделе «О программе». Копии из магазинов приложений её не выполняют.</li>
+<li><strong>Перевод</strong>: текст отправляется в выбранный вами сервис (DeepL с вашим ключом, сервер LibreTranslate или ваш ИИ-сервер) только когда вы нажимаете «Перевести».</li>
+<li><strong>Функции ИИ</strong>: содержимое писем отправляется на указанный вами ИИ-сервер (например, Ollama, LM Studio или облачный сервис) только когда вы пользуетесь функцией.</li>
+<li><strong>Большие вложения</strong>: файлы загружаются в выбранное вами хранилище (Google Drive, OneDrive, Nextcloud или ownCloud); получить файл может любой, у кого есть ссылка, до истечения её срока.</li>
+<li><strong>Отписка от рассылок</strong>: запрос уходит на адрес, указанный отправителем.</li>
+</ul>
+<p>Обработку данных этими сервисами регулируют их собственные политики
+конфиденциальности.</p>
+
+<h2>Разрешения</h2>
+<ul>
+<li><strong>iOS</strong>: уведомления (по вашему согласию), локальная сеть (если вы подключаетесь к серверу в локальной сети), камера (только для сканирования QR-кода по вашему действию, изображения не сохраняются). Доступ к контактам, календарю, геопозиции, микрофону и фотографиям не запрашивается.</li>
+<li><strong>Android</strong>: интернет, состояние сети, уведомления (по вашему согласию), запуск при включении устройства.</li>
+<li><strong>Компьютеры</strong>: специальных разрешений не требуется.</li>
+</ul>
+
+<h2>Дети</h2>
+<p>Приложение не предназначено специально для детей и не собирает сведения о них.</p>
+
+<h2>Удаление данных</h2>
+<p>Чтобы удалить данные, удалите учётную запись в настройках приложения или
+удалите само приложение. Письма на почтовом сервере при этом не удаляются.</p>
+
+<h2>Изменения и вопросы</h2>
+<p>При изменении политики новая редакция публикуется на этой странице с новой
+датой. Вопросы можно задать через
+<a href="https://github.com/iamrlufe/JaqsyMailAPP/issues">GitHub Issues</a>.</p>
+
+<hr>
+
+<h1 id="en">Jaqsy Mail privacy policy</h1>
+<p class="meta">Effective December 13, 2026</p>
+
+<p>Jaqsy Mail is an open-source email client based on
+<a href="https://github.com/flectar/mail">Flectar Mail</a>. It is not produced,
+sponsored or supported by Flectar.</p>
+<ul>
+<li>The Jaqsy Mail developers receive none of your mail, contacts, calendars, passwords or usage data. The app has no analytics, telemetry, crash reporting, advertising or tracking.</li>
+<li>Accounts, mail, calendars, contacts and settings stay on your device. Passwords and tokens are kept in the operating system's credential store.</li>
+<li>The app connects directly to the mail servers and services you configure (IMAP, SMTP, POP3, JMAP, CalDAV, CardDAV, WebDAV, ManageSieve, Microsoft Exchange, Google and Microsoft APIs).</li>
+<li>Account setup may look up your address's domain in DNS, at <code>autoconfig</code> and <code>autodiscover</code> hosts, on the domain's website and in <code>autoconfig.thunderbird.net</code>; only the domain name is sent.</li>
+<li>Optional features send data only when you turn them on or use them: remote images (off by default), sender icons via <code>twenty-icons.com</code>, daily update checks against <code>api.github.com</code> for copies from GitHub, translation and AI servers you choose, cloud storage for large attachments, and unsubscribe requests.</li>
+<li>iOS permissions: notifications (opt-in), local network (for servers on your network) and camera (only to scan a QR code you choose; no images are kept).</li>
+<li>To delete your data, remove the account in the app or uninstall it. Questions: <a href="https://github.com/iamrlufe/JaqsyMailAPP/issues">GitHub Issues</a>.</li>
+</ul>
+</main>
+<footer>Jaqsy Mail · <a href="https://github.com/iamrlufe/JaqsyMailAPP">Исходный код</a></footer>
+</body>
+</html>
