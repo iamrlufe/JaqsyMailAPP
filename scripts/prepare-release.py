@@ -114,7 +114,7 @@ def release_notes(version: str) -> str:
         "SideStore, or Sideloadly, which sign it with your Apple ID; see "
         "https://github.com/iamrlufe/JaqsyMailAPP/blob/main/docs/install.md#ios. In AltStore "
         "or SideStore, add the source "
-        f"{ios_release.source_address('flectar/mail')} to receive updates.\n\n"
+        f"{ios_release.source_address('iamrlufe/JaqsyMailAPP')} to receive updates.\n\n"
         + android
     )
 

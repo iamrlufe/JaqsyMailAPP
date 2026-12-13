@@ -59,7 +59,7 @@ assert_contains "$badging" 'application-icon-' 'launcher icon'
 # Release builds may shorten resource paths, so find the network security
 # config through the resource table.
 security_config_entry="$($aapt dump --values resources "$apk" | awk '
-  / com\.flectar\.mail:xml\/network_security_config: t=/ { id = $2; next }
+  / kz\.jaqsy\.mail:xml\/network_security_config: t=/ { id = $2; next }
   id != "" && /\(string8\) "/ { sub(/.*\(string8\) "/, ""); sub(/".*/, ""); print id, $0; exit }')"
 security_config_id="${security_config_entry%% *}"
 security_config_path="${security_config_entry#* }"

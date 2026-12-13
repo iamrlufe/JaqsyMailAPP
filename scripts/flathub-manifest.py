@@ -23,7 +23,7 @@ PDFIUM_FILES = (ROOT / "packaging/flatpak/generate_shim_headers.py",)
 LOCAL_MANIFEST = ROOT / ".flathub-local.yml"
 GIT_SOURCE = re.compile(
     r"^(?P<indent> +)- type: git\n"
-    r"(?P=indent)  url: https://github\.kz/jaqsy/mail\.git\n"
+    r"(?P=indent)  url: https://github\.com/iamrlufe/JaqsyMailAPP\.git\n"
     r"(?P=indent)  tag: '@TAG@'\n"
     r"(?P=indent)  commit: '@COMMIT@'\n",
     re.MULTILINE,

@@ -1249,11 +1249,11 @@ else:
             self.assertEqual(sorted(entries), [
                 "Payload/",
                 "Payload/JaqsyMail.app/",
-                "Payload/JaqsyMail.app/JaqsyMail",
                 "Payload/JaqsyMail.app/Frameworks/",
                 "Payload/JaqsyMail.app/Frameworks/PDFium.framework/",
                 "Payload/JaqsyMail.app/Frameworks/PDFium.framework/PDFium",
                 "Payload/JaqsyMail.app/Info.plist",
+                "Payload/JaqsyMail.app/JaqsyMail",
                 "Payload/JaqsyMail.app/Licenses/",
                 "Payload/JaqsyMail.app/Licenses/Jaqsy Mail/",
                 "Payload/JaqsyMail.app/Licenses/Jaqsy Mail/LICENSE",
@@ -1502,7 +1502,7 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
     def test_ios_source_describes_the_release_ipa(self):
         with tempfile.TemporaryDirectory() as directory:
             ipa = self.write_ios_ipa(Path(directory) / "app.ipa", "0.1.0-beta.1")
-            document = ios_release.source(ipa, "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+            document = ios_release.source(ipa, "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             app = document["apps"][0]
             self.assertEqual(app["versions"], [{
                 "version": "0.1.0",
@@ -1532,7 +1532,7 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
             for key, field in (("version", "version"), ("versionDate", "date"), ("downloadURL", "downloadURL"), ("size", "size")):
                 self.assertEqual(app[key], latest[field])
             # Images come from the release's tag, and exist there.
-            prefix = "https://raw.githubusercontent.kz/jaqsy/mail/v0.1.0-beta.1/"
+            prefix = "https://raw.githubusercontent.com/iamrlufe/JaqsyMailAPP/v0.1.0-beta.1/"
             shots = [shot for device in app["screenshots"].values() for shot in device]
             self.assertTrue(app["screenshots"]["ipad"])
             for address in (document["iconURL"], app["iconURL"], *(shot["imageURL"] for shot in shots), *app["screenshotURLs"]):
@@ -1547,7 +1547,7 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
                 with self.subTest(change=change):
                     self.write_ios_ipa(ipa, "0.1.0-beta.1", **change)
                     with self.assertRaises(ValueError):
-                        ios_release.source(ipa, "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                        ios_release.source(ipa, "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
 
     def test_staging_and_checksums(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -1583,7 +1583,7 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
             (source / "jaqsy-mail-linux-x64/startup-benchmark/benchmark.json").parent.mkdir()
             (source / "jaqsy-mail-linux-x64/startup-benchmark/benchmark.json").write_text("{}")
             dist = root / "dist"
-            prepare(source, dist, "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+            prepare(source, dist, "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             self.assertEqual(len(list(dist.iterdir())), 20)
             self.assertTrue((dist / "jaqsy-mail-0.1.0-beta.1-android-arm64.apk").is_file())
             self.assertEqual((dist / ios_release.ipa_name("0.1.0-beta.1")).read_bytes(), ipa.read_bytes())
@@ -1616,30 +1616,30 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
             missing = source / names[-1]
             missing.unlink()
             with self.assertRaises(ValueError):
-                prepare(source, root / "missing", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "missing", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             self.assertFalse((root / "missing").exists())
             missing.write_bytes(b"")
             with self.assertRaises(ValueError):
-                prepare(source, root / "empty", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "empty", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             missing.write_bytes(b"apk")
             (missing.parent / "copy").mkdir()
             (missing.parent / "copy" / missing.name).write_bytes(b"duplicate")
             with self.assertRaises(ValueError):
-                prepare(source, root / "duplicate", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "duplicate", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             shutil.rmtree(missing.parent / "copy")
 
             # A package in another architecture's artifact does not count.
             arm_rpm = source / "jaqsy-mail-rpm-arm64/jaqsy-mail.rpm"
             arm_rpm.rename(source / "jaqsy-mail-rpm-x64/arm64.rpm")
             with self.assertRaisesRegex(ValueError, "jaqsy-mail-rpm-arm64/jaqsy-mail.rpm"):
-                prepare(source, root / "wrong-artifact", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "wrong-artifact", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             (source / "jaqsy-mail-rpm-x64/arm64.rpm").rename(arm_rpm)
 
             # An IPA built for another version stops the release before
             # anything is staged.
             self.write_ios_ipa(ipa, "0.1.0-beta.2")
             with self.assertRaisesRegex(ValueError, "CFBundleVersion"):
-                prepare(source, root / "other-ipa", "0.1.0-beta.1", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "other-ipa", "0.1.0-beta.1", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             self.assertFalse((root / "other-ipa").exists())
 
             # Stable releases also require exactly one signed Android APK.
@@ -1648,14 +1648,14 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
                 (folder / f"jaqsy-mail_0.1.0~beta.1_{arch}.deb").rename(folder / f"jaqsy-mail_0.1.0_{arch}.deb")
             self.write_ios_ipa(source / "jaqsy-mail-ios-arm64/jaqsy-mail-ios-arm64.ipa", "0.1.0")
             stable_dist = root / "stable"
-            prepare(source, stable_dist, "0.1.0", "flectar/mail", "2026-11-20T10:00:00Z")
+            prepare(source, stable_dist, "0.1.0", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
             self.assertEqual(len(list(stable_dist.iterdir())), 20)
             self.assertTrue((stable_dist / "jaqsy-mail-0.1.0-linux-x64.deb").is_file())
             self.assertTrue((stable_dist / "jaqsy-mail-0.1.0-linux-arm64.deb").is_file())
             self.assertTrue((stable_dist / "jaqsy-mail-0.1.0-android-arm64.apk").is_file())
             missing.unlink()
             with self.assertRaises(ValueError):
-                prepare(source, root / "missing-stable", "0.1.0", "flectar/mail", "2026-11-20T10:00:00Z")
+                prepare(source, root / "missing-stable", "0.1.0", "iamrlufe/JaqsyMailAPP", "2026-11-20T10:00:00Z")
 
     def test_notes_distinguish_android_preview(self):
         for version in ("0.1.0-beta.1", "0.1.0"):
@@ -1667,7 +1667,7 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
         self.assertIn("-linux-arm64.rpm", release_assets.release_notes("0.1.0-beta.1"))
         self.assertIn("sudo apt install ./jaqsy-mail-0.1.0-beta.1-linux-x64.deb", release_assets.release_notes("0.1.0-beta.1"))
         self.assertIn("Sideload it with AltStore", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn(ios_release.source_address("flectar/mail"), release_assets.release_notes("0.1.0-beta.1"))
+        self.assertIn(ios_release.source_address("iamrlufe/JaqsyMailAPP"), release_assets.release_notes("0.1.0-beta.1"))
 
     def test_metadata_rejects_stale_android_lockfile(self):
         with tempfile.TemporaryDirectory() as directory:

@@ -118,7 +118,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, help="Write a copy encrypted with a new password")
     parser.add_argument("--alias", default="androiddebugkey", help="Existing private-key alias")
     parser.add_argument("--upload", action="store_true", help="Store the verified key and credentials in GitHub Actions")
-    parser.add_argument("--repo", default="flectar/mail")
+    parser.add_argument("--repo", default="iamrlufe/JaqsyMailAPP")
     parser.add_argument("--environment", default="android-release")
     args = parser.parse_args()
     source = args.keystore.expanduser().resolve(strict=True)
