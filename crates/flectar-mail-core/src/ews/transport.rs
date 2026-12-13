@@ -13,7 +13,7 @@ use std::sync::Mutex;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use reqwest::StatusCode;
-use reqwest::header::{AUTHORIZATION, CONTENT_TYPE, HeaderValue, WWW_AUTHENTICATE};
+use reqwest::header::{AUTHORIZATION, CONTENT_LENGTH, CONTENT_TYPE, HeaderValue, WWW_AUTHENTICATE};
 
 use super::ntlm;
 use crate::error::{CoreError, Result};
@@ -243,6 +243,9 @@ impl Transport {
             .client
             .post(self.endpoint.url.clone())
             .header(CONTENT_TYPE, "text/xml; charset=utf-8")
+            // reqwest sends no length for an empty body, and IIS refuses
+            // such a POST (the NTLM NEGOTIATE leg) with 411 Length Required.
+            .header(CONTENT_LENGTH, body.len())
             .body(body.to_owned());
         if let Some(mut value) = authorization {
             value.set_sensitive(true);

@@ -33,6 +33,7 @@ struct Counts {
 
 struct Request {
     authorization: Option<String>,
+    has_length: bool,
     body: String,
 }
 
@@ -43,6 +44,7 @@ async fn read_request(reader: &mut BufReader<TcpStream>) -> Option<Request> {
     }
     let mut authorization = None;
     let mut length = 0;
+    let mut has_length = false;
     loop {
         let mut header = String::new();
         reader.read_line(&mut header).await.ok()?;
@@ -53,7 +55,10 @@ async fn read_request(reader: &mut BufReader<TcpStream>) -> Option<Request> {
         let (name, value) = header.split_once(':')?;
         match name.to_ascii_lowercase().as_str() {
             "authorization" => authorization = Some(value.trim().to_owned()),
-            "content-length" => length = value.trim().parse().ok()?,
+            "content-length" => {
+                length = value.trim().parse().ok()?;
+                has_length = true;
+            }
             _ => {}
         }
     }
@@ -61,6 +66,7 @@ async fn read_request(reader: &mut BufReader<TcpStream>) -> Option<Request> {
     reader.read_exact(&mut body).await.ok()?;
     Some(Request {
         authorization,
+        has_length,
         body: String::from_utf8(body).ok()?,
     })
 }
@@ -121,6 +127,11 @@ async fn serve_connection(stream: TcpStream, mode: Mode, counts: Arc<Counts>) {
     let mut challenged = false;
     while let Some(request) = read_request(&mut stream).await {
         counts.requests.fetch_add(1, Ordering::SeqCst);
+        // IIS answers a POST without a length with 411 Length Required.
+        if !request.has_length {
+            respond(&mut stream, "411 Length Required", &[], "").await;
+            continue;
+        }
         let offers: Vec<String> = match mode {
             Mode::Ntlm => vec![
                 "WWW-Authenticate: Negotiate".into(),
