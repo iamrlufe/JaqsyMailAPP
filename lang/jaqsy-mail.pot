@@ -772,8 +772,8 @@ msgstr ""
 msgid "New address-book entry"
 msgstr ""
 
-#: ui/app.slint:300 ui/app.slint:1757 ui/components/composer-fields.slint:123
-#: ui/app.slint:300 ui/app.slint:1757 ui/components/composer-fields.slint:123 ui/components/email-composer.slint:62
+#: ui/app.slint:300 ui/app.slint:1754 ui/components/composer-fields.slint:123
+#: ui/app.slint:300 ui/app.slint:1754 ui/components/composer-fields.slint:123 ui/components/email-composer.slint:62
 msgid "No connected account"
 msgstr ""
 
@@ -2099,7 +2099,7 @@ msgid "Jaqsy Mail backup"
 msgstr ""
 
 #: ui/app.slint:680 ui/dialogs/import-dialog.slint:407
-#: ui/app.slint:680 ui/dialogs/import-dialog.slint:407 ui/views/onboarding-view.slint:308
+#: ui/app.slint:680 ui/dialogs/import-dialog.slint:407 ui/views/onboarding-view.slint:323
 msgid "Import accounts and mail"
 msgstr ""
 
@@ -3372,7 +3372,7 @@ msgstr ""
 msgid "Uploading… {}%"
 msgstr ""
 
-#: ui/app.slint:1012 ui/app.slint:1050
+#: ui/app.slint:1012 ui/app.slint:1047
 msgid "{} · until {}"
 msgstr ""
 
@@ -3475,293 +3475,279 @@ msgid "Testing IMAP and SMTP connections…"
 msgstr ""
 
 #: ui/app.slint:1035
-msgid "Enter the email address and password of the Exchange mailbox."
-msgstr ""
-
-#: ui/app.slint:1036
 msgid "Finding the Exchange server with Autodiscover and signing in…"
 msgstr ""
 
-#: ui/app.slint:1037
+#: ui/app.slint:1036
 msgid "Signing in to Exchange…"
 msgstr ""
 
-#: ui/app.slint:1038
-msgid "Exchange sign-in failed: {}"
-msgstr ""
-
-#: ui/app.slint:1039
-msgid ""
-"Signed in to {} at {}. Exchange mail sync comes in a later version, so the "
-"account isn't added yet."
-msgstr ""
-
-#: ui/app.slint:1040
+#: ui/app.slint:1037
 msgid "Testing POP3 and SMTP connections…"
 msgstr ""
 
-#: ui/app.slint:1041
+#: ui/app.slint:1038
 msgid "Testing the IMAP connection…"
 msgstr ""
 
-#: ui/app.slint:1042
+#: ui/app.slint:1039
 msgid "Testing the POP3 connection…"
 msgstr ""
 
-#: ui/app.slint:1047
+#: ui/app.slint:1044
 msgid ""
 "Another browser authorization is already in progress; finish it or choose "
 "Cancel."
 msgstr ""
 
-#: ui/app.slint:1048
+#: ui/app.slint:1045
 msgid "{n} account"
 msgid_plural "{n} accounts"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:1049
+#: ui/app.slint:1046
 msgid "{} · from {}"
 msgstr ""
 
-#: ui/app.slint:1051
+#: ui/app.slint:1048
 msgid ""
 "POP3 accounts can't have automatic replies from Jaqsy Mail. Your provider's "
 "webmail may offer them."
 msgstr ""
 
-#: ui/app.slint:1052
+#: ui/app.slint:1049
 msgid ""
 "Jaqsy Mail can't set a shared mailbox's automatic replies. In Outlook on the "
 "web, open the mailbox with Open another mailbox, then set them in its "
 "settings."
 msgstr ""
 
-#: ui/app.slint:1053
+#: ui/app.slint:1050
 msgid ""
 "Jaqsy Mail can't set this account's automatic replies yet. Your provider's "
 "webmail can."
 msgstr ""
 
-#: ui/app.slint:1054
+#: ui/app.slint:1051
 msgid ""
 "Gmail answers each sender once, and again after four days. Mailing lists and "
 "spam get no reply."
 msgstr ""
 
-#: ui/app.slint:1055
+#: ui/app.slint:1052
 msgid "Outlook answers each sender once while replies are on."
 msgstr ""
 
-#: ui/app.slint:1056
+#: ui/app.slint:1053
 msgid ""
 "Your server answers each sender once every few days, and never mailing lists."
 msgstr ""
 
-#: ui/app.slint:1057
+#: ui/app.slint:1054
 msgid ""
 "Your server answers each sender once, and again after four days. Mailing "
 "lists and spam get no reply."
 msgstr ""
 
-#: ui/app.slint:1058
+#: ui/app.slint:1055
 msgid ""
 "Jaqsy Mail found no way to set automatic replies on this account's server. "
 "Your provider's webmail may offer them."
 msgstr ""
 
-#: ui/app.slint:1059
+#: ui/app.slint:1056
 msgid "Checking whether this account's server can send automatic replies…"
 msgstr ""
 
-#: ui/app.slint:1060
+#: ui/app.slint:1057
 msgid "Couldn't check this account's server: {}"
 msgstr ""
 
-#: ui/app.slint:1061
+#: ui/app.slint:1058
 msgid "Outlook needs a last day with a first day."
 msgstr ""
 
-#: ui/app.slint:1062
+#: ui/app.slint:1059
 msgid "Senders who aren't in your contacts get no reply."
 msgstr ""
 
-#: ui/app.slint:1063
+#: ui/app.slint:1060
 msgid ""
 "Senders outside your organization who aren't in your contacts get no reply."
 msgstr ""
 
-#: ui/app.slint:1064
+#: ui/app.slint:1061
 msgid "Write the first day as YYYY-MM-DD."
 msgstr ""
 
-#: ui/app.slint:1065
+#: ui/app.slint:1062
 msgid "Write the last day as YYYY-MM-DD."
 msgstr ""
 
-#: ui/app.slint:1066
+#: ui/app.slint:1063
 msgid "The last day comes before the first."
 msgstr ""
 
-#: ui/app.slint:1067
+#: ui/app.slint:1064
 msgid "Write the message to send."
 msgstr ""
 
-#: ui/app.slint:1068
+#: ui/app.slint:1065
 msgid "Allow Jaqsy Mail to change Gmail settings in your browser."
 msgstr ""
 
-#: ui/app.slint:1069 ui/network.slint:207
+#: ui/app.slint:1066 ui/network.slint:207
 msgid "Saved."
 msgstr ""
 
-#: ui/app.slint:1070
+#: ui/app.slint:1067
 msgid "Could not save automatic replies: {}"
 msgstr ""
 
-#: ui/app.slint:1071 ui/dialogs/settings-dialog.slint:3193
-#: ui/app.slint:1071 ui/dialogs/settings-dialog.slint:3193 ui/dialogs/settings-dialog.slint:3236
-#: ui/app.slint:1071 ui/dialogs/settings-dialog.slint:3193 ui/dialogs/settings-dialog.slint:3236 ui/views/onboarding-view.slint:194
-#: ui/app.slint:1071 ui/dialogs/settings-dialog.slint:3193 ui/dialogs/settings-dialog.slint:3236 ui/views/onboarding-view.slint:194
+#: ui/app.slint:1068 ui/dialogs/settings-dialog.slint:3193
+#: ui/app.slint:1068 ui/dialogs/settings-dialog.slint:3193 ui/dialogs/settings-dialog.slint:3236
+#: ui/app.slint:1068 ui/dialogs/settings-dialog.slint:3193 ui/dialogs/settings-dialog.slint:3236 ui/views/onboarding-view.slint:194
+#: ui/app.slint:1068 ui/dialogs/settings-dialog.slint:3193 ui/dialogs/settings-dialog.slint:3236 ui/views/onboarding-view.slint:194
 msgid "Add app keys in Sign-in settings to enable this provider."
 msgstr ""
 
-#: ui/app.slint:1072
+#: ui/app.slint:1069
 msgid ""
 "Gmail can’t sign in with Google in this copy of the app. Add it with a "
 "Google app password instead."
 msgstr ""
 
-#: ui/app.slint:1073
+#: ui/app.slint:1070
 msgid "Choose Gmail or Outlook OAuth."
 msgstr ""
 
-#: ui/app.slint:1074
+#: ui/app.slint:1071
 msgid "Complete sign-in in your browser, or choose Cancel here."
 msgstr ""
 
-#: ui/app.slint:1075
+#: ui/app.slint:1072
 msgid "Cancelling browser sign-in…"
 msgstr ""
 
-#: ui/app.slint:1076
+#: ui/app.slint:1073
 msgid "Finishing browser sign-in…"
 msgstr ""
 
-#: ui/app.slint:1077
+#: ui/app.slint:1074
 msgid "Could not use that browser address: {}"
 msgstr ""
 
-#: ui/app.slint:1078
+#: ui/app.slint:1075
 msgid "Calendar core is unavailable."
 msgstr ""
 
-#: ui/app.slint:1079
+#: ui/app.slint:1076
 msgid "Account no longer exists."
 msgstr ""
 
-#: ui/app.slint:1080
+#: ui/app.slint:1077
 msgid "Authorize calendar access in your browser."
 msgstr ""
 
-#: ui/app.slint:1081
+#: ui/app.slint:1078
 msgid "OAuth app keys saved."
 msgstr ""
 
-#: ui/app.slint:1082
+#: ui/app.slint:1079
 msgid "{} OAuth settings saved."
 msgstr ""
 
-#: ui/app.slint:1083
+#: ui/app.slint:1080
 msgid "OAuth settings failed: {}"
 msgstr ""
 
-#: ui/app.slint:1084
+#: ui/app.slint:1081
 msgid "Mail refresh failed: {}"
 msgstr ""
 
-#: ui/app.slint:1085
+#: ui/app.slint:1082
 msgid "Mail filter failed: {}"
 msgstr ""
 
-#: ui/app.slint:1086
+#: ui/app.slint:1083
 msgid "Mail pagination failed: {}"
 msgstr ""
 
-#: ui/app.slint:1087
+#: ui/app.slint:1084
 msgid "Could not mark message as read: {}"
 msgstr ""
 
-#: ui/app.slint:1088 ui/views/mail-reading-pane.slint:429
-#: ui/app.slint:1088 ui/views/mail-reading-pane.slint:429 ui/views/mail-reading-pane.slint:2069
+#: ui/app.slint:1085 ui/views/mail-reading-pane.slint:429
+#: ui/app.slint:1085 ui/views/mail-reading-pane.slint:429 ui/views/mail-reading-pane.slint:2069
 msgid "Loading message…"
 msgstr ""
 
-#: ui/app.slint:1182 ui/components/workspace-navigation.slint:754
-#: ui/app.slint:1182 ui/components/workspace-navigation.slint:754 ui/tray.slint:23 ui/tray.slint:24
-#: ui/app.slint:1182 ui/components/workspace-navigation.slint:754 ui/tray.slint:23 ui/tray.slint:24 ui/tray.slint:26 ui/views/onboarding-view.slint:160
+#: ui/app.slint:1179 ui/components/workspace-navigation.slint:754
+#: ui/app.slint:1179 ui/components/workspace-navigation.slint:754 ui/tray.slint:23 ui/tray.slint:24
+#: ui/app.slint:1179 ui/components/workspace-navigation.slint:754 ui/tray.slint:23 ui/tray.slint:24 ui/tray.slint:26 ui/views/onboarding-view.slint:160
 msgid "Jaqsy Mail"
 msgstr ""
 
-#: ui/app.slint:2061 ui/app.slint:2074
+#: ui/app.slint:2058 ui/app.slint:2071
 msgid "Global Labels (local only)"
 msgstr ""
 
-#: ui/app.slint:3093
+#: ui/app.slint:3090
 msgid "Drop to start a new message"
 msgstr ""
 
-#: ui/app.slint:3101 ui/components/email-composer.slint:1363
+#: ui/app.slint:3098 ui/components/email-composer.slint:1363
 msgid "Pictures go in the text, and other files are attached."
 msgstr ""
 
-#: ui/app.slint:3167
+#: ui/app.slint:3164
 msgid "Empty Trash?"
 msgstr ""
 
-#: ui/app.slint:3167 ui/reader-window.slint:159 ui/views/files-view.slint:811
+#: ui/app.slint:3164 ui/reader-window.slint:159 ui/views/files-view.slint:811
 msgid "Delete permanently?"
 msgstr ""
 
-#: ui/app.slint:3171
+#: ui/app.slint:3168
 msgid "Permanently delete all messages in Trash across every connected account?"
 msgstr ""
 
-#: ui/app.slint:3172
+#: ui/app.slint:3169
 msgid "Permanently delete all messages in this account’s Trash?"
 msgstr ""
 
-#: ui/app.slint:3174
+#: ui/app.slint:3171
 msgid "Permanently delete the selected conversations from Trash?"
 msgstr ""
 
-#: ui/app.slint:3175 ui/reader-window.slint:160
+#: ui/app.slint:3172 ui/reader-window.slint:160
 msgid "Permanently delete this conversation from Trash?"
 msgstr ""
 
-#: ui/app.slint:3176 ui/app.slint:3228 ui/components/calendar.slint:1401
-#: ui/app.slint:3176 ui/app.slint:3228 ui/components/calendar.slint:1401 ui/reader-window.slint:161
+#: ui/app.slint:3173 ui/app.slint:3225 ui/components/calendar.slint:1401
+#: ui/app.slint:3173 ui/app.slint:3225 ui/components/calendar.slint:1401 ui/reader-window.slint:161
 msgid "This action cannot be undone."
 msgstr ""
 
-#: ui/app.slint:3177 ui/dialogs/settings-dialog.slint:2995
+#: ui/app.slint:3174 ui/dialogs/settings-dialog.slint:2995
 msgid "Empty Trash"
 msgstr ""
 
-#: ui/app.slint:3177 ui/reader-window.slint:162 ui/views/files-view.slint:893
-#: ui/app.slint:3177 ui/reader-window.slint:162 ui/views/files-view.slint:893
+#: ui/app.slint:3174 ui/reader-window.slint:162 ui/views/files-view.slint:893
+#: ui/app.slint:3174 ui/reader-window.slint:162 ui/views/files-view.slint:893
 msgid "Delete permanently"
 msgstr ""
 
-#: ui/app.slint:3199
+#: ui/app.slint:3196
 msgid "Move to Trash?"
 msgstr ""
 
-#: ui/app.slint:3202
+#: ui/app.slint:3199
 msgid "This message is scheduled to send. Moving it to Trash cancels the send."
 msgstr ""
 
-#: ui/app.slint:3204
+#: ui/app.slint:3201
 msgid ""
 "This conversation has a scheduled message. Moving it to Trash cancels the "
 "send."
@@ -3771,7 +3757,7 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3205
+#: ui/app.slint:3202
 msgid ""
 "The selected mail has a scheduled message. Moving it to Trash cancels the "
 "send."
@@ -3781,109 +3767,109 @@ msgid_plural ""
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3206
+#: ui/app.slint:3203
 msgid "Undo brings the mail back, but the send stays cancelled."
 msgid_plural "Undo brings the mail back, but the sends stay cancelled."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3207
+#: ui/app.slint:3204
 msgid "Move to Trash"
 msgstr ""
 
-#: ui/app.slint:3225
+#: ui/app.slint:3222
 msgid "Mark all as read?"
 msgstr ""
 
-#: ui/app.slint:3227
+#: ui/app.slint:3224
 msgid "All unread messages in {} will be marked as read."
 msgstr ""
 
-#: ui/app.slint:3229
+#: ui/app.slint:3226
 msgid "Mark all as read"
 msgstr ""
 
-#: ui/app.slint:3247
+#: ui/app.slint:3244
 msgid "Run this rule on the Inbox?"
 msgstr ""
 
-#: ui/app.slint:3249
+#: ui/app.slint:3246
 msgid "It matches one message there now."
 msgid_plural "It matches {n} messages there now."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3251
+#: ui/app.slint:3248
 msgid "One more can only be checked once its body is downloaded."
 msgid_plural "{n} more can only be checked once their bodies are downloaded."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/app.slint:3252
+#: ui/app.slint:3249
 msgid "Undo takes it back."
 msgstr ""
 
-#: ui/app.slint:3253
+#: ui/app.slint:3250
 msgid "Run rule"
 msgstr ""
 
-#: ui/app.slint:3272
+#: ui/app.slint:3269
 msgid "Replace changes made elsewhere?"
 msgstr ""
 
-#: ui/app.slint:3273
+#: ui/app.slint:3270
 msgid "Run replies before your filters?"
 msgstr ""
 
-#: ui/app.slint:3276
+#: ui/app.slint:3273
 msgid ""
 "The automatic replies script Jaqsy Mail keeps on your server was changed "
 "outside Jaqsy Mail."
 msgstr ""
 
-#: ui/app.slint:3277
+#: ui/app.slint:3274
 msgid ""
 "Your server runs this filter script of yours. Jaqsy Mail would run the "
 "automatic replies first, then your script, unchanged."
 msgstr ""
 
-#: ui/app.slint:3279
+#: ui/app.slint:3276
 msgid "Saving replaces those changes with what you set here."
 msgstr ""
 
-#: ui/app.slint:3280
+#: ui/app.slint:3277
 msgid "Your filters keep running, also once replies are off."
 msgstr ""
 
-#: ui/app.slint:3281
+#: ui/app.slint:3278
 msgid "Replace changes"
 msgstr ""
 
-#: ui/app.slint:3281
+#: ui/app.slint:3278
 msgid "Run both"
 msgstr ""
 
-#: ui/app.slint:3519
+#: ui/app.slint:3516
 msgid "Mailbox startup failed"
 msgstr ""
 
-#: ui/app.slint:3525
+#: ui/app.slint:3522
 msgid "Jaqsy Mail could not open local storage"
 msgstr ""
 
-#: ui/app.slint:3538
+#: ui/app.slint:3535
 msgid "Diagnostic ID: {}"
 msgstr ""
 
-#: ui/app.slint:3541
+#: ui/app.slint:3538
 msgid "Diagnostic ID {}"
 msgstr ""
 
-#: ui/app.slint:3546
+#: ui/app.slint:3543
 msgid "Retry"
 msgstr ""
 
-#: ui/app.slint:3554 ui/components/copyable-diagnostic.slint:43
+#: ui/app.slint:3551 ui/components/copyable-diagnostic.slint:43
 msgid "Copy diagnostics"
 msgstr ""
 
@@ -4157,8 +4143,8 @@ msgstr ""
 #: ui/components/account-mail-preferences.slint:453
 #: ui/components/account-mail-preferences.slint:453 ui/dialogs/settings-dialog.slint:5279
 #: ui/components/account-mail-preferences.slint:453 ui/dialogs/settings-dialog.slint:5279 ui/shared-mailboxes.slint:119
-#: ui/components/account-mail-preferences.slint:453 ui/dialogs/settings-dialog.slint:5279 ui/shared-mailboxes.slint:119 ui/views/onboarding-view.slint:353
-#: ui/components/account-mail-preferences.slint:453 ui/dialogs/settings-dialog.slint:5279 ui/shared-mailboxes.slint:119 ui/views/onboarding-view.slint:353
+#: ui/components/account-mail-preferences.slint:453 ui/dialogs/settings-dialog.slint:5279 ui/shared-mailboxes.slint:119 ui/views/onboarding-view.slint:368
+#: ui/components/account-mail-preferences.slint:453 ui/dialogs/settings-dialog.slint:5279 ui/shared-mailboxes.slint:119 ui/views/onboarding-view.slint:368
 msgid "Email address"
 msgstr ""
 
@@ -8081,7 +8067,7 @@ msgstr ""
 msgid "Connect this device"
 msgstr ""
 
-#: ui/device-sync.slint:680 ui/views/onboarding-view.slint:257
+#: ui/device-sync.slint:680 ui/views/onboarding-view.slint:272
 msgid "Already syncing on another device? Add this one to it."
 msgstr ""
 
@@ -8107,17 +8093,17 @@ msgid "Enter code"
 msgstr ""
 
 #: ui/device-sync.slint:699 ui/device-sync.slint:704 ui/device-sync.slint:1366
-#: ui/device-sync.slint:699 ui/device-sync.slint:704 ui/device-sync.slint:1366 ui/views/onboarding-view.slint:268
+#: ui/device-sync.slint:699 ui/device-sync.slint:704 ui/device-sync.slint:1366 ui/views/onboarding-view.slint:283
 msgid "Scan QR code"
 msgstr ""
 
 #: ui/device-sync.slint:700 ui/device-sync.slint:705 ui/device-sync.slint:1375
-#: ui/device-sync.slint:700 ui/device-sync.slint:705 ui/device-sync.slint:1375 ui/views/onboarding-view.slint:284
+#: ui/device-sync.slint:700 ui/device-sync.slint:705 ui/device-sync.slint:1375 ui/views/onboarding-view.slint:299
 msgid "Show QR code"
 msgstr ""
 
 #: ui/device-sync.slint:701 ui/device-sync.slint:706 ui/device-sync.slint:875
-#: ui/device-sync.slint:701 ui/device-sync.slint:706 ui/device-sync.slint:875 ui/views/onboarding-view.slint:292
+#: ui/device-sync.slint:701 ui/device-sync.slint:706 ui/device-sync.slint:875 ui/views/onboarding-view.slint:307
 msgid "Recovery code"
 msgstr ""
 
@@ -8439,7 +8425,7 @@ msgstr ""
 #. Connecting once this device has scanned the other one's code.
 #: ui/device-sync.slint:1295 ui/device-sync.slint:1497
 #: ui/device-sync.slint:1295 ui/device-sync.slint:1497 ui/dialogs/settings-dialog.slint:5181
-#: ui/device-sync.slint:1295 ui/device-sync.slint:1497 ui/dialogs/settings-dialog.slint:5181 ui/views/onboarding-view.slint:519
+#: ui/device-sync.slint:1295 ui/device-sync.slint:1497 ui/dialogs/settings-dialog.slint:5181 ui/views/onboarding-view.slint:534
 msgid "Connecting…"
 msgstr ""
 
@@ -9517,7 +9503,7 @@ msgid "No matching folders"
 msgstr ""
 
 #: ui/dialogs/oauth-setup-dialog.slint:90
-#: ui/dialogs/oauth-setup-dialog.slint:90 ui/views/onboarding-view.slint:247
+#: ui/dialogs/oauth-setup-dialog.slint:90 ui/views/onboarding-view.slint:262
 msgid "Sign-in settings"
 msgstr ""
 
@@ -11235,6 +11221,10 @@ msgid "Connected · JMAP"
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:3447
+msgid "Connected · Exchange"
+msgstr ""
+
+#: ui/dialogs/settings-dialog.slint:3447
 msgid "Connected without encryption · POP3"
 msgstr ""
 
@@ -12101,30 +12091,30 @@ msgstr ""
 msgid "name@example.com"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5283 ui/views/onboarding-view.slint:371
-#: ui/dialogs/settings-dialog.slint:5283 ui/views/onboarding-view.slint:371
+#: ui/dialogs/settings-dialog.slint:5283 ui/views/onboarding-view.slint:386
+#: ui/dialogs/settings-dialog.slint:5283 ui/views/onboarding-view.slint:386
 msgid "Password, app password, or API token"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5283 ui/views/onboarding-view.slint:371
-#: ui/dialogs/settings-dialog.slint:5283 ui/views/onboarding-view.slint:371
+#: ui/dialogs/settings-dialog.slint:5283 ui/views/onboarding-view.slint:386
+#: ui/dialogs/settings-dialog.slint:5283 ui/views/onboarding-view.slint:386
 msgid "Password or app password"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5290 ui/views/onboarding-view.slint:384
+#: ui/dialogs/settings-dialog.slint:5290 ui/views/onboarding-view.slint:399
 msgid "IMAP"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5291 ui/views/onboarding-view.slint:392
+#: ui/dialogs/settings-dialog.slint:5291 ui/views/onboarding-view.slint:407
 msgid "POP3"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5292 ui/views/onboarding-view.slint:400
+#: ui/dialogs/settings-dialog.slint:5292 ui/views/onboarding-view.slint:415
 msgid "JMAP"
 msgstr ""
 
 #. A row of its own: four buttons don't fit a phone.
-#: ui/dialogs/settings-dialog.slint:5295 ui/views/onboarding-view.slint:409
+#: ui/dialogs/settings-dialog.slint:5295 ui/views/onboarding-view.slint:424
 msgid "Exchange"
 msgstr ""
 
@@ -12136,13 +12126,13 @@ msgstr ""
 msgid "Discovered from your email domain"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5312 ui/views/onboarding-view.slint:438
-#: ui/dialogs/settings-dialog.slint:5312 ui/views/onboarding-view.slint:438
+#: ui/dialogs/settings-dialog.slint:5312 ui/views/onboarding-view.slint:453
+#: ui/dialogs/settings-dialog.slint:5312 ui/views/onboarding-view.slint:453
 msgid "POP3 server"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5312 ui/views/onboarding-view.slint:438
-#: ui/dialogs/settings-dialog.slint:5312 ui/views/onboarding-view.slint:438
+#: ui/dialogs/settings-dialog.slint:5312 ui/views/onboarding-view.slint:453
+#: ui/dialogs/settings-dialog.slint:5312 ui/views/onboarding-view.slint:453
 msgid "IMAP server"
 msgstr ""
 
@@ -12155,13 +12145,13 @@ msgid "imap.example.com"
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint:5313 ui/dialogs/settings-dialog.slint:5320
-#: ui/dialogs/settings-dialog.slint:5313 ui/dialogs/settings-dialog.slint:5320 ui/network.slint:164 ui/views/onboarding-view.slint:446
-#: ui/dialogs/settings-dialog.slint:5313 ui/dialogs/settings-dialog.slint:5320 ui/network.slint:164 ui/views/onboarding-view.slint:446
+#: ui/dialogs/settings-dialog.slint:5313 ui/dialogs/settings-dialog.slint:5320 ui/network.slint:164 ui/views/onboarding-view.slint:461
+#: ui/dialogs/settings-dialog.slint:5313 ui/dialogs/settings-dialog.slint:5320 ui/network.slint:164 ui/views/onboarding-view.slint:461
 msgid "Port"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5319 ui/views/onboarding-view.slint:460
-#: ui/dialogs/settings-dialog.slint:5319 ui/views/onboarding-view.slint:460
+#: ui/dialogs/settings-dialog.slint:5319 ui/views/onboarding-view.slint:475
+#: ui/dialogs/settings-dialog.slint:5319 ui/views/onboarding-view.slint:475
 msgid "SMTP server"
 msgstr ""
 
@@ -12169,7 +12159,7 @@ msgstr ""
 msgid "smtp.example.com"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5323 ui/views/onboarding-view.slint:476
+#: ui/dialogs/settings-dialog.slint:5323 ui/views/onboarding-view.slint:491
 msgid ""
 "Proton Bridge: use the local servers, ports and password shown in Bridge, "
 "and match its encryption settings."
@@ -12179,11 +12169,7 @@ msgstr ""
 msgid "Save account"
 msgstr ""
 
-#: ui/dialogs/settings-dialog.slint:5381 ui/views/onboarding-view.slint:519
-msgid "Check Exchange sign-in"
-msgstr ""
-
-#: ui/dialogs/settings-dialog.slint:5381 ui/views/onboarding-view.slint:519
+#: ui/dialogs/settings-dialog.slint:5381 ui/views/onboarding-view.slint:534
 msgid "Connect account"
 msgstr ""
 
@@ -14552,7 +14538,7 @@ msgstr ""
 msgid "Continue with Gmail"
 msgstr ""
 
-#: ui/views/onboarding-view.slint:194 ui/views/onboarding-view.slint:229
+#: ui/views/onboarding-view.slint:194 ui/views/onboarding-view.slint:244
 msgid "For Gmail with an app password, use Connect another provider."
 msgstr ""
 
@@ -14561,53 +14547,57 @@ msgid "Continue with Outlook"
 msgstr ""
 
 #: ui/views/onboarding-view.slint:215
+msgid "Connect Microsoft Exchange"
+msgstr ""
+
+#: ui/views/onboarding-view.slint:230
 msgid "Connect another provider"
 msgstr ""
 
-#: ui/views/onboarding-view.slint:237
+#: ui/views/onboarding-view.slint:252
 msgid "Add your own app keys to enable Gmail and Outlook."
 msgstr ""
 
-#: ui/views/onboarding-view.slint:238
+#: ui/views/onboarding-view.slint:253
 msgid "Add your own app keys to enable Gmail."
 msgstr ""
 
-#: ui/views/onboarding-view.slint:239
+#: ui/views/onboarding-view.slint:254
 msgid "Add your own app key to enable Outlook."
 msgstr ""
 
-#: ui/views/onboarding-view.slint:300
+#: ui/views/onboarding-view.slint:315
 msgid "Moving from Thunderbird, K-9 Mail, or another device?"
 msgstr ""
 
-#: ui/views/onboarding-view.slint:340
+#: ui/views/onboarding-view.slint:355
 msgid ""
 "Connect to Microsoft Exchange Server in your organization through Exchange "
 "Web Services."
 msgstr ""
 
-#: ui/views/onboarding-view.slint:341
+#: ui/views/onboarding-view.slint:356
 msgid "Connect using JMAP for mail sync and sending."
 msgstr ""
 
-#: ui/views/onboarding-view.slint:342
+#: ui/views/onboarding-view.slint:357
 msgid ""
 "Connect using POP3 and SMTP. Mail is downloaded to this device and kept here."
 msgstr ""
 
-#: ui/views/onboarding-view.slint:343
+#: ui/views/onboarding-view.slint:358
 msgid "Connect using IMAP and SMTP."
 msgstr ""
 
-#: ui/views/onboarding-view.slint:362 ui/views/onboarding-view.slint:365
+#: ui/views/onboarding-view.slint:377 ui/views/onboarding-view.slint:380
 msgid "Username (defaults to email)"
 msgstr ""
 
-#: ui/views/onboarding-view.slint:423
+#: ui/views/onboarding-view.slint:438
 msgid "Server address (optional)"
 msgstr ""
 
-#: ui/views/onboarding-view.slint:426
+#: ui/views/onboarding-view.slint:441
 msgid "Leave blank to discover /.well-known/jmap from your email domain."
 msgstr ""
 

@@ -60,6 +60,9 @@ pub enum MailProtocol {
     /// only on this device. There is at most one such account, and it has no
     /// address, sign-in, or settings, so it never sends.
     Local,
+    /// Microsoft Exchange on-premises through Exchange Web Services: SOAP
+    /// over HTTPS for synchronization, actions, and sending.
+    Ews,
 }
 
 impl MailProtocol {
@@ -70,6 +73,7 @@ impl MailProtocol {
             Self::Jmap => "jmap",
             Self::Pop3 => "pop3",
             Self::Local => "local",
+            Self::Ews => "ews",
         }
     }
 
@@ -80,6 +84,7 @@ impl MailProtocol {
             "jmap" => Some(Self::Jmap),
             "pop3" => Some(Self::Pop3),
             "local" => Some(Self::Local),
+            "ews" => Some(Self::Ews),
             _ => None,
         }
     }
@@ -90,7 +95,7 @@ impl MailProtocol {
     pub const fn has_multi_mailbox_messages(self) -> bool {
         match self {
             Self::Gmail | Self::Jmap => true,
-            Self::Imap | Self::Pop3 | Self::Local => false,
+            Self::Imap | Self::Pop3 | Self::Local | Self::Ews => false,
         }
     }
 }
@@ -1269,7 +1274,7 @@ impl AccountConfig {
     pub fn sends_mail(&self) -> bool {
         match self.mail_protocol {
             MailProtocol::Imap | MailProtocol::Pop3 => !self.smtp_host.is_empty(),
-            MailProtocol::Gmail | MailProtocol::Jmap => true,
+            MailProtocol::Gmail | MailProtocol::Jmap | MailProtocol::Ews => true,
             MailProtocol::Local => false,
         }
     }

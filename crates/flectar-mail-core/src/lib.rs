@@ -426,7 +426,7 @@ pub(crate) fn validate_portable_account(config: &PortableAccountConfig) -> Resul
             account_kind,
             (Provider::Generic, AuthKind::Password) | (Provider::Microsoft, AuthKind::Oauth2)
         ),
-        MailProtocol::Jmap | MailProtocol::Pop3 => {
+        MailProtocol::Jmap | MailProtocol::Pop3 | MailProtocol::Ews => {
             account_kind == (Provider::Generic, AuthKind::Password)
         }
         // Mail kept on this device has no server to sign in to again.
@@ -464,6 +464,7 @@ pub(crate) fn validate_portable_account(config: &PortableAccountConfig) -> Resul
                 && (config.smtp_host.trim().is_empty() || config.smtp_port != 0)
         }
         MailProtocol::Jmap => !config.username.trim().is_empty(),
+        MailProtocol::Ews => !config.jmap_url.trim().is_empty(),
         MailProtocol::Local => false,
     };
     if !complete {
@@ -480,7 +481,7 @@ pub(crate) fn validate_portable_account(config: &PortableAccountConfig) -> Resul
 /// report their own, and POP3 and local folders exist only on this device.
 fn folder_path_delimiter(protocol: MailProtocol, folder: &repo::folders::Folder) -> String {
     match protocol {
-        MailProtocol::Jmap => " / ".to_owned(),
+        MailProtocol::Jmap | MailProtocol::Ews => " / ".to_owned(),
         MailProtocol::Gmail | MailProtocol::Imap => {
             folder.delimiter.clone().unwrap_or_else(|| "/".into())
         }
@@ -534,6 +535,23 @@ pub(crate) fn receive_only_error(config: &AccountConfig) -> CoreError {
 
 /// The account `args` describe, a new one or account `id` being edited,
 /// whose connections go through its own proxy.
+/// Sign in to the Exchange mailbox `args` names, finding its EWS address
+/// with Autodiscover unless `jmap_url` holds one.
+async fn check_ews_account(args: &AddPasswordAccountArgs) -> Result<ews::CheckedAccount> {
+    let owner = password_account_config(args, 0).proxy_owner();
+    ews::check_account(
+        ews::AccountCheck {
+            email: args.email.clone(),
+            login: args.username.clone(),
+            password: args.password.clone(),
+            server: args.jmap_url.clone(),
+            trusted_pem: args.connection.trusted_certificate_pem.clone(),
+        },
+        owner,
+    )
+    .await
+}
+
 fn password_account_config(args: &AddPasswordAccountArgs, id: i64) -> AccountConfig {
     AccountConfig {
         id,
@@ -2005,7 +2023,7 @@ impl Core {
                     }
                     // The next sync weighs skipped server messages against
                     // the new boundary.
-                    MailProtocol::Pop3 => {}
+                    MailProtocol::Pop3 | MailProtocol::Ews => {}
                     MailProtocol::Local => {
                         return Err(CoreError::Other(
                             "mail kept on this device has no server history".into(),
@@ -2075,7 +2093,10 @@ impl Core {
                 let mut config = repo::accounts::get_config(&tx, account_id)?
                     .ok_or_else(|| CoreError::NotFound(format!("account {account_id}")))?;
                 match config.mail_protocol {
-                    MailProtocol::Gmail | MailProtocol::Imap | MailProtocol::Jmap => {}
+                    MailProtocol::Gmail
+                    | MailProtocol::Imap
+                    | MailProtocol::Jmap
+                    | MailProtocol::Ews => {}
                     MailProtocol::Pop3 => {
                         return Err(CoreError::Other(
                             "POP3 accounts keep sent mail on this device".into(),
@@ -2118,6 +2139,7 @@ impl Core {
                     MailProtocol::Gmail
                     | MailProtocol::Jmap
                     | MailProtocol::Pop3
+                    | MailProtocol::Ews
                     | MailProtocol::Local => {
                         return Err(CoreError::Other(
                             "only IMAP accounts have folder subscriptions".into(),
@@ -2655,6 +2677,7 @@ impl Core {
                     MailProtocol::Gmail
                     | MailProtocol::Imap
                     | MailProtocol::Jmap
+                    | MailProtocol::Ews
                     | MailProtocol::Local => {
                         return Err(CoreError::Other(
                             "only POP3 accounts remove downloaded mail from their server".into(),
@@ -2694,6 +2717,10 @@ impl Core {
                 .map_err(|error| error.to_string()),
             MailProtocol::Pop3 => self
                 .check_pop3_smtp(&mut args, 0)
+                .await
+                .map(drop)
+                .map_err(|error| error.to_string()),
+            MailProtocol::Ews => check_ews_account(&args)
                 .await
                 .map(drop)
                 .map_err(|error| error.to_string()),
@@ -2836,6 +2863,8 @@ impl Core {
                 args.jmap_url =
                     crate::jmap::client::normalize_base_url(&args.jmap_url, &args.email)?;
             }
+            // The server may be left blank for Autodiscover to find.
+            MailProtocol::Ews => {}
             MailProtocol::Gmail => return Err(gmail_needs_google_sign_in()),
             MailProtocol::Local => return Err(local_mail_has_no_server()),
         }
@@ -2965,6 +2994,15 @@ impl Core {
                     )
                     .await?,
                 );
+                None
+            }
+            MailProtocol::Ews => {
+                let checked =
+                    net::timeouts::scope(server_timeout, check_ews_account(&args)).await?;
+                // The account keeps the address the server was found at.
+                args.jmap_url = checked.ews_url.to_string();
+                args.incoming_host = checked.ews_url.host_str().unwrap_or_default().to_owned();
+                args.incoming_port = checked.ews_url.port_or_known_default().unwrap_or(443);
                 None
             }
             MailProtocol::Gmail => return Err(gmail_needs_google_sign_in()),
@@ -4125,7 +4163,7 @@ impl Core {
     ) -> Result<MailExport> {
         match self.account_protocol(account_id).await? {
             MailProtocol::Pop3 | MailProtocol::Local => {}
-            MailProtocol::Gmail | MailProtocol::Imap | MailProtocol::Jmap => {
+            MailProtocol::Gmail | MailProtocol::Imap | MailProtocol::Jmap | MailProtocol::Ews => {
                 return Err(CoreError::Other(
                     "only POP3 accounts and mail kept on this device are here alone".into(),
                 ));
@@ -5917,6 +5955,11 @@ impl Core {
                     })
                     .await?
             }
+            MailProtocol::Ews => {
+                return Err(CoreError::Other(
+                    "creating folders in Exchange accounts isn't supported yet".into(),
+                ));
+            }
             MailProtocol::Pop3 | MailProtocol::Local => {
                 self.db
                     .write(move |conn| {
@@ -6088,6 +6131,11 @@ impl Core {
                     })
                     .await?;
             }
+            MailProtocol::Ews => {
+                return Err(CoreError::Other(
+                    "renaming folders in Exchange accounts isn't supported yet".into(),
+                ));
+            }
             MailProtocol::Pop3 | MailProtocol::Local => {
                 let new_name = parent_prefix
                     .map(|parent| format!("{parent}{delimiter}{name}"))
@@ -6191,6 +6239,11 @@ impl Core {
                 .await?;
                 sync::delete_folder_tree(&self.sync_ctx(), account_id, folder.path, delimiter)
                     .await?;
+            }
+            MailProtocol::Ews => {
+                return Err(CoreError::Other(
+                    "deleting folders in Exchange accounts isn't supported yet".into(),
+                ));
             }
             // The folders and their mail exist only here.
             MailProtocol::Pop3 | MailProtocol::Local => {
@@ -7620,7 +7673,7 @@ impl Core {
                 // recipient lists must never cause a plaintext server upload.
                 let uploads_drafts = match mail_protocol {
                     MailProtocol::Gmail | MailProtocol::Jmap => true,
-                    MailProtocol::Imap | MailProtocol::Pop3 | MailProtocol::Local => false,
+                    MailProtocol::Imap | MailProtocol::Pop3 | MailProtocol::Local | MailProtocol::Ews => false,
                 };
                 let sync_remote_account = if !security.enabled() && uploads_drafts {
                     tx.execute(
@@ -7967,7 +8020,10 @@ impl Core {
                         )?;
                         nudge_account = Some(row.0);
                     }
-                    MailProtocol::Imap | MailProtocol::Pop3 | MailProtocol::Local => {
+                    MailProtocol::Imap
+                    | MailProtocol::Pop3
+                    | MailProtocol::Local
+                    | MailProtocol::Ews => {
                         // Purely local drafts have no remote copy to preserve.
                         staged_paths = repo::messages::take_draft_attachment_paths(conn, draft_id)?;
                         repo::messages::delete(conn, draft_id)?;
@@ -8287,6 +8343,7 @@ impl Core {
             | MailProtocol::Gmail
             | MailProtocol::Imap
             | MailProtocol::Jmap
+            | MailProtocol::Ews
             | MailProtocol::Local => {
                 return Err(error);
             }

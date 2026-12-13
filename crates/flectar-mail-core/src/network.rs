@@ -381,7 +381,7 @@ fn incoming_server(config: &AccountConfig) -> Option<(&'static str, String, u16)
             config.incoming_host.clone(),
             config.incoming_port,
         )),
-        MailProtocol::Jmap => {
+        MailProtocol::Jmap | MailProtocol::Ews => {
             let url = url::Url::parse(&config.jmap_url).ok()?;
             Some((
                 "https",

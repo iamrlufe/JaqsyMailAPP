@@ -6,6 +6,7 @@
 //! email address.
 
 pub mod autodiscover;
+pub mod client;
 pub mod ntlm;
 pub mod soap;
 pub mod transport;
