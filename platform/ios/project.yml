@@ -33,6 +33,14 @@ targets:
         NSLocalNetworkUsageDescription: Jaqsy Mail connects to mail servers on your local network.
         UIBackgroundModes: [fetch]
         UILaunchScreen: {}
+        # iOS 27 aborts an app that has no UIScene lifecycle; the delegate class
+        # is SlintWindowSceneDelegate (crates/i-slint-backend-winit/ios/scene.rs).
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+          UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Default Configuration
+                UISceneDelegateClassName: SlintWindowSceneDelegate
         UIRequiresFullScreen: false
         # App Store Connect rejects uploads that omit these (iPad multitasking).
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
