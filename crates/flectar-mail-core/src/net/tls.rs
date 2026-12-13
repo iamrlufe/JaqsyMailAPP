@@ -305,12 +305,31 @@ pub fn trusted_certificates(pem: &str) -> Result<Vec<rustls::pki_types::Certific
     Ok(certificates)
 }
 
-/// The TLS client of an account: the operating system's trust, plus any
-/// certificates the user imported for this account.
-pub fn connector(pem: &str) -> Result<TlsConnector> {
-    if pem.is_empty() {
-        return Ok(system_connector());
-    }
+/// The start of an account's HTTP/1.1 client, for servers that sign in per
+/// connection (NTLM, as Exchange on-premises does), which HTTP/2 can't
+/// carry. It trusts what [`connector`] trusts and records the server's
+/// certificate, which binds an NTLM sign-in to the connection.
+#[allow(clippy::disallowed_methods)]
+pub fn http1_client_builder(pem: &str) -> Result<reqwest::ClientBuilder> {
+    let verifier: Arc<dyn ServerCertVerifier> = if pem.is_empty() {
+        if insecure() {
+            Arc::new(NoVerify(provider()))
+        } else {
+            system_verifier()
+        }
+    } else {
+        account_verifier(pem)?
+    };
+    let mut config = client_config(verifier);
+    config.alpn_protocols = vec![b"http/1.1".to_vec()];
+    Ok(reqwest::Client::builder()
+        .tls_backend_preconfigured(config)
+        .http1_only()
+        .tls_info(true)
+        .no_gzip())
+}
+
+fn account_verifier(pem: &str) -> Result<Arc<dyn ServerCertVerifier>> {
     let imported = trusted_certificates(pem)?;
     let mut roots = rustls::RootCertStore::empty();
     for cert in &imported {
@@ -321,11 +340,20 @@ pub fn connector(pem: &str) -> Result<TlsConnector> {
     let imported_roots = WebPkiServerVerifier::builder_with_provider(Arc::new(roots), provider())
         .build()
         .map_err(|e| CoreError::Tls(e.to_string()))?;
-    let config = client_config(Arc::new(AccountVerifier {
+    Ok(Arc::new(AccountVerifier {
         system: system_verifier(),
         imported_roots,
         imported,
-    }));
+    }))
+}
+
+/// The TLS client of an account: the operating system's trust, plus any
+/// certificates the user imported for this account.
+pub fn connector(pem: &str) -> Result<TlsConnector> {
+    if pem.is_empty() {
+        return Ok(system_connector());
+    }
+    let config = client_config(account_verifier(pem)?);
     Ok(TlsConnector::from(Arc::new(config)))
 }
 

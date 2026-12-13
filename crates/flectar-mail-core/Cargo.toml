@@ -65,6 +65,10 @@ hf-hub = { version = "1", default-features = false, features = ["rustls-tls"], o
 # auth
 base64 = "0.23"
 sha2 = "0.10"
+# NTLM sign-in to Exchange on-premises (src/ews/ntlm.rs).
+hmac = "0.12"
+md4 = "0.10"
+md-5 = "0.10"
 # Display columns of wide characters, for lines written as format=flowed.
 unicode-width = "0.2"
 url = "2"
