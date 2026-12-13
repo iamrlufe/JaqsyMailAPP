@@ -7,6 +7,7 @@ import { HorizontalBox, ScrollView, VerticalBox } from "std-widgets.slint";
 import { Button } from "../components/button.slint";
 import { CopyableDiagnostic } from "../components/copyable-diagnostic.slint";
 import { AccountDiscovery, AccountDiscoveryNotice } from "../account-discovery.slint";
+import { ExchangeFields, ExchangeSetup } from "../exchange-setup.slint";
 import { LineEdit, TextLink } from "../components/controls.slint";
 import { ProviderButton } from "../components/provider-button.slint";
 import { OAuthSetupDialog } from "../dialogs/oauth-setup-dialog.slint";
@@ -84,7 +85,7 @@ export component OnboardingView inherits Rectangle {
     private property <bool> account-form-valid: root.account-email != ""
         && root.account-password != ""
         && AccountDiscovery.ready
-        && (root.account-protocol == "jmap" || (
+        && (root.account-protocol == "jmap" || root.account-protocol == "ews" || (
             root.incoming-host != ""
             && root.incoming-port != ""
             && (!root.account-sends-mail || (root.smtp-host != "" && root.smtp-port != ""))));
@@ -111,6 +112,7 @@ export component OnboardingView inherits Rectangle {
         root.smtp-password = "";
         root.advanced-open = false;
         root.show-account-status = false;
+        ExchangeSetup.passed = false;
         root.account-form-open = true;
     }
 
@@ -119,6 +121,7 @@ export component OnboardingView inherits Rectangle {
             root.incoming-port = MailPorts.incoming(protocol, root.incoming-security);
         }
         root.account-protocol = protocol;
+        ExchangeSetup.passed = false;
         // Settings found for the address may list this protocol's server.
         root.suggest-account-settings(root.account-email);
     }
@@ -334,7 +337,8 @@ export component OnboardingView inherits Rectangle {
                     wrap: word-wrap;
                 }
                 Text {
-                    text: root.account-protocol == "jmap" ? @tr("Connect using JMAP for mail sync and sending.")
+                    text: root.account-protocol == "ews" ? @tr("Connect to Microsoft Exchange Server in your organization through Exchange Web Services.")
+                        : root.account-protocol == "jmap" ? @tr("Connect using JMAP for mail sync and sending.")
                         : root.account-protocol == "pop3" ? @tr("Connect using POP3 and SMTP. Mail is downloaded to this device and kept here.")
                         : @tr("Connect using IMAP and SMTP.");
                     wrap: word-wrap; height: self.preferred-height;
@@ -398,6 +402,20 @@ export component OnboardingView inherits Rectangle {
                         primary: root.account-protocol == "jmap";
                         clicked => { root.choose-protocol("jmap"); }
                     }
+                    Button {
+                        horizontal-stretch: 1;
+                        height: root.button-height;
+                        text: @tr("Exchange");
+                        enabled: !root.account-setup-in-progress;
+                        primary: root.account-protocol == "ews";
+                        clicked => { root.choose-protocol("ews"); }
+                    }
+                }
+                if root.account-protocol == "ews" : ExchangeFields {
+                    enabled: !root.account-setup-in-progress;
+                    label-color: root.muted-text;
+                    field-height: 60px;
+                    server <=> root.jmap-url;
                 }
                 if root.account-protocol == "jmap" : LineEdit {
                     height: root.button-height;
@@ -410,7 +428,7 @@ export component OnboardingView inherits Rectangle {
                     font-size: TypeScale.caption;
                     wrap: word-wrap; height: self.preferred-height;
                 }
-                if root.account-protocol != "jmap" : HorizontalBox {
+                if root.account-protocol != "jmap" && root.account-protocol != "ews" : HorizontalBox {
                     height: 60px;
                     padding: 0px;
                     spacing: 8px;
@@ -432,7 +450,7 @@ export component OnboardingView inherits Rectangle {
                         placeholder: MailPorts.incoming(root.account-protocol, root.incoming-security);
                     }
                 }
-                if root.account-protocol != "jmap" && root.account-sends-mail : HorizontalBox {
+                if root.account-protocol != "jmap" && root.account-protocol != "ews" && root.account-sends-mail : HorizontalBox {
                     height: 60px;
                     padding: 0px;
                     spacing: 8px;
@@ -458,7 +476,7 @@ export component OnboardingView inherits Rectangle {
                     text: @tr("Proton Bridge: use the local servers, ports and password shown in Bridge, and match its encryption settings.");
                     color: root.muted-text; font-size: TypeScale.caption; wrap: word-wrap; height: self.preferred-height;
                 }
-                if root.account-protocol != "jmap" : MailSecurityFields {
+                if root.account-protocol != "jmap" && root.account-protocol != "ews" : MailSecurityFields {
                     incoming-protocol: root.account-protocol;
                     incoming-security <=> root.incoming-security;
                     smtp-security <=> root.smtp-security;
@@ -469,7 +487,7 @@ export component OnboardingView inherits Rectangle {
                     certificate-pem <=> root.trusted-certificate-pem;
                     import-certificate => { root.import-mail-certificate(); }
                 }
-                if root.account-protocol != "jmap" : MailAdvancedFields {
+                if root.account-protocol != "jmap" && root.account-protocol != "ews" : MailAdvancedFields {
                     incoming-protocol: root.account-protocol;
                     expanded <=> root.advanced-open;
                     sends-mail <=> root.account-sends-mail;
@@ -482,23 +500,23 @@ export component OnboardingView inherits Rectangle {
                 Rectangle { height: 2px; }
                 if root.show-account-status && root.status != "" : Rectangle {
                     height: max(36px, setup-status.preferred-height + 16px);
-                    background: root.account-setup-in-progress ? root.hover-surface : AppTheme.destructive.transparentize(0.9);
+                    background: root.account-setup-in-progress || ExchangeSetup.passed ? root.hover-surface : AppTheme.destructive.transparentize(0.9);
                     border-radius: LayoutMetrics.corner-radius;
                     border-width: 1px;
-                    border-color: root.account-setup-in-progress ? root.ui-border : AppTheme.destructive.transparentize(0.45);
+                    border-color: root.account-setup-in-progress || ExchangeSetup.passed ? root.ui-border : AppTheme.destructive.transparentize(0.45);
 
                     setup-status := CopyableDiagnostic {
                         x: 10px;
                         y: 8px;
                         width: parent.width - 20px;
                         text: root.status;
-                        text-color: root.account-setup-in-progress ? root.body-text : AppTheme.destructive;
+                        text-color: root.account-setup-in-progress || ExchangeSetup.passed ? root.body-text : AppTheme.destructive;
                         font-size: TypeScale.caption;
                     }
                 }
                 Button {
                     height: root.button-height;
-                    text: root.account-setup-in-progress ? @tr("Connecting…") : @tr("Connect account");
+                    text: root.account-setup-in-progress ? @tr("Connecting…") : root.account-protocol == "ews" ? @tr("Check Exchange sign-in") : @tr("Connect account");
                     primary: true;
                     enabled: root.account-form-valid && !root.account-setup-in-progress;
                     clicked => {

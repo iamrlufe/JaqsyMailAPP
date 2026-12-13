@@ -225,7 +225,7 @@ pub(crate) fn mail_host_domains(host: &str) -> Option<(String, String)> {
 /// Whether the domain's mail server may be asked of the device's DNS. A
 /// proxy can't answer MX questions, so with one in the way the lookup would
 /// reveal the domain outside it, and the step is skipped.
-fn dns_allowed(domain: &str) -> bool {
+pub(crate) fn dns_allowed(domain: &str) -> bool {
     let direct_mail = proxy::mail_routes(Owner::App, "imaps", domain, 993)
         .iter()
         .all(|route| matches!(route, Route::Direct));

@@ -14154,3 +14154,57 @@ msgstr "Проект с открытым кодом, на котором осн�
 
 msgid "Read it on jaqsy.kz"
 msgstr "Читать на jaqsy.kz"
+
+msgid "Enter the email address and password of the Exchange mailbox."
+msgstr "Введите адрес электронной почты и пароль почтового ящика Exchange."
+
+msgid "Finding the Exchange server with Autodiscover and signing in…"
+msgstr "Поиск сервера Exchange через автообнаружение и вход…"
+
+msgid "Signing in to Exchange…"
+msgstr "Вход в Exchange…"
+
+msgid "Exchange sign-in failed: {}"
+msgstr "Не удалось войти в Exchange: {}"
+
+msgid ""
+"Signed in to {} at {}. Exchange mail sync comes in a later version, so the "
+"account isn't added yet."
+msgstr ""
+"Вход в {} по адресу {} выполнен. Синхронизация почты Exchange появится в "
+"следующей версии, поэтому учётная запись пока не добавлена."
+
+msgid ""
+"Connects to Microsoft Exchange Server in your organization through Exchange "
+"Web Services."
+msgstr ""
+"Подключается к Microsoft Exchange Server вашей организации через Exchange "
+"Web Services."
+
+msgid ""
+"Connect to Microsoft Exchange Server in your organization through Exchange "
+"Web Services."
+msgstr ""
+"Подключение к Microsoft Exchange Server вашей организации через Exchange Web "
+"Services."
+
+msgid "Exchange"
+msgstr "Exchange"
+
+msgid "Check Exchange sign-in"
+msgstr "Проверить вход в Exchange"
+
+msgid "Exchange server · Optional"
+msgstr "Сервер Exchange · Необязательно"
+
+msgid "Found with Autodiscover"
+msgstr "Определяется автообнаружением"
+
+msgid ""
+"Leave the server blank to find it with Autodiscover, or enter a host name "
+"such as mail.example.com. For the username, use DOMAIN\\user or user@domain, "
+"or leave it blank to use the email address."
+msgstr ""
+"Оставьте сервер пустым, чтобы найти его автообнаружением, или введите имя "
+"узла, например mail.example.com. Имя пользователя: ДОМЕН\\user или "
+"user@domain, либо оставьте пустым, чтобы использовать адрес почты."

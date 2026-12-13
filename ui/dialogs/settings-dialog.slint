@@ -18,6 +18,7 @@ import { AgentAccessPage } from "../components/agent-access-page.slint";
 import { AppIconPicker } from "../components/app-icon-picker.slint";
 import { MessageColors } from "../message-colors.slint";
 import { MailAdvancedFields, MailPorts, MailSecurityFields } from "../components/mail-security-fields.slint";
+import { ExchangeFields, ExchangeSetup } from "../exchange-setup.slint";
 import { OAuthBrowserHelp } from "../components/oauth-browser-help.slint";
 import { OAuthSetupDialog } from "oauth-setup-dialog.slint";
 import { HorizontalBox, ScrollView, VerticalBox } from "std-widgets.slint";
@@ -1225,7 +1226,7 @@ export component SettingsDialog inherits Rectangle {
     private property <bool> account_form_valid: root.account_email != ""
         && (root.account_password != "" || root.keeps_account_password)
         && AccountDiscovery.ready
-        && (root.account_protocol == "jmap" || (
+        && (root.account_protocol == "jmap" || root.account_protocol == "ews" || (
             root.incoming_host != ""
             && root.incoming_port != ""
             && (!root.account_sends_mail || (root.smtp_host != "" && root.smtp_port != ""))));
@@ -1235,6 +1236,7 @@ export component SettingsDialog inherits Rectangle {
             root.account_email = account.email;
             root.account_username = account.username;
             root.account_protocol = account.mail_protocol;
+            ExchangeSetup.passed = false;
             root.jmap_url = account.jmap_url;
             root.incoming_security = account.incoming_security;
             root.smtp_security = account.smtp_security;
@@ -1295,6 +1297,7 @@ export component SettingsDialog inherits Rectangle {
             root.incoming_port = MailPorts.incoming(protocol, root.incoming_security);
         }
         root.account_protocol = protocol;
+        ExchangeSetup.passed = false;
         // Settings found for the address may list this protocol's server.
         root.suggest-servers(root.account_email);
     }
@@ -1324,6 +1327,7 @@ export component SettingsDialog inherits Rectangle {
         root.keeps_smtp_password = false;
         root.account_advanced_open = false;
         root.show_account_status = false;
+        ExchangeSetup.passed = false;
         root.account_form_open = true;
     }
 
@@ -5242,7 +5246,7 @@ export component SettingsDialog inherits Rectangle {
                                 padding: 0px;
                                 spacing: 2px;
                                 Text { text: root.account_editing ? @tr("Edit {}", root.account_email) : @tr("Connect a mail account"); color: root.title-color; font-size: TypeScale.heading; font-weight: 700; overflow: elide; }
-                                Text { text: root.account_protocol == "jmap" ? @tr("Uses JMAP for mail sync and sending, with automatic discovery.") : root.account_protocol == "pop3" ? @tr("Downloads mail from a POP3 server to this device and sends through SMTP.") : @tr("Uses separate IMAP and SMTP servers for mail sync and sending."); color: root.faint-text; font-size: TypeScale.caption; overflow: elide; }
+                                Text { text: root.account_protocol == "ews" ? @tr("Connects to Microsoft Exchange Server in your organization through Exchange Web Services.") : root.account_protocol == "jmap" ? @tr("Uses JMAP for mail sync and sending, with automatic discovery.") : root.account_protocol == "pop3" ? @tr("Downloads mail from a POP3 server to this device and sends through SMTP.") : @tr("Uses separate IMAP and SMTP servers for mail sync and sending."); color: root.faint-text; font-size: TypeScale.caption; overflow: elide; }
                             }
                             Rectangle { horizontal-stretch: 1; }
                             IconButton { width: LayoutMetrics.desktop-icon-button-size; height: LayoutMetrics.desktop-icon-button-size; icon: @image-url("../icons/lucide/outline/x.svg"); icon-color: root.secondary-text; idle-background: transparent; hover-background: root.accent-soft; tooltip-text: @tr("Close"); clicked => { root.account_form_open = false; } }
@@ -5286,6 +5290,12 @@ export component SettingsDialog inherits Rectangle {
                                     Button { horizontal-stretch: 1; height: parent.height; text: @tr("IMAP"); enabled: !root.account_setup_in_progress; primary: root.account_protocol == "imap"; clicked => { root.choose-protocol("imap"); } }
                                     if !root.account_editing : Button { horizontal-stretch: 1; height: parent.height; text: @tr("POP3"); enabled: !root.account_setup_in_progress; primary: root.account_protocol == "pop3"; clicked => { root.choose-protocol("pop3"); } }
                                     Button { horizontal-stretch: 1; height: parent.height; text: @tr("JMAP"); enabled: !root.account_setup_in_progress; primary: root.account_protocol == "jmap"; clicked => { root.choose-protocol("jmap"); } }
+                                    if !root.account_editing : Button { horizontal-stretch: 1; height: parent.height; text: @tr("Exchange"); enabled: !root.account_setup_in_progress; primary: root.account_protocol == "ews"; clicked => { root.choose-protocol("ews"); } }
+                                }
+                                if root.account_protocol == "ews" : ExchangeFields {
+                                    enabled: !root.account_setup_in_progress;
+                                    label-color: root.secondary-text;
+                                    server <=> root.jmap_url;
                                 }
                                 if root.account_protocol == "jmap" : FormField { enabled: !root.account_setup_in_progress;
                                     height: 57px;
@@ -5294,14 +5304,14 @@ export component SettingsDialog inherits Rectangle {
                                     placeholder: @tr("Discovered from your email domain");
                                     label-color: root.secondary-text;
                                 }
-                                if root.account_protocol != "jmap" : HorizontalBox {
+                                if root.account_protocol != "jmap" && root.account_protocol != "ews" : HorizontalBox {
                                     padding: 0px;
                                     height: 57px;
                                     spacing: 10px;
                                     FormField { enabled: !root.account_setup_in_progress; horizontal-stretch: 1; label: root.account_protocol == "pop3" ? @tr("POP3 server") : @tr("IMAP server"); value <=> root.incoming_host; placeholder: root.account_protocol == "pop3" ? @tr("pop.example.com") : @tr("imap.example.com"); label-color: root.secondary-text; }
                                     FormField { enabled: !root.account_setup_in_progress; width: 88px; label: @tr("Port"); value <=> root.incoming_port; placeholder: MailPorts.incoming(root.account_protocol, root.incoming_security); label-color: root.secondary-text; }
                                 }
-                                if root.account_protocol != "jmap" && root.account_sends_mail : HorizontalBox {
+                                if root.account_protocol != "jmap" && root.account_protocol != "ews" && root.account_sends_mail : HorizontalBox {
                                     padding: 0px;
                                     height: 57px;
                                     spacing: 10px;
@@ -5312,7 +5322,7 @@ export component SettingsDialog inherits Rectangle {
                                     text: @tr("Proton Bridge: use the local servers, ports and password shown in Bridge, and match its encryption settings.");
                                     color: root.secondary-text; font-size: TypeScale.caption; wrap: word-wrap; height: self.preferred-height;
                                 }
-                                if root.account_protocol != "jmap" : MailSecurityFields {
+                                if root.account_protocol != "jmap" && root.account_protocol != "ews" : MailSecurityFields {
                                     incoming-protocol: root.account_protocol;
                                     incoming-security <=> root.incoming_security;
                                     smtp-security <=> root.smtp_security;
@@ -5323,7 +5333,7 @@ export component SettingsDialog inherits Rectangle {
                                     certificate-pem <=> root.trusted_certificate_pem;
                                     import-certificate => { root.import_mail_certificate(); }
                                 }
-                                if root.account_protocol != "jmap" : MailAdvancedFields {
+                                if root.account_protocol != "jmap" && root.account_protocol != "ews" : MailAdvancedFields {
                                     incoming-protocol: root.account_protocol;
                                     expanded <=> root.account_advanced_open;
                                     sends-mail <=> root.account_sends_mail;
@@ -5339,17 +5349,17 @@ export component SettingsDialog inherits Rectangle {
 
                         if root.show_account_status && root.sync_status != "" : Rectangle {
                             height: max(36px, account-status.preferred-height + 16px);
-                            background: root.account_setup_in_progress ? root.accent-soft : AppTheme.destructive.transparentize(0.9);
+                            background: root.account_setup_in_progress || ExchangeSetup.passed ? root.accent-soft : AppTheme.destructive.transparentize(0.9);
                             border-radius: LayoutMetrics.corner-radius;
                             border-width: 1px;
-                            border-color: root.account_setup_in_progress ? root.accent.transparentize(0.55) : AppTheme.destructive.transparentize(0.45);
+                            border-color: root.account_setup_in_progress || ExchangeSetup.passed ? root.accent.transparentize(0.55) : AppTheme.destructive.transparentize(0.45);
 
                             account-status := CopyableDiagnostic {
                                 x: 10px;
                                 y: 8px;
                                 width: parent.width - 20px;
                                 text: root.sync_status;
-                                text-color: root.account_setup_in_progress ? root.body-text : AppTheme.destructive;
+                                text-color: root.account_setup_in_progress || ExchangeSetup.passed ? root.body-text : AppTheme.destructive;
                                 font-size: TypeScale.caption;
                             }
                         }
@@ -5367,7 +5377,7 @@ export component SettingsDialog inherits Rectangle {
                                 col: parent.stacked ? 0 : root.compact ? 1 : 2;
                                 height: root.compact ? LayoutMetrics.touch-target : LayoutMetrics.medium-control-height;
                                 label-overflow: elide;
-                                text: root.account_setup_in_progress ? @tr("Connecting…") : root.account_editing ? @tr("Save account") : @tr("Connect account");
+                                text: root.account_setup_in_progress ? @tr("Connecting…") : root.account_editing ? @tr("Save account") : root.account_protocol == "ews" ? @tr("Check Exchange sign-in") : @tr("Connect account");
                                 primary: true;
                                 enabled: root.account_form_valid && !root.account_setup_in_progress;
                                 clicked => {
