@@ -376,7 +376,7 @@ mod tests {
         let url = issue_url(&environment);
         let parsed = url::Url::parse(&url).unwrap();
         assert_eq!(parsed.host_str(), Some("github.com"));
-        assert_eq!(parsed.path(), "/flectar/mail/issues/new");
+        assert_eq!(parsed.path(), "/iamrlufe/JaqsyMailAPP/issues/new");
         let query: Vec<(String, String)> = parsed.query_pairs().into_owned().collect();
         assert_eq!(
             query,
