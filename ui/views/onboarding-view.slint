@@ -212,6 +212,21 @@ export component OnboardingView inherits Rectangle {
                     clicked => { root.start-oauth("microsoft"); }
                 }
                 ProviderButton {
+                    text: @tr("Connect Microsoft Exchange");
+                    icon: @image-url("../icons/lucide/outline/database.svg");
+                    colorize-icon: true;
+                    enabled: !root.account-setup-in-progress && !root.oauth-in-progress && !root.oauth-settings-saving;
+                    foreground: root.body-text;
+                    muted: root.muted-text;
+                    surface: root.surface;
+                    hover-surface: root.hover-surface;
+                    button-border: root.ui-border;
+                    clicked => {
+                        root.open-new-mail-account();
+                        root.choose-protocol("ews");
+                    }
+                }
+                ProviderButton {
                     text: @tr("Connect another provider");
                     icon: @image-url("../icons/lucide/outline/mail.svg");
                     colorize-icon: true;
@@ -516,7 +531,7 @@ export component OnboardingView inherits Rectangle {
                 }
                 Button {
                     height: root.button-height;
-                    text: root.account-setup-in-progress ? @tr("Connecting…") : root.account-protocol == "ews" ? @tr("Check Exchange sign-in") : @tr("Connect account");
+                    text: root.account-setup-in-progress ? @tr("Connecting…") : @tr("Connect account");
                     primary: true;
                     enabled: root.account-form-valid && !root.account-setup-in-progress;
                     clicked => {

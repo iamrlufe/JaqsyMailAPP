@@ -379,7 +379,7 @@ impl crate::Core {
                 MailProtocol::Imap => self.fetch_from_imap(run, source).await?,
                 MailProtocol::Jmap => self.fetch_from_jmap(run, source).await?,
                 MailProtocol::Gmail => self.fetch_from_gmail(run, source).await?,
-                MailProtocol::Pop3 | MailProtocol::Local => {
+                MailProtocol::Pop3 | MailProtocol::Local | MailProtocol::Ews => {
                     return Err(CoreError::NotFound("the message's original".into()));
                 }
             },
@@ -528,6 +528,9 @@ impl crate::Core {
             })
             .await?;
         match protocol {
+            MailProtocol::Ews => Err(CoreError::Other(
+                "copying mail into Exchange accounts isn't supported yet".into(),
+            )),
             MailProtocol::Pop3 | MailProtocol::Local => Ok(!self
                 .store_in_folder(
                     folder_id,
@@ -651,6 +654,9 @@ impl crate::Core {
                 .await
                 .map(|_| ())
             }
+            MailProtocol::Ews => Err(CoreError::Other(
+                "moving mail out of Exchange accounts isn't supported yet".into(),
+            )),
             MailProtocol::Pop3 | MailProtocol::Local => {
                 sync::finish_permanent_delete(&self.sync_ctx(), Some(message_id)).await
             }

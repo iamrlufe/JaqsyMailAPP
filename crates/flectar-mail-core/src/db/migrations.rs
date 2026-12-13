@@ -109,6 +109,7 @@ const MIGRATIONS: &[Migration] = &[
     Migration::Plain(include_str!("migrations/084_gmail_html_only_text.sql")),
     Migration::Plain(include_str!("migrations/085_scheduled_mail_as_drafts.sql")),
     Migration::Plain(include_str!("migrations/086_html_bodies_read_again.sql")),
+    Migration::TableRebuild(include_str!("migrations/087_exchange_accounts.sql")),
 ];
 pub const LATEST_VERSION: i64 = MIGRATIONS.len() as i64;
 
@@ -538,6 +539,8 @@ mod tests {
             "device_sync_outbox",
             "draft_attachments",
             "drafts_meta",
+            "ews_account_state",
+            "ews_folder_state",
             "folders",
             "gmail_labels",
             "gmail_sync_state",

@@ -217,7 +217,7 @@ pub fn insert_with_sync_state(
     // protocols validate the operation when it is attempted.
     let can_create_top_level_mailbox = match a.mail_protocol {
         MailProtocol::Gmail | MailProtocol::Imap | MailProtocol::Pop3 => true,
-        MailProtocol::Jmap => false,
+        MailProtocol::Jmap | MailProtocol::Ews => false,
         MailProtocol::Local => {
             return Err(crate::error::CoreError::Other(
                 "mail kept on this device has no account settings".into(),
@@ -263,7 +263,7 @@ pub fn insert_with_sync_state(
     match a.mail_protocol {
         MailProtocol::Pop3 => super::pop3::create_account_state(conn, account_id)?,
         // Folders come from the server.
-        MailProtocol::Gmail | MailProtocol::Imap | MailProtocol::Jmap => {}
+        MailProtocol::Gmail | MailProtocol::Imap | MailProtocol::Jmap | MailProtocol::Ews => {}
         MailProtocol::Local => unreachable!("refused above"),
     }
     Ok(account_id)
@@ -1461,6 +1461,40 @@ mod tests {
             ..other_server
         };
         assert!(update_password(&conn, id, &to_imap).is_err());
+    }
+
+    #[test]
+    fn an_exchange_account_is_saved_with_its_ews_address() {
+        let conn = crate::db::testutil::conn();
+        let account = NewAccount {
+            email: "me@corp.example",
+            display_name: None,
+            avatar_url: None,
+            provider: Provider::Generic,
+            auth_kind: AuthKind::Password,
+            mail_protocol: MailProtocol::Ews,
+            username: "CORP\\me",
+            jmap_url: "https://mail.corp.example/EWS/Exchange.asmx",
+            jmap_account_id: None,
+            incoming_host: "mail.corp.example",
+            incoming_port: 443,
+            smtp_host: "",
+            smtp_port: 0,
+        };
+        let id = insert(&conn, &account, &settings()).unwrap();
+        let config = get_config(&conn, id).unwrap().unwrap();
+        assert_eq!(config.mail_protocol, MailProtocol::Ews);
+        assert_eq!(
+            config.jmap_url,
+            "https://mail.corp.example/EWS/Exchange.asmx"
+        );
+        assert!(config.smtp_host.is_empty());
+        // The account's folders hold the server's ids like JMAP's do.
+        conn.execute(
+            "INSERT INTO ews_account_state (account_id, hierarchy_state) VALUES (?1, 'S1')",
+            params![id],
+        )
+        .unwrap();
     }
 
     fn relink_state(conn: &Connection, id: i64) -> (bool, Option<i64>) {

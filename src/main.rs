@@ -49,7 +49,6 @@ mod document_preview;
 pub mod documents;
 mod email_document;
 mod event_reminder_choice;
-mod exchange_setup;
 pub mod favicon;
 mod files_controller;
 #[cfg(all(linux_desktop, feature = "flatpak"))]
@@ -7442,19 +7441,6 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             if app.get_account_setup_in_progress() {
                 return;
             }
-            if protocol.as_str() == "ews" {
-                exchange_setup::check(
-                    &app,
-                    &runtime_for_account,
-                    exchange_setup::Form {
-                        email: email.to_string(),
-                        login: username.to_string(),
-                        password: password.to_string(),
-                        server: jmap_url.to_string(),
-                    },
-                );
-                return;
-            }
             let unsupported = || {
                 app.set_sync_status(UiMessage::plain(
                     "Choose a supported account type and connection security.",
@@ -7479,6 +7465,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             };
             // An account without an SMTP server only receives mail (#252).
             let sends_mail = mail_protocol == MailProtocol::Jmap || app.get_account_sends_mail();
+            let sends_mail = sends_mail && mail_protocol != MailProtocol::Ews;
             let port = |value: &str| value.trim().parse::<u16>().ok().filter(|port| *port > 0);
             let (incoming_port, smtp_port, progress) = match mail_protocol {
                 // JMAP discovers its endpoints; the server ports are unused.
@@ -7523,6 +7510,19 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                         },
                     )
                 }
+                // Autodiscover or the given server finds the EWS address;
+                // the account has no SMTP server, since Exchange sends.
+                MailProtocol::Ews => (
+                    443,
+                    0,
+                    if jmap_url.trim().is_empty() {
+                        UiMessage::plain(
+                            "Finding the Exchange server with Autodiscover and signing in…",
+                        )
+                    } else {
+                        UiMessage::plain("Signing in to Exchange…")
+                    },
+                ),
                 MailProtocol::Gmail | MailProtocol::Local => {
                     unsupported();
                     return;

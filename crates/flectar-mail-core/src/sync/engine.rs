@@ -571,6 +571,19 @@ pub fn spawn_account(ctx: SyncCtx, config: AccountConfig) -> AccountHandle {
                 ];
                 (joins, Some(send_tx), Some(restore_tx))
             }
+            MailProtocol::Ews => (
+                vec![crate::net::timeouts::spawn(crate::sync::ews::run(
+                    ctx,
+                    config,
+                    crate::sync::ews::Inputs {
+                        commands: rx,
+                        reads: body_rx,
+                        settings: settings_rx,
+                    },
+                ))],
+                None,
+                None,
+            ),
             MailProtocol::Local => (
                 vec![tokio::spawn(crate::sync::local::run(
                     ctx, account_id, rx, body_rx,
@@ -1917,7 +1930,8 @@ pub async fn status_for_account(db: &Db, account_id: i64) -> Result<SyncStatus> 
             )?,
             // POP3 downloads whole messages in its foreground sync, and
             // imported mail has nothing to download.
-            MailProtocol::Pop3 | MailProtocol::Local => (0, 0),
+            // Exchange accounts download whole messages as they sync.
+            MailProtocol::Pop3 | MailProtocol::Local | MailProtocol::Ews => (0, 0),
         };
         let header_failed: i64 = conn.query_row(
             "SELECT COUNT(*)
