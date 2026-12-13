@@ -128,6 +128,9 @@ impl Transport {
         let client = crate::net::tls::http1_client_builder(&endpoint.trusted_pem)?
             .proxy(crate::net::proxy::reqwest_proxy(owner))
             .pool_max_idle_per_host(1)
+            // NTLM signs in one connection, and a POST that is redirected
+            // turns into a GET: a redirect is an error here.
+            .redirect(reqwest::redirect::Policy::none())
             .connect_timeout(std::time::Duration::from_secs(30))
             .timeout(std::time::Duration::from_secs(300))
             .build()

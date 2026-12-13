@@ -34,6 +34,7 @@ export { AgentAccess, AgentAccount, AgentActivityEntry, AgentFolder } from "agen
 export { Notice } from "notice.slint";
 export { Unsubscribe } from "unsubscribe.slint";
 export { AccountDiscovery, DavLookup } from "account-discovery.slint";
+export { ExchangeSetup } from "exchange-setup.slint";
 export { BlockSender } from "block-sender.slint";
 export { ContactImport } from "contact-import.slint";
 export { MailRules, RuleActionRow, RuleConditionRow, RuleRow } from "rules.slint";
@@ -1031,6 +1032,11 @@ export global I18n {
         if (key == "Your edited signature was preserved. Choose No signature to keep it as message text before inserting another.") { return @tr("Your edited signature was preserved. Choose No signature to keep it as message text before inserting another."); }
         if (key == "Certificate import failed: {}") { return @tr("Certificate import failed: {}", argument); }
         if (key == "Testing IMAP and SMTP connections…") { return @tr("Testing IMAP and SMTP connections…"); }
+        if (key == "Enter the email address and password of the Exchange mailbox.") { return @tr("Enter the email address and password of the Exchange mailbox."); }
+        if (key == "Finding the Exchange server with Autodiscover and signing in…") { return @tr("Finding the Exchange server with Autodiscover and signing in…"); }
+        if (key == "Signing in to Exchange…") { return @tr("Signing in to Exchange…"); }
+        if (key == "Exchange sign-in failed: {}") { return @tr("Exchange sign-in failed: {}", argument); }
+        if (key == "Signed in to {} at {}. Exchange mail sync comes in a later version, so the account isn't added yet.") { return @tr("Signed in to {} at {}. Exchange mail sync comes in a later version, so the account isn't added yet.", argument, second-argument); }
         if (key == "Testing POP3 and SMTP connections…") { return @tr("Testing POP3 and SMTP connections…"); }
         if (key == "Testing the IMAP connection…") { return @tr("Testing the IMAP connection…"); }
         if (key == "Testing the POP3 connection…") { return @tr("Testing the POP3 connection…"); }

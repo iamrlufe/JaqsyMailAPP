@@ -49,6 +49,7 @@ mod document_preview;
 pub mod documents;
 mod email_document;
 mod event_reminder_choice;
+mod exchange_setup;
 pub mod favicon;
 mod files_controller;
 #[cfg(all(linux_desktop, feature = "flatpak"))]
@@ -7439,6 +7440,19 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
                 return;
             };
             if app.get_account_setup_in_progress() {
+                return;
+            }
+            if protocol.as_str() == "ews" {
+                exchange_setup::check(
+                    &app,
+                    &runtime_for_account,
+                    exchange_setup::Form {
+                        email: email.to_string(),
+                        login: username.to_string(),
+                        password: password.to_string(),
+                        server: jmap_url.to_string(),
+                    },
+                );
                 return;
             }
             let unsupported = || {
