@@ -2,7 +2,7 @@
 //! image needs POP3 switched on, and the unencrypted case needs passwords
 //! allowed without TLS:
 //!   printf 'protocols {\n  pop3 = yes\n}\nauth_allow_cleartext = yes\n' > pop3.conf
-//!   docker run -d --name flectar-mail-dovecot -e USER_PASSWORD='{plain}pass' \
+//!   docker run -d --name jaqsy-mail-dovecot -e USER_PASSWORD='{plain}pass' \
 //!     -v "$PWD/pop3.conf:/etc/dovecot/conf.d/pop3.conf:ro" \
 //!     -p 10993:31993 -p 10110:31110 -p 10995:31995 dovecot/dovecot:latest
 //! The container's certificate is self-signed, so run with

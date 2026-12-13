@@ -76,7 +76,7 @@ impl HttpTransport {
         let origin = base.origin();
         let redirect_origin = origin.clone();
         let client = crate::net::proxy::http_builder(owner)
-            .user_agent("flectar-mail-carddav/0.1")
+            .user_agent("jaqsy-mail-carddav/0.1")
             .timeout(std::time::Duration::from_secs(45))
             .redirect(reqwest::redirect::Policy::custom(move |attempt| {
                 if attempt.previous().len() >= 5 {

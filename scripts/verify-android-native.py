@@ -36,7 +36,7 @@ NATIVE_METHODS = {
 
 REQUIRED_EXPORTS = {
     "ANativeActivity_onCreate",
-    *(f"Java_com_flectar_mail_{class_name}_{method}"
+    *(f"Java_kz_jaqsy_mail_{class_name}_{method}"
       for class_name, methods in NATIVE_METHODS.items() for method in methods),
 }
 

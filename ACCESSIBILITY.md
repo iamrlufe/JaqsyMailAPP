@@ -1,6 +1,6 @@
 # Accessibility
 
-Flectar Mail aims to make email, calendars, contacts, and files usable with
+Jaqsy Mail aims to make email, calendars, contacts, and files usable with
 keyboard navigation, readable layouts, and assistive technology. Accessibility
 work is ongoing while the app is in development.
 
@@ -35,18 +35,18 @@ Custom color palettes and original message colors may also reduce contrast.
 
 ## Report an accessibility barrier
 
-[Open an issue](https://github.com/flectar/mail/issues/new) with
+[Open an issue](https://github.com/iamrlufe/JaqsyMailAPP/issues/new) with
 “Accessibility” in the title. Include, where possible:
 
-- The Flectar Mail version, operating system, and desktop environment.
+- The Jaqsy Mail version, operating system, and desktop environment.
 - Assistive technology and its version, if used.
 - The task you were trying to complete, steps to reproduce the barrier, and
   what you expected to happen.
 - Relevant display settings, such as scaling, theme, or color palette.
 
 Use fictional messages and remove private information from screenshots and
-logs. If you need to report privately, email
-[hello@flectar.com](mailto:hello@flectar.com). You do not need to disclose a
+logs. If you need to report privately, use
+[GitHub security advisories](https://github.com/iamrlufe/JaqsyMailAPP/security/advisories/new). You do not need to disclose a
 disability or medical information to report a barrier. Security vulnerabilities
 should follow the [security policy](SECURITY.md).
 

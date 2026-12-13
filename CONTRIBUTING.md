@@ -1,18 +1,7 @@
-# Contributing to Flectar Mail
+# Contributing to Jaqsy Mail
 
-Thank you for helping improve Flectar Mail. Keep changes focused, reviewable,
+Thank you for helping improve Jaqsy Mail. Keep changes focused, reviewable,
 and safe for a mail client that handles private user data.
-
-## Flectar Mail Sync, free for contributors
-
-Anyone with a non-trivial contribution in the past 12 months gets a year of
-Flectar Mail Sync for free: a merged pull request, a meaningful translation
-on Weblate, or a valid security report. The maintainers decide what counts
-as non-trivial. Email [hello@flectar.com](mailto:hello@flectar.com) with a
-link to your contribution, and you'll get a code to enter in Flectar Mail
-under Settings → Sync → Redeem a code. The year covers all your devices and
-starts after any trial or paid time you have left. Contribute again for
-another year.
 
 ## Before starting
 
@@ -24,31 +13,13 @@ another year.
 
 ## Translations
 
-Translate the application through [Weblate](https://translate.flectar.com/).
-Weblate owns the catalogs in `lang/*/LC_MESSAGES/` and sends them back as pull
-requests, so other pull requests must not edit them. When a change adds, edits
-or moves translatable strings in `.slint` files, run
+Translations come from Flectar Mail's catalogs and are edited directly in
+`lang/*/LC_MESSAGES/jaqsy-mail.po`. When a change adds, edits or moves
+translatable strings in `.slint` files, run
 `scripts/update-translation-template.sh` (it needs `slint-tr-extractor` 1.19.0)
-and commit only `lang/flectar-mail.pot`. Weblate merges the template into every
-language after the change reaches `main`. Releases require complete Spanish and
+and commit `lang/jaqsy-mail.pot` with the catalogs. Releases require complete Spanish and
 Russian translations, which `scripts/check-translation-completeness.sh es ru`
 checks.
-
-README translations are maintained directly in this repository:
-
-- Use [README.md](README.md) as the source and add
-  `docs/readme/README.<locale>.md`, following
-  [Spanish](docs/readme/README.es.md) or
-  [Simplified Chinese](docs/readme/README.zh_Hans.md).
-- Translate the complete document, including image alternative text, while
-  preserving link destinations, commands, filenames, and technical identifiers.
-  Resolve relative links from `docs/readme/`: use `../../resources/` for images,
-  `../../README.md` for English, and sibling filenames for other translations.
-- Add the language's native name to the language selector in every README
-  translation and in the English README. Highlight each file's own language.
-- Keep the same sections and shared screenshots. When updating documentation,
-  update translations where possible and note any remaining gaps in the pull
-  request.
 
 ## Accessibility and security
 
@@ -108,6 +79,6 @@ Icon sources, generation and sizing are documented in
 
 ## Licensing of accepted contributions
 
-Accepted contributions are published as part of Flectar Mail under
+Accepted contributions are published as part of Jaqsy Mail under
 `AGPL-3.0-only`, unless a file is explicitly identified as third-party material
 under another compatible license.

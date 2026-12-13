@@ -1,4 +1,4 @@
--- Email templates follow the user to every device through Flectar Mail
+-- Email templates follow the user to every device through Jaqsy Mail
 -- Sync. Local integer ids differ between devices, so each template gets an
 -- id that is the same everywhere.
 ALTER TABLE snippets ADD COLUMN sync_id TEXT

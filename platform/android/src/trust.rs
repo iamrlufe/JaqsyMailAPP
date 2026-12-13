@@ -13,7 +13,7 @@ use jni::{
 };
 use std::sync::Arc;
 
-const SYSTEM_TRUST: &str = "com.flectar.mail.SystemTrust";
+const SYSTEM_TRUST: &str = "kz.jaqsy.mail.SystemTrust";
 
 /// SystemTrust.java, from any thread.
 struct AndroidTrust {

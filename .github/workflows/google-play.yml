@@ -93,8 +93,8 @@ jobs:
           args=()
           if [[ "$FLECTAR_ANDROID_VERSION_NAME" == *-* ]]; then args+=(--preview); fi
           ./scripts/ci-build-scope.sh ./scripts/build-android-release.sh "${args[@]}"
-          mv target/android/release/flectar-mail.aab \
-            "target/android/release/flectar-mail-$FLECTAR_ANDROID_VERSION_NAME.aab"
+          mv target/android/release/jaqsy-mail.aab \
+            "target/android/release/jaqsy-mail-$FLECTAR_ANDROID_VERSION_NAME.aab"
 
       - name: Remove restored signing key
         if: always()
@@ -131,8 +131,8 @@ jobs:
       # exists for the checks above, so only the bundle is kept.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: flectar-mail-google-play-${{ inputs.version_name }}
-          path: target/android/release/flectar-mail-*.aab
+          name: jaqsy-mail-google-play-${{ inputs.version_name }}
+          path: target/android/release/jaqsy-mail-*.aab
           if-no-files-found: error
           retention-days: 30
 
@@ -157,5 +157,5 @@ jobs:
           FLECTAR_PLAY_TRACK: ${{ inputs.track }}
         run: |
           python3 scripts/google-play.py release \
-            "target/android/release/flectar-mail-$FLECTAR_ANDROID_VERSION_NAME.aab" \
+            "target/android/release/jaqsy-mail-$FLECTAR_ANDROID_VERSION_NAME.aab" \
             --track "$FLECTAR_PLAY_TRACK" --name "$FLECTAR_ANDROID_VERSION_NAME"

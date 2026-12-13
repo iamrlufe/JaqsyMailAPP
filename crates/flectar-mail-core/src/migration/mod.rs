@@ -46,7 +46,7 @@ pub enum DetectedFormat {
     ThunderbirdPrefs,
     /// A ZIP archive, such as Thunderbird's profile export.
     Zip,
-    /// A Flectar Mail account backup, which hosts restore instead.
+    /// A Jaqsy Mail account backup, which hosts restore instead.
     FlectarBackup,
 }
 
@@ -55,7 +55,7 @@ pub enum DetectedFormat {
 pub enum Source {
     /// Accounts, and any mail their app keeps with them.
     Accounts(ImportInventory),
-    /// The bytes of a Flectar Mail account backup, for the restore path.
+    /// The bytes of a Jaqsy Mail account backup, for the restore path.
     FlectarBackup(Vec<u8>),
     /// Saved mail without accounts: mbox files, messages, or folders or
     /// archives of them.
@@ -105,7 +105,7 @@ pub fn detect(bytes: &[u8]) -> Option<DetectedFormat> {
     if text.starts_with('{') {
         let backup = serde_json::from_slice::<serde_json::Value>(bytes).ok()?;
         return (backup.get("format").and_then(serde_json::Value::as_str)
-            == Some("flectar-mail-account-backup"))
+            == Some("jaqsy-mail-account-backup"))
         .then_some(DetectedFormat::FlectarBackup);
     }
     if text.starts_with('<') {
@@ -229,7 +229,7 @@ fn read_bounded(reader: impl Read) -> Result<Vec<u8>, SourceError> {
 mod tests {
     use super::{ChosenFile, Source, SourceError, open_chosen};
 
-    const BACKUP: &str = r#"{"format":"flectar-mail-account-backup","version":1,"accounts":[]}"#;
+    const BACKUP: &str = r#"{"format":"jaqsy-mail-account-backup","version":1,"accounts":[]}"#;
 
     fn chosen(dir: &std::path::Path, name: &str) -> ChosenFile {
         let path = dir.join("picked");
@@ -244,7 +244,7 @@ mod tests {
     fn a_backup_must_be_named_as_one() {
         let dir = tempfile::tempdir().unwrap();
         assert!(matches!(
-            open_chosen(&chosen(dir.path(), "flectar-mail-backup-2026-11-23.JSON")),
+            open_chosen(&chosen(dir.path(), "jaqsy-mail-backup-2026-11-23.JSON")),
             Ok(Source::FlectarBackup(_))
         ));
         for disguise in ["invoice.eml", "statement.pdf", "json", ""] {

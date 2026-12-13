@@ -153,7 +153,7 @@ async fn an_event_made_here_reminds_fifteen_minutes_ahead_once() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 20 * MINUTE;
-    let id = made_here(&core, "a@flectar-mail", start, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", start, &[]).await;
 
     let (shown, next) = shown_at(&core, now).await;
     assert!(shown.is_empty());
@@ -187,7 +187,7 @@ async fn the_default_reminders_are_the_settings() {
     core.set_settings(settings).await.unwrap();
     let now = now();
     let start = now + 2 * HOUR;
-    made_here(&core, "a@flectar-mail", start, &[]).await;
+    made_here(&core, "a@jaqsy-mail", start, &[]).await;
 
     assert_eq!(shown_at(&core, now).await.1, Some(start - HOUR));
     assert_eq!(shown_at(&core, start - HOUR).await.0.len(), 1);
@@ -204,7 +204,7 @@ async fn a_snoozed_reminder_shows_again_and_a_dismissed_one_does_not() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 10 * MINUTE;
-    let id = made_here(&core, "a@flectar-mail", start, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", start, &[]).await;
     assert_eq!(keys(&shown_at(&core, now).await.0), [(id, 0)]);
 
     core.snooze_reminder(id, 0).await.unwrap();
@@ -231,7 +231,7 @@ async fn a_snoozed_reminder_shows_again_and_a_dismissed_one_does_not() {
 async fn joining_dismisses_and_gives_the_link() {
     let (_tmp, core) = core().await;
     let now = now();
-    let id = made_here(&core, "a@flectar-mail", now + 5 * MINUTE, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", now + 5 * MINUTE, &[]).await;
     shown_at(&core, now).await;
     assert_eq!(
         core.join_from_reminder(id, 0).await.unwrap().as_deref(),
@@ -319,8 +319,8 @@ async fn an_occurrence_changed_on_its_own_reminds_as_its_vevent_has_it() {
 async fn a_missed_reminder_shows_while_its_event_is_on() {
     let (_tmp, core) = core().await;
     let now = now();
-    let on = made_here(&core, "on@flectar-mail", now - 30 * MINUTE, &[]).await;
-    made_here(&core, "over@flectar-mail", now - 2 * HOUR, &[]).await;
+    let on = made_here(&core, "on@jaqsy-mail", now - 30 * MINUTE, &[]).await;
+    made_here(&core, "over@jaqsy-mail", now - 2 * HOUR, &[]).await;
     assert_eq!(keys(&shown_at(&core, now).await.0), [(on, 0)]);
 }
 
@@ -328,7 +328,7 @@ async fn a_missed_reminder_shows_while_its_event_is_on() {
 async fn a_moved_event_reminds_again() {
     let (_tmp, core) = core().await;
     let now = now();
-    let id = made_here(&core, "a@flectar-mail", now + 10 * MINUTE, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", now + 10 * MINUTE, &[]).await;
     shown_at(&core, now).await;
 
     let later = now + 3 * HOUR;
@@ -358,9 +358,9 @@ async fn deleted_cancelled_declined_and_hidden_events_stop_reminding() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 10 * MINUTE;
-    let deleted = made_here(&core, "deleted@flectar-mail", start, &[]).await;
-    let cancelled = made_here(&core, "cancelled@flectar-mail", start, &[]).await;
-    let declined = made_here(&core, "declined@flectar-mail", start, &[]).await;
+    let deleted = made_here(&core, "deleted@jaqsy-mail", start, &[]).await;
+    let cancelled = made_here(&core, "cancelled@jaqsy-mail", start, &[]).await;
+    let declined = made_here(&core, "declined@jaqsy-mail", start, &[]).await;
     let hidden = from_server(
         &core,
         1,
@@ -589,7 +589,7 @@ async fn each_occurrence_of_a_repeating_event_has_its_reminder() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + HOUR;
-    let id = made_here(&core, "daily@flectar-mail", start, &[]).await;
+    let id = made_here(&core, "daily@jaqsy-mail", start, &[]).await;
     edit(
         &core,
         format!("UPDATE calendar_events SET rrule = 'FREQ=DAILY;COUNT=3' WHERE id = {id}"),
@@ -637,7 +637,7 @@ async fn all_day_events_remind_only_by_their_alarms_from_midnight_here() {
         date.succ_opt().unwrap().format("%Y%m%d"),
     );
     let id = from_server(&core, 1, "/cal/holiday.ics", raw).await;
-    let made = made_here(&core, "day@flectar-mail", stored, &[]).await;
+    let made = made_here(&core, "day@jaqsy-mail", stored, &[]).await;
     edit(
         &core,
         format!(
@@ -663,7 +663,7 @@ async fn reminders_turned_off_are_given_up_unseen() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 10 * MINUTE;
-    made_here(&core, "a@flectar-mail", start, &[]).await;
+    made_here(&core, "a@jaqsy-mail", start, &[]).await;
     let mut settings = core.get_settings().await.unwrap();
     settings.event_reminders = false;
     core.set_settings(settings.clone()).await.unwrap();
@@ -684,7 +684,7 @@ async fn reminders_turned_off_are_given_up_unseen() {
 async fn turning_reminders_off_takes_them_down() {
     let (_tmp, core) = core().await;
     let now = now();
-    made_here(&core, "a@flectar-mail", now + 10 * MINUTE, &[]).await;
+    made_here(&core, "a@jaqsy-mail", now + 10 * MINUTE, &[]).await;
     shown_at(&core, now).await;
     assert!(core.stale_reminders().await.unwrap().is_empty());
     let mut settings = core.get_settings().await.unwrap();
@@ -699,7 +699,7 @@ async fn what_the_system_refuses_is_tried_again_or_given_up() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 10 * MINUTE;
-    let id = made_here(&core, "a@flectar-mail", start, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", start, &[]).await;
     let (shown, next) = answered_at(&core, now, ReminderOutcome::Retry("busy".into())).await;
     assert_eq!(keys(&shown), [(id, 0)]);
     assert_eq!(next, Some(now + RETRY_MS));
@@ -737,7 +737,7 @@ fn times(ahead: &[ReminderAhead]) -> Vec<(i64, i64, i64)> {
 async fn the_reminders_ahead_are_the_alarms_yet_to_go_off() {
     let (_tmp, core) = core().await;
     let now = now();
-    let made = made_here(&core, "a@flectar-mail", now + 2 * HOUR, &[]).await;
+    let made = made_here(&core, "a@jaqsy-mail", now + 2 * HOUR, &[]).await;
     let start = now + 3 * HOUR;
     let alarmed = from_server(
         &core,
@@ -754,7 +754,7 @@ async fn the_reminders_ahead_are_the_alarms_yet_to_go_off() {
     )
     .await;
     // Due in a moment: the app, running as it hands them, shows it itself.
-    made_here(&core, "soon@flectar-mail", now + 15 * MINUTE + 2_000, &[]).await;
+    made_here(&core, "soon@jaqsy-mail", now + 15 * MINUTE + 2_000, &[]).await;
 
     let ahead = core.reminders_ahead_at(now, 10).await.unwrap();
     assert_eq!(
@@ -784,8 +784,8 @@ async fn a_reminder_handed_to_the_system_shows_from_it_alone() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 10 * MINUTE;
-    let handed = made_here(&core, "handed@flectar-mail", start, &[]).await;
-    let kept = made_here(&core, "kept@flectar-mail", start, &[]).await;
+    let handed = made_here(&core, "handed@jaqsy-mail", start, &[]).await;
+    let kept = made_here(&core, "kept@jaqsy-mail", start, &[]).await;
     // Handed while their alarms were still to go off, and the system took
     // one of the two.
     let before = now - 10 * MINUTE;
@@ -819,7 +819,7 @@ async fn a_reminder_taken_back_from_the_system_shows_from_the_app() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + HOUR;
-    let id = made_here(&core, "a@flectar-mail", start, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", start, &[]).await;
     let ahead = core.reminders_ahead_at(now, 10).await.unwrap();
     core.reminders_handed_at(now, &ahead).await.unwrap();
     // The event moved, and the system was handed its new time only.
@@ -857,7 +857,7 @@ async fn a_snoozed_reminder_comes_back_from_the_system() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 10 * MINUTE;
-    let id = made_here(&core, "a@flectar-mail", start, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", start, &[]).await;
     assert_eq!(keys(&shown_at(&core, now).await.0), [(id, 0)]);
     core.snooze_reminder(id, 0).await.unwrap();
     let ahead = core.reminders_ahead_at(now, 10).await.unwrap();
@@ -883,8 +883,8 @@ async fn a_reminder_the_system_showed_is_answered_before_the_app_looks() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 10 * MINUTE;
-    let snoozed = made_here(&core, "snoozed@flectar-mail", start, &[]).await;
-    let dismissed = made_here(&core, "dismissed@flectar-mail", start, &[]).await;
+    let snoozed = made_here(&core, "snoozed@jaqsy-mail", start, &[]).await;
+    let dismissed = made_here(&core, "dismissed@jaqsy-mail", start, &[]).await;
     // Handed while their alarms were still to go off. The system showed
     // both by itself, and each was answered there before the app looked.
     let before = now - 10 * MINUTE;
@@ -916,8 +916,8 @@ async fn a_reminder_the_system_did_not_show_shows_from_the_app() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 10 * MINUTE;
-    let dropped = made_here(&core, "dropped@flectar-mail", start, &[]).await;
-    let showed = made_here(&core, "showed@flectar-mail", start, &[]).await;
+    let dropped = made_here(&core, "dropped@jaqsy-mail", start, &[]).await;
+    let showed = made_here(&core, "showed@jaqsy-mail", start, &[]).await;
     // Both handed while their alarms were still to go off. The system
     // showed one and dropped the other, as Windows drops one whose time
     // passed while the computer was off.
@@ -961,8 +961,8 @@ async fn a_reminder_the_system_did_not_show_shows_from_the_app() {
 async fn a_reminder_opened_from_the_system_does_not_show_again() {
     let (_tmp, core) = core().await;
     let now = now();
-    let opened = made_here(&core, "opened@flectar-mail", now + 10 * MINUTE, &[]).await;
-    let other = made_here(&core, "other@flectar-mail", now + 10 * MINUTE, &[]).await;
+    let opened = made_here(&core, "opened@jaqsy-mail", now + 10 * MINUTE, &[]).await;
+    let other = made_here(&core, "other@jaqsy-mail", now + 10 * MINUTE, &[]).await;
     // Both handed while their alarms were still to go off and shown by
     // the system. One was clicked, which took it away and opened its event
     // before the app looked, and the system says it didn't show that one.
@@ -971,7 +971,7 @@ async fn a_reminder_opened_from_the_system_does_not_show_again() {
     core.reminders_handed_at(before, &ahead).await.unwrap();
     core.reminder_opened(opened, 0).await.unwrap();
     // One not due isn't kept.
-    let later = made_here(&core, "later@flectar-mail", now + DAY_MS, &[]).await;
+    let later = made_here(&core, "later@jaqsy-mail", now + DAY_MS, &[]).await;
     core.reminder_opened(later, 0).await.unwrap();
 
     let asked = Mutex::new(Vec::new());
@@ -1007,7 +1007,7 @@ async fn a_reminder_opened_from_the_system_does_not_show_again() {
 async fn a_reminder_answered_while_the_system_is_asked_stays_answered() {
     let (_tmp, core) = core().await;
     let now = now();
-    let id = made_here(&core, "answered@flectar-mail", now + 10 * MINUTE, &[]).await;
+    let id = made_here(&core, "answered@jaqsy-mail", now + 10 * MINUTE, &[]).await;
     // Handed while its alarm was still to go off, and answered from the
     // system's notification while the app asks whether the system showed
     // it, which the notification center then no longer holds.
@@ -1042,7 +1042,7 @@ async fn a_reminder_answered_while_the_system_is_asked_stays_answered() {
 async fn a_reminder_answered_as_it_shows_stays_answered() {
     let (_tmp, core) = core().await;
     let now = now();
-    let id = made_here(&core, "a@flectar-mail", now + 10 * MINUTE, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", now + 10 * MINUTE, &[]).await;
     assert_eq!(keys(&shown_at(&core, now).await.0), [(id, 0)]);
     core.snooze_reminder(id, 0).await.unwrap();
     // Back once the snooze is over, and snoozed again as it shows, before
@@ -1215,13 +1215,13 @@ async fn an_event_made_here_has_the_default_reminders_until_it_is_on_a_server() 
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 3 * HOUR;
-    let id = made_here(&core, "a@flectar-mail", start, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", start, &[]).await;
     let choice = core.event_reminder_choice(id, None).await.unwrap();
     assert_eq!((choice.minutes, choice.defaults), (vec![15], true));
 
     // On a server, it reminds as the copy there says: it went up with the
     // defaults, and nothing reminds when they were taken away elsewhere.
-    let raw = server_event("a@flectar-mail", start, "");
+    let raw = server_event("a@jaqsy-mail", start, "");
     edit(
         &core,
         format!(
@@ -1240,7 +1240,7 @@ async fn choosing_for_an_event_on_no_server_keeps_it_here() {
     let (_tmp, core) = core().await;
     let now = now();
     let start = now + 3 * HOUR;
-    let id = made_here(&core, "a@flectar-mail", start, &[]).await;
+    let id = made_here(&core, "a@jaqsy-mail", start, &[]).await;
     let chosen = core
         .choose_event_reminders(id, None, Vec::new())
         .await
@@ -1490,7 +1490,7 @@ async fn only_calendar_servers_that_keep_it_are_told() {
     )
     .await;
     let read_only = from_server(&core, 4, "/b/b.ics", server_event("b@test", start, alarm)).await;
-    let here = made_here(&core, "c@flectar-mail", start, &[]).await;
+    let here = made_here(&core, "c@jaqsy-mail", start, &[]).await;
     let outlook_event = IcsEvent {
         uid: "d@test".into(),
         summary: Some("Sync".into()),

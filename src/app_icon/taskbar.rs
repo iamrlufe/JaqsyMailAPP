@@ -310,7 +310,7 @@ mod system {
             ),
             (
                 &PKEY_AppUserModel_RelaunchDisplayNameResource,
-                Some("Flectar Mail".to_owned()),
+                Some("Jaqsy Mail".to_owned()),
             ),
             (
                 &PKEY_AppUserModel_RelaunchIconResource,
@@ -407,7 +407,7 @@ mod tests {
     #[test]
     fn the_executable_embeds_every_icon_under_its_id() {
         let build = include_str!("../../build.rs");
-        assert!(build.contains(r#".set_icon("resources/app-icon/flectar-mail.ico")"#));
+        assert!(build.contains(r#".set_icon("resources/app-icon/jaqsy-mail.ico")"#));
         for icon in ICONS.into_iter().skip(1) {
             let name = format!("{icon:?}").to_lowercase();
             assert!(
@@ -422,7 +422,7 @@ mod tests {
     fn shortcuts_name_the_default_icon_by_position_and_the_others_by_id() {
         let indices = ICONS.map(icon_index);
         assert_eq!(indices, [0, -2, -3, -4, -5, -6]);
-        let executable = r"C:\Users\Ada\AppData\Local\Programs\Flectar Mail\flectar-mail.exe";
+        let executable = r"C:\Users\Ada\AppData\Local\Programs\Jaqsy Mail\jaqsy-mail.exe";
         assert_eq!(
             relaunch_icon(executable, AppIcon::Green),
             format!("{executable},-5")
@@ -435,7 +435,7 @@ mod tests {
 
     #[test]
     fn a_shortcut_already_showing_the_icon_is_left_alone() {
-        let executable = r"C:\Programs\Flectar Mail\flectar-mail.exe";
+        let executable = r"C:\Programs\Jaqsy Mail\jaqsy-mail.exe";
         // As the setup program writes it: no icon of its own.
         assert!(shows_icon("", 0, executable, 0));
         assert!(!shows_icon("", 0, executable, -5));
@@ -444,7 +444,7 @@ mod tests {
         assert!(shows_icon(&executable.to_uppercase(), -5, executable, -5));
         assert!(!shows_icon(executable, -4, executable, -5));
         assert!(!shows_icon(
-            r"C:\Other\flectar-mail.exe",
+            r"C:\Other\jaqsy-mail.exe",
             -5,
             executable,
             -5

@@ -225,8 +225,8 @@ export component InvitationCard inherits Rectangle {
         if Invitation.unconfirmed : CardNote {
             icon: @image-url("../icons/lucide/outline/alert.svg");
             text: Invitation.kind == "cancel"
-                ? @tr("Flectar Mail couldn't confirm that {} sent this cancellation, so the event stays in your calendar.", Invitation.organizer)
-                : @tr("Flectar Mail couldn't confirm that {} sent this update, so your calendar keeps its version.", Invitation.organizer);
+                ? @tr("Jaqsy Mail couldn't confirm that {} sent this cancellation, so the event stays in your calendar.", Invitation.organizer)
+                : @tr("Jaqsy Mail couldn't confirm that {} sent this update, so your calendar keeps its version.", Invitation.organizer);
         }
         if !Invitation.kept-out && Invitation.out-of-date : CardNote {
             icon: @image-url("../icons/lucide/outline/info.svg");

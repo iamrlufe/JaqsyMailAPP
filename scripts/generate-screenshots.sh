@@ -100,7 +100,7 @@ echo "Rendering demo-email bodies"
 prepare_data email 1320 800 light
 FLECTAR_SCREENSHOT_DATA="$temporary_dir/email.json" \
 FLECTAR_EMAIL_SCREENSHOTS="$email_dir" cargo test --quiet --locked \
-  -p flectar-mail --lib screenshot_email::email_screenshots -- --ignored --exact
+  -p jaqsy-mail --lib screenshot_email::email_screenshots -- --ignored --exact
 
 # Desktop screenshots that still need their macOS traffic lights.
 macos_screenshots=()
@@ -213,5 +213,5 @@ if [[ -z "${SCREENSHOT_ONLY:-}" || ",${SCREENSHOT_ONLY}," == *",frameless,"* ]];
   prepare_data frameless 1320 800 light
   FLECTAR_SCREENSHOT_DATA="$temporary_dir/frameless.json" \
   FLECTAR_FRAMELESS_SCREENSHOTS="$output_dir/frameless" cargo test --quiet --locked \
-    -p flectar-mail --lib screenshot_frameless::frameless_screenshots -- --ignored --exact
+    -p jaqsy-mail --lib screenshot_frameless::frameless_screenshots -- --ignored --exact
 fi

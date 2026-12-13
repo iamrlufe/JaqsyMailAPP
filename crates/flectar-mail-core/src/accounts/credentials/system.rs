@@ -12,7 +12,7 @@ mod secret_service;
 
 /// The keyring service every profile named its secrets under before each got
 /// one of its own.
-const SHARED_SERVICE: &str = "flectar-mail";
+const SHARED_SERVICE: &str = "jaqsy-mail";
 #[cfg(any(test, debug_assertions))]
 const MAX_INSECURE_CREDENTIAL_FILE_BYTES: u64 = 1024 * 1024;
 
@@ -115,8 +115,8 @@ const MAX_SECRET_UTF16: usize = usize::MAX;
 
 // A NUL-prefixed header no real token or password starts with. When present in
 // the primary entry it means the value is split across `<slot>:c0..cN` entries.
-const CHUNK_MARKER: &str = "\u{0}flectar-mail-chunks:";
-const GENERATION_CHUNK_MARKER: &str = "\u{0}flectar-mail-chunks:v2:";
+const CHUNK_MARKER: &str = "\u{0}jaqsy-mail-chunks:";
+const GENERATION_CHUNK_MARKER: &str = "\u{0}jaqsy-mail-chunks:v2:";
 
 // Chunk sanity cap; MAX_SECRET_UTF16 * this is far beyond any real secret.
 const MAX_CHUNKS: usize = 512;

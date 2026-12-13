@@ -10,9 +10,9 @@ use flectar_mail_core::config::Paths;
 fn main() {
     let command = std::env::args().nth(1).expect("command");
     let data =
-        std::path::PathBuf::from(std::env::var("XDG_DATA_HOME").unwrap()).join("flectar-mail");
+        std::path::PathBuf::from(std::env::var("XDG_DATA_HOME").unwrap()).join("jaqsy-mail");
     let cache =
-        std::path::PathBuf::from(std::env::var("XDG_CACHE_HOME").unwrap()).join("flectar-mail");
+        std::path::PathBuf::from(std::env::var("XDG_CACHE_HOME").unwrap()).join("jaqsy-mail");
     std::fs::create_dir_all(&data).unwrap();
     std::fs::create_dir_all(&cache).unwrap();
     let paths = Paths::new(data, cache);

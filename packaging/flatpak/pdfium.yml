@@ -31,12 +31,12 @@ build-commands:
     use_system_harfbuzz=true use_system_lcms2=true use_system_libjpeg=true
     use_system_libopenjpeg2=true use_system_libpng=true use_system_zlib=true'
   - ninja -C out/Release pdfium
-  - install -Dm0755 out/Release/libpdfium.so /app/lib/flectar-mail/libpdfium.so
-  - install -Dm0644 LICENSE /app/share/licenses/flectar-mail/pdfium/LICENSE
+  - install -Dm0755 out/Release/libpdfium.so /app/lib/jaqsy-mail/libpdfium.so
+  - install -Dm0644 LICENSE /app/share/licenses/jaqsy-mail/pdfium/LICENSE
   # Licenses of the code PDFium compiles in from its own third_party tree.
   - >-
     find third_party -maxdepth 3 \( -name 'LICENSE*' -o -name 'COPYING*' \) -type f
-    -exec install -Dm0644 {} /app/share/licenses/flectar-mail/pdfium/{} \;
+    -exec install -Dm0644 {} /app/share/licenses/jaqsy-mail/pdfium/{} \;
 sources:
   - type: git
     url: https://pdfium.googlesource.com/pdfium

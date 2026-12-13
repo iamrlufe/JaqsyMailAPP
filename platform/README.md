@@ -1,6 +1,6 @@
 # Platform architecture
 
-Flectar Mail is one shared application with thin, per-platform hosts.
+Jaqsy Mail is one shared application with thin, per-platform hosts.
 
 | Layer | Location | Contains |
 | --- | --- | --- |
@@ -9,7 +9,7 @@ Flectar Mail is one shared application with thin, per-platform hosts.
 | Platform layer | `src/platform/` | The application's only code that names a mobile operating system. |
 | Hosts | `platform/<name>/` | Native entry points, packaging and native services (JNI, Objective-C). |
 
-Desktop builds use the `flectar-mail` binary (`src/desktop.rs`), and the
+Desktop builds use the `jaqsy-mail` binary (`src/desktop.rs`), and the
 release workflows package it for Linux, Windows and macOS. Mobile hosts embed
 the same library.
 

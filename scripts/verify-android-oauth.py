@@ -4,7 +4,7 @@
 Preview APKs may omit either provider. Production builds require Microsoft's.
 Google's stays optional: Google finds the Cloud project for an Android app from
 its signing certificate, so a bundled Google ID only opens sign-in through
-Flectar Mail's own project, and copies signed with another key need none. Local
+Jaqsy Mail's own project, and copies signed with another key need none. Local
 validation cannot establish that an app is registered or that consent is allowed.
 """
 import argparse

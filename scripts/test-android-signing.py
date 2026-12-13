@@ -42,7 +42,7 @@ class KeystoreTests(unittest.TestCase):
             "-genkeypair", "-noprompt", "-keystore", str(self.source),
             "-storetype", "PKCS12", "-storepass:env", "FIXTURE_PASSWORD",
             "-keypass:env", "FIXTURE_PASSWORD", "-alias", self.alias,
-            "-dname", "CN=Flectar Mail Test,O=Android,C=US", "-keyalg", "RSA",
+            "-dname", "CN=Jaqsy Mail Test,O=Android,C=US", "-keyalg", "RSA",
             "-keysize", "2048", "-validity", "10000",
         )
         self.certificate = self.keytool(

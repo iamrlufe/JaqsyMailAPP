@@ -1819,7 +1819,7 @@ mod tests {
         let mut languages = vec![("en".to_owned(), DateFormats::english(HourCycle::TwentyFour))];
         for language in std::fs::read_dir(root.join("lang")).unwrap() {
             let language = language.unwrap().path();
-            if let Some(catalog) = Catalogued::load(&language.join("LC_MESSAGES/flectar-mail.po")) {
+            if let Some(catalog) = Catalogued::load(&language.join("LC_MESSAGES/jaqsy-mail.po")) {
                 let name = language.file_name().unwrap().to_string_lossy().into_owned();
                 languages.push((
                     name,
@@ -1937,7 +1937,7 @@ mod tests {
         let lang = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("lang");
         let mut checked = 0;
         for language in std::fs::read_dir(lang).unwrap() {
-            let catalog = language.unwrap().path().join("LC_MESSAGES/flectar-mail.po");
+            let catalog = language.unwrap().path().join("LC_MESSAGES/jaqsy-mail.po");
             let Ok(catalog) = std::fs::read_to_string(catalog) else {
                 continue;
             };

@@ -325,7 +325,7 @@ fn flectar_backups_and_unknown_files_are_recognized() {
     let backup = directory.path().join("backup.json");
     std::fs::write(
         &backup,
-        r#"{"format":"flectar-mail-account-backup","version":1,"accounts":[]}"#,
+        r#"{"format":"jaqsy-mail-account-backup","version":1,"accounts":[]}"#,
     )
     .unwrap();
     assert!(matches!(

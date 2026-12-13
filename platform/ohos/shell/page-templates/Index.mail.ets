@@ -563,18 +563,18 @@ struct Index {
   private privacyPolicyUrl(): string {
     const language = this.privacyLanguage();
     if (language === 'zh_Hans') {
-      return 'https://flectar.com/zh-hans/mail/privacy/';
+      return 'https://jaqsy.kz/mail/privacy/';
     }
     if (language === 'tr') {
-      return 'https://flectar.com/tr/mail/privacy/';
+      return 'https://jaqsy.kz/mail/privacy/';
     }
     if (language === 'es') {
-      return 'https://flectar.com/es/mail/privacy/';
+      return 'https://jaqsy.kz/mail/privacy/';
     }
     if (language === 'ru') {
-      return 'https://flectar.com/ru/mail/privacy/';
+      return 'https://jaqsy.kz/mail/privacy/';
     }
-    return 'https://flectar.com/mail/privacy/';
+    return 'https://jaqsy.kz/mail/privacy/';
   }
 
   private openPrivacyPolicy(): void {
@@ -1007,7 +1007,7 @@ struct Index {
     }
   }
 
-  // Scan a QR code to pair devices in Flectar Mail Sync. ScanQr uses Scan
+  // Scan a QR code to pair devices in Jaqsy Mail Sync. ScanQr uses Scan
   // Kit on HarmonyOS and reports the scanner unavailable on OpenHarmony.
   private async scanQr(requestId: number): Promise<void> {
     try {

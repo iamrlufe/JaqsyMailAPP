@@ -34,7 +34,7 @@ must use the aliases.
 | Path | What it is |
 |------|------------|
 | `backend/` | `slint-ohos-backend`: Slint `Platform`/`WindowAdapter` for a single XComponent window. femtovg/wgpu renderer (EGL/GLES) with the software renderer as fallback, input translation, IME hooks, clipboard, system fonts. |
-| `mail/` | `flectar-mail-ohos` cdylib: NAPI module that builds the `PlatformContext` (app-private paths, `DocumentProvider` over the ArkTS pickers, Asset Store credential store, loopback OAuth broker), starts the application, and exposes the ArkTS bridge (file pickers, clipboard, IME text, external links). |
+| `mail/` | `jaqsy-mail-ohos` cdylib: NAPI module that builds the `PlatformContext` (app-private paths, `DocumentProvider` over the ArkTS pickers, Asset Store credential store, loopback OAuth broker), starts the application, and exposes the ArkTS bridge (file pickers, clipboard, IME text, external links). |
 | `demo/` | `slint-ohos-demo`: minimal cdylib used as a smoke target for backend changes. |
 | `shell/` | DevEco shell project (ArkTS). `page-templates/Index.mail.ets` is the real app page and `page-templates/Index.demo.ets` the demo page; `page-templates/ScanQr.harmony.ets` and `ScanQr.openharmony.ets` are the scanner implementations. `build-hap.sh` copies the selected templates to `shell/entry/src/main/ets/pages/`. |
 | `scripts/env.sh` | Environment: SDK paths, `hdc`, `hap-sign-tool`, `LD_LIBRARY_PATH` for lld. Source it before any `cargo` command in this workspace. |
@@ -118,7 +118,7 @@ SCAN_KIT=harmony APP=mail PROFILE=release CARGO_BUILD_JOBS=4 \
     sh platform/ohos/scripts/build-hap.sh
 hdc file send platform/ohos/build/flectar_mail_ohos-signed.hap /data/local/tmp/flectar.hap
 hdc shell "bm install -r -d -p /data/local/tmp/flectar.hap"
-hdc shell "aa start -a EntryAbility -b com.flectar.mail"
+hdc shell "aa start -a EntryAbility -b kz.jaqsy.mail"
 
 # OpenHarmony, without a scanner. Codes and displayed QR codes still pair.
 SCAN_KIT=openharmony APP=mail PROFILE=release CARGO_BUILD_JOBS=4 \
@@ -131,7 +131,7 @@ other's hap. The demo has no scanner, so both of its flavours build the same
 `slint_ohos_demo-signed.hap`, which `scripts/run-device.sh` installs by
 default.
 
-The bundle name defaults to `com.flectar.mail`. The hap version follows the
+The bundle name defaults to `kz.jaqsy.mail`. The hap version follows the
 workspace `Cargo.toml`: `versionName` is the crate version and `versionCode`
 follows the Android sequence from `scripts/android-version-code.py` (alpha <
 beta < rc < release < the next patch), so store uploads stay monotonic
@@ -142,7 +142,7 @@ Release builds are signed with the AGC material through `hap-sign-tool`:
 
 ```sh
 RELEASE_SIGN=1 \
-RELEASE_P12=release.p12 RELEASE_CERT=com.flectar.mail.cer \
+RELEASE_P12=release.p12 RELEASE_CERT=kz.jaqsy.mail.cer \
 RELEASE_PROFILE=ACLReleaseProfileRelease.p7b \
 RELEASE_KEY_ALIAS=releasekey RELEASE_KEY_PWD=... RELEASE_STORE_PWD=... \
 APP=mail PROFILE=release sh platform/ohos/scripts/build-hap.sh
@@ -158,7 +158,7 @@ material: set `DEBUG_PROFILE`, `DEBUG_CERT` and `DEBUG_P12`, plus
 
 ```sh
 DEBUG_PROFILE=/path/to/ACLDebugProfileDebug.p7b \
-DEBUG_CERT=/path/to/com.flectar.mail.debug.cer \
+DEBUG_CERT=/path/to/kz.jaqsy.mail.debug.cer \
 DEBUG_P12=/path/to/release.p12 DEBUG_PWD_FILE=/path/to/release.p12.pwd \
 APP=mail sh platform/ohos/scripts/build-hap.sh
 ```
@@ -219,7 +219,7 @@ handled (and asserted) in the script, do not "simplify" them away:
 
 ## Runtime notes
 
-- **Logs**: `hdc shell "hilog -T slint-ohos,flectar-mail"` for the backend and
+- **Logs**: `hdc shell "hilog -T slint-ohos,jaqsy-mail"` for the backend and
   application, `-T JSAPP` for the ArkTS console.
 - **GPU rendering**: the femtovg/wgpu path (EGL/GLES) is attempted by default
   and falls back to the software renderer automatically — before the surface
@@ -243,7 +243,7 @@ handled (and asserted) in the script, do not "simplify" them away:
   same module through the XComponent UI input callback (Slint's flickables
   then scroll without any application-side change).
 - **Privacy**: Flectar publishes the app-specific policy at
-  `https://flectar.com/mail/privacy/`. The shared app links it from the
+  `https://jaqsy.kz/mail/privacy/`. The shared app links it from the
   welcome screen and Settings > About, in the UI language. The port also shows
   a first-launch consent screen before the XComponent (and therefore any mail
   processing) starts; acceptance is stored in ArkData preferences, the policy

@@ -1,10 +1,10 @@
 [package]
-name = "flectar-mail-ohos"
+name = "jaqsy-mail-ohos"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.95"
 license = "AGPL-3.0-only"
-description = "Flectar Mail shell for OpenHarmony"
+description = "Jaqsy Mail shell for OpenHarmony"
 publish = false
 
 [lib]
@@ -20,7 +20,7 @@ scan-kit = []
 
 [dependencies]
 libc = "0.2"
-flectar-mail = { path = "../../..", default-features = false, features = ["remote-content", "gpu-renderer"] }
+jaqsy-mail = { path = "../../..", default-features = false, features = ["remote-content", "gpu-renderer"] }
 slint-ohos-backend = { path = "../backend" }
 serde_json = "1"
 tokio = { version = "1", features = ["sync", "time"] }

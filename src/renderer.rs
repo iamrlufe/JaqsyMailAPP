@@ -1354,7 +1354,7 @@ impl GpuEmailRenderer {
                 );
             }
             let texture = device.create_texture(&wgpu::TextureDescriptor {
-                label: Some("flectar-mail-email-tile"),
+                label: Some("jaqsy-mail-email-tile"),
                 size: wgpu::Extent3d {
                     width: physical_width,
                     height: physical_tile_height,

@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 
-const SNAPSHOT_FORMAT: &str = "flectar-mail-database-snapshot";
+const SNAPSHOT_FORMAT: &str = "jaqsy-mail-database-snapshot";
 const SNAPSHOT_VERSION: u32 = 3;
 const MAIL_FILE: &str = "mail.sqlite3";
 /// Originals of mail that exists only on this device, as

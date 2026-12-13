@@ -21,7 +21,7 @@ const MAX_PAGE_TOKEN_BYTES: usize = 16 * 1024;
 fn calendar_http_client(owner: Owner) -> Result<reqwest::Client> {
     static HTTP: SharedClient = SharedClient::new(|builder| {
         builder
-            .user_agent("flectar-mail-google-calendar/0.1")
+            .user_agent("jaqsy-mail-google-calendar/0.1")
             .connect_timeout(std::time::Duration::from_secs(10))
             .timeout(std::time::Duration::from_secs(30))
             .redirect(reqwest::redirect::Policy::none())

@@ -28,7 +28,7 @@ import urllib.request
 
 PROJECT = Path(__file__).resolve().parents[1]
 METADATA = PROJECT / "fastlane/metadata/android"
-PACKAGE = "com.flectar.mail"
+PACKAGE = "kz.jaqsy.mail"
 API_ROOT = "https://androidpublisher.googleapis.com"
 TEXTS = {"title": "title.txt", "shortDescription": "short_description.txt",
          "fullDescription": "full_description.txt"}

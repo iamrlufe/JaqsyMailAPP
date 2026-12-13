@@ -373,7 +373,7 @@ fn the_copy_on_the_server_is_no_scheduling_message() {
         out[..3],
         [
             "BEGIN:VCALENDAR",
-            "PRODID:-//FlectarMail//FlectarMail Calendar//EN",
+            "PRODID:-//JaqsyMail//JaqsyMail Calendar//EN",
             "VERSION:2.0"
         ]
     );
@@ -463,7 +463,7 @@ fn chosen_reminders_take_the_place_of_the_ones_a_person_chooses() {
     let added: Vec<&str> = after[4].split('|').collect();
     assert_eq!(added.len(), 4, "{added:?}");
     assert!(
-        added[0].starts_with("UID:") && added[0].ends_with("@flectar-mail"),
+        added[0].starts_with("UID:") && added[0].ends_with("@jaqsy-mail"),
         "{added:?}"
     );
     assert_eq!(

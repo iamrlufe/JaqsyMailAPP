@@ -1332,11 +1332,11 @@ fn parse_preview_window_size(value: &str) -> Result<slint::LogicalSize, String> 
 /// has that translation and in English otherwise.
 fn privacy_policy_url(language: &str) -> &'static str {
     match language {
-        "es" => "https://flectar.com/es/mail/privacy/",
-        "ru" => "https://flectar.com/ru/mail/privacy/",
-        "tr" => "https://flectar.com/tr/mail/privacy/",
-        "zh_Hans" => "https://flectar.com/zh-hans/mail/privacy/",
-        _ => "https://flectar.com/mail/privacy/",
+        "es" => "https://jaqsy.kz/mail/privacy/",
+        "ru" => "https://jaqsy.kz/mail/privacy/",
+        "tr" => "https://jaqsy.kz/mail/privacy/",
+        "zh_Hans" => "https://jaqsy.kz/mail/privacy/",
+        _ => "https://jaqsy.kz/mail/privacy/",
     }
 }
 
@@ -1716,7 +1716,7 @@ pub struct PlatformContext {
     /// The system's spell checker, where the app has none of its own for the
     /// platform: Android's. `None` elsewhere.
     pub spelling: Option<Arc<dyn SpellingHost>>,
-    /// The phone's QR code scanner, for pairing devices in Flectar Mail
+    /// The phone's QR code scanner, for pairing devices in Jaqsy Mail
     /// Sync. `None` on computers, which show codes but don't scan them.
     pub qr_scanner: Option<Arc<dyn QrScannerHost>>,
     pub paths: Paths,
@@ -1849,7 +1849,7 @@ fn startup_diagnostic_id(error: &str) -> String {
 
 fn startup_diagnostics(paths: &Paths, diagnostic_id: &str, error: &str) -> String {
     format!(
-        "Flectar Mail {}\nplatform={}\nabi={}\ndiagnostic_id={}\nmail_db={}\ncalendar_db={}\nmail_db_exists={}\ncalendar_db_exists={}\nstartup_error={}\n",
+        "Jaqsy Mail {}\nplatform={}\nabi={}\ndiagnostic_id={}\nmail_db={}\ncalendar_db={}\nmail_db_exists={}\ncalendar_db_exists={}\nstartup_error={}\n",
         env!("CARGO_PKG_VERSION"),
         std::env::consts::OS,
         std::env::consts::ARCH,
@@ -1947,7 +1947,7 @@ fn spawn_startup_load(
 }
 
 /// Keep the launcher's activation token and clear it from the environment,
-/// so programs Flectar Mail starts do not inherit it.
+/// so programs Jaqsy Mail starts do not inherit it.
 ///
 /// # Safety
 ///
@@ -2012,11 +2012,11 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
             Ok(Acquired::Forwarded) => return Ok(()),
             Ok(Acquired::Unresponsive(error)) => {
                 return Err(
-                    format!("Flectar Mail is already running but did not respond: {error}").into(),
+                    format!("Jaqsy Mail is already running but did not respond: {error}").into(),
                 );
             }
             Err(error) => {
-                eprintln!("could not coordinate with other Flectar Mail processes: {error}");
+                eprintln!("could not coordinate with other Jaqsy Mail processes: {error}");
                 None
             }
         }
@@ -2073,13 +2073,13 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         })
     );
 
-    // Match resources/com.flectar.mail.desktop so Wayland compositors and XDG
+    // Match resources/kz.jaqsy.mail.desktop so Wayland compositors and XDG
     // window managers can associate the native window with the installed icon.
     #[cfg(all(
         unix,
         not(any(mobile, target_os = "macos"))
     ))]
-    slint::set_xdg_app_id("com.flectar.mail")?;
+    slint::set_xdg_app_id("kz.jaqsy.mail")?;
 
     // Register the deterministic emoji face and the Han fallback before any
     // initial text is measured.
@@ -3867,7 +3867,7 @@ pub fn run(platform: PlatformContext) -> Result<(), Box<dyn std::error::Error>> 
         else {
             undo::warn(
                 &app,
-                UiMessage::plain("Only events created in Flectar Mail can be deleted."),
+                UiMessage::plain("Only events created in Jaqsy Mail can be deleted."),
             );
             return;
         };
@@ -9445,13 +9445,13 @@ mod tests {
     #[test]
     fn privacy_policy_opens_in_the_ui_language() {
         for (language, url) in [
-            ("en", "https://flectar.com/mail/privacy/"),
-            ("es", "https://flectar.com/es/mail/privacy/"),
-            ("ru", "https://flectar.com/ru/mail/privacy/"),
-            ("tr", "https://flectar.com/tr/mail/privacy/"),
-            ("zh_Hans", "https://flectar.com/zh-hans/mail/privacy/"),
+            ("en", "https://jaqsy.kz/mail/privacy/"),
+            ("es", "https://jaqsy.kz/mail/privacy/"),
+            ("ru", "https://jaqsy.kz/mail/privacy/"),
+            ("tr", "https://jaqsy.kz/mail/privacy/"),
+            ("zh_Hans", "https://jaqsy.kz/mail/privacy/"),
             // A catalog the site has no translated policy for.
-            ("de", "https://flectar.com/mail/privacy/"),
+            ("de", "https://jaqsy.kz/mail/privacy/"),
         ] {
             assert_eq!(privacy_policy_url(language), url, "{language}");
         }

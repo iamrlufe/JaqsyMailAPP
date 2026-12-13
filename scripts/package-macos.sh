@@ -3,7 +3,7 @@ set -euo pipefail
 trap 'status=$?; printf "macOS packaging failed at line %s: %s\n" "$LINENO" "$BASH_COMMAND" >&2; exit "$status"' ERR
 
 project_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
-binary_path="${1:-$project_dir/target/release/flectar-mail}"
+binary_path="${1:-$project_dir/target/release/jaqsy-mail}"
 output_dir="${2:-$project_dir/target/macos}"
 architecture="${3:-$(uname -m)}"
 case "$architecture" in
@@ -20,8 +20,8 @@ case "$architecture" in
     exit 1
     ;;
 esac
-app_dir="$output_dir/Flectar Mail.app"
-archive_path="$output_dir/flectar-mail-macos-$asset_architecture"
+app_dir="$output_dir/Jaqsy Mail.app"
+archive_path="$output_dir/jaqsy-mail-macos-$asset_architecture"
 
 if [[ ! -x "$binary_path" ]]; then
   printf 'Missing release binary: %s\n' "$binary_path" >&2
@@ -33,15 +33,15 @@ mkdir -p \
   "$app_dir/Contents/MacOS" \
   "$app_dir/Contents/Frameworks" \
   "$app_dir/Contents/Library/LaunchAgents" \
-  "$app_dir/Contents/Resources/Licenses/Flectar Mail" \
+  "$app_dir/Contents/Resources/Licenses/Jaqsy Mail" \
   "$app_dir/Contents/Resources/Licenses/Google Sans Flex" \
   "$app_dir/Contents/Resources/Licenses/Noto Emoji" \
   "$app_dir/Contents/Resources/Licenses/PDFium"
-cp "$binary_path" "$app_dir/Contents/MacOS/flectar-mail"
+cp "$binary_path" "$app_dir/Contents/MacOS/jaqsy-mail"
 # Registered with Login Items through SMAppService for "Start automatically".
-cp "$project_dir/platform/macos/com.flectar.mail.login.plist" \
-  "$app_dir/Contents/Library/LaunchAgents/com.flectar.mail.login.plist"
-plutil -lint "$app_dir/Contents/Library/LaunchAgents/com.flectar.mail.login.plist"
+cp "$project_dir/platform/macos/kz.jaqsy.mail.login.plist" \
+  "$app_dir/Contents/Library/LaunchAgents/kz.jaqsy.mail.login.plist"
+plutil -lint "$app_dir/Contents/Library/LaunchAgents/kz.jaqsy.mail.login.plist"
 
 python3 "$project_dir/scripts/stage-pdfium.py" \
   "$pdfium_target" "$app_dir/Contents/Frameworks" \
@@ -50,13 +50,13 @@ chmod 0755 "$app_dir/Contents/Frameworks/libpdfium.dylib"
 
 # Every size follows Apple's macOS icon grid (resources/app-icon/generate.py),
 # so the Dock shows the icon at the size of other apps' icons.
-iconutil -c icns "$project_dir/resources/app-icon/flectar-mail.iconset" \
-  -o "$app_dir/Contents/Resources/FlectarMail.icns"
+iconutil -c icns "$project_dir/resources/app-icon/jaqsy-mail.iconset" \
+  -o "$app_dir/Contents/Resources/JaqsyMail.icns"
 
-cp "$project_dir/LICENSE" "$app_dir/Contents/Resources/Licenses/Flectar Mail/LICENSE"
-cp -R "$project_dir/LICENSES" "$app_dir/Contents/Resources/Licenses/Flectar Mail/LICENSES"
+cp "$project_dir/LICENSE" "$app_dir/Contents/Resources/Licenses/Jaqsy Mail/LICENSE"
+cp -R "$project_dir/LICENSES" "$app_dir/Contents/Resources/Licenses/Jaqsy Mail/LICENSES"
 cp "$project_dir/THIRD_PARTY_NOTICES.md" \
-  "$app_dir/Contents/Resources/Licenses/Flectar Mail/THIRD_PARTY_NOTICES.md"
+  "$app_dir/Contents/Resources/Licenses/Jaqsy Mail/THIRD_PARTY_NOTICES.md"
 cp "$project_dir/resources/fonts/google-sans-flex/OFL.txt" \
   "$app_dir/Contents/Resources/Licenses/Google Sans Flex/OFL.txt"
 cp "$project_dir/resources/fonts/google-sans-flex/README.md" \
@@ -82,7 +82,7 @@ codesign --force --sign - "$app_dir/Contents/Frameworks/libpdfium.dylib"
 # entitlements turn that one check off. Drop them once one Developer ID signs
 # both. With library validation off, Gatekeeper rejects any library or rpath
 # load command that points outside the app and the system.
-entitlements="$project_dir/platform/macos/flectar-mail.entitlements"
+entitlements="$project_dir/platform/macos/jaqsy-mail.entitlements"
 plutil -lint "$entitlements"
 codesign --force --options runtime --entitlements "$entitlements" --sign - "$app_dir"
 signature="$(codesign --display --verbose=2 "$app_dir" 2>&1)"
@@ -93,7 +93,7 @@ if [[ ! "$signature" =~ $runtime_flag ]]; then
 fi
 # The PDF preview test runs the signed app, so it also shows that the
 # hardened runtime still lets the worker load PDFium.
-python3 "$project_dir/scripts/test-pdf-preview.py" "$app_dir/Contents/MacOS/flectar-mail"
+python3 "$project_dir/scripts/test-pdf-preview.py" "$app_dir/Contents/MacOS/jaqsy-mail"
 
 mkdir -p "$output_dir"
 ditto -c -k --sequesterRsrc --keepParent "$app_dir" "$archive_path.zip"
@@ -104,9 +104,9 @@ printf 'Built %s\n' "$archive_path.zip"
 staging="$output_dir/dmg-staging"
 rm -rf "$staging"
 mkdir -p "$staging"
-ditto "$app_dir" "$staging/Flectar Mail.app"
+ditto "$app_dir" "$staging/Jaqsy Mail.app"
 ln -s /Applications "$staging/Applications"
-hdiutil create -volname "Flectar Mail" -srcfolder "$staging" -ov -format UDZO \
+hdiutil create -volname "Jaqsy Mail" -srcfolder "$staging" -ov -format UDZO \
   "$archive_path.dmg"
 hdiutil verify "$archive_path.dmg"
 codesign --verify --deep --strict "$app_dir"

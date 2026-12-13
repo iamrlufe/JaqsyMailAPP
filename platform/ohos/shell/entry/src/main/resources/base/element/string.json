@@ -1,8 +1,8 @@
 {
   "string": [
-    { "name": "module_desc", "value": "Flectar Mail for HarmonyOS" },
-    { "name": "EntryAbility_desc", "value": "Flectar Mail for HarmonyOS" },
-    { "name": "EntryAbility_label", "value": "Flectar Mail for HarmonyOS" },
+    { "name": "module_desc", "value": "Jaqsy Mail for HarmonyOS" },
+    { "name": "EntryAbility_desc", "value": "Jaqsy Mail for HarmonyOS" },
+    { "name": "EntryAbility_label", "value": "Jaqsy Mail for HarmonyOS" },
     {
       "name": "pasteboard_permission_reason",
       "value": "Used to paste the copied text into the message body, subject and recipient fields."
@@ -12,7 +12,7 @@
     { "name": "privacy_consent_title", "value": "Privacy policy" },
     {
       "name": "privacy_consent_intro",
-      "value": "Flectar Mail processes your mail on this device. Review how your data is handled before continuing."
+      "value": "Jaqsy Mail processes your mail on this device. Review how your data is handled before continuing."
     },
     {
       "name": "privacy_consent_bullet_local",

@@ -233,8 +233,8 @@ mod launcher {
     /// Where the theme looks for the installed icon, matching the scalable
     /// and 512 px copies the packages install.
     const SLOTS: [&str; 2] = [
-        "scalable/apps/com.flectar.mail.svg",
-        "512x512/apps/com.flectar.mail.png",
+        "scalable/apps/kz.jaqsy.mail.svg",
+        "512x512/apps/kz.jaqsy.mail.png",
     ];
 
     /// The latest icon to write; a single change in flight applies whichever
@@ -499,7 +499,7 @@ mod tests {
         // Theme cards come first and share some color names.
         let first = radios
             .iter()
-            .position(|(label, ..)| label == "Orange")
+            .rposition(|(label, ..)| label == "Teal")
             .expect("the app icon picker");
         radios.drain(..first);
         radios.truncate(models::AppIcon::ALL.len());
@@ -548,7 +548,7 @@ mod tests {
         let labels: Vec<_> = choices.iter().map(|(label, ..)| label.as_str()).collect();
         assert_eq!(
             labels,
-            ["Orange", "Graphite", "Light", "Blue", "Green", "Purple"]
+            ["Teal", "Graphite", "Light", "Blue", "Green", "Purple"]
         );
         let checked: Vec<_> = choices
             .iter()

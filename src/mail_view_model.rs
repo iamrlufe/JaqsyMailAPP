@@ -3033,12 +3033,12 @@ mod tests {
     #[test]
     fn automatic_categories_are_named_by_role_unless_they_were_renamed() {
         let labels = [
-            category_label(1, "Marketing", "FlectarMailAutoMarketing", true),
-            category_label(2, "News", "FlectarMailAutoNews", true),
-            category_label(3, "Social", "FlectarMailAutoSocial", true),
-            category_label(4, "Pitch", "FlectarMailAutoPitch", true),
+            category_label(1, "Marketing", "JaqsyMailAutoMarketing", true),
+            category_label(2, "News", "JaqsyMailAutoNews", true),
+            category_label(3, "Social", "JaqsyMailAutoSocial", true),
+            category_label(4, "Pitch", "JaqsyMailAutoPitch", true),
             // Renamed: it keeps the name its user gave it.
-            category_label(5, "Offers", "FlectarMailAutoMarketing", true),
+            category_label(5, "Offers", "JaqsyMailAutoMarketing", true),
             // A manual label that happens to be called Social.
             category_label(6, "Social", "Social", false),
             // Not seeded with a category's keyword.
@@ -3071,8 +3071,8 @@ mod tests {
     #[test]
     fn a_category_is_found_by_the_name_the_window_shows() {
         let labels = [
-            category_label(1, "Marketing", "FlectarMailAutoMarketing", true),
-            category_label(2, "Offers", "FlectarMailAutoNews", true),
+            category_label(1, "Marketing", "JaqsyMailAutoMarketing", true),
+            category_label(2, "Offers", "JaqsyMailAutoNews", true),
             category_label(3, "Travel", "Travel", false),
         ];
         let found = |query: &str| {
@@ -3098,9 +3098,9 @@ mod tests {
     fn a_conversation_names_its_categories_apart_from_its_other_labels() {
         let labels = [
             category_label(1, "Travel", "Travel", false),
-            category_label(2, "Social", "FlectarMailAutoSocial", true),
-            category_label(3, "Offers", "FlectarMailAutoMarketing", true),
-            category_label(4, "Pitch", "FlectarMailAutoPitch", true),
+            category_label(2, "Social", "JaqsyMailAutoSocial", true),
+            category_label(3, "Offers", "JaqsyMailAutoMarketing", true),
+            category_label(4, "Pitch", "JaqsyMailAutoPitch", true),
         ];
         // Labels of other kinds, and a renamed category, are told by name.
         assert_eq!(label_summary(&[4, 3, 2, 1], &labels), "Travel · Offers");
@@ -3114,8 +3114,8 @@ mod tests {
     #[test]
     fn a_category_is_titled_by_its_role_and_other_labels_by_name() {
         let labels = [
-            category_label(1, "Social", "FlectarMailAutoSocial", true),
-            category_label(2, "Offers", "FlectarMailAutoMarketing", true),
+            category_label(1, "Social", "JaqsyMailAutoSocial", true),
+            category_label(2, "Offers", "JaqsyMailAutoMarketing", true),
             category_label(3, "Travel", "Travel", false),
         ];
         let title = |id, kind| scope_title(Scope::Label { kind, id }, &[], &labels);

@@ -323,7 +323,7 @@ pub fn automation_prompt(
 }
 
 /// Ask the configured model to translate one plain-language automation request
-/// into the small deterministic action vocabulary supported by Flectar Mail.
+/// into the small deterministic action vocabulary supported by Jaqsy Mail.
 pub fn automation_planner_prompt(prompt: &str, labels: &[Label]) -> Vec<crate::ai::ChatMessage> {
     let label_catalog = labels
         .iter()
@@ -597,10 +597,7 @@ mod tests {
             .unwrap();
         assert_eq!(
             key,
-            Some(format!(
-                "label:{}",
-                label_id(&c, "FlectarMailAutoMarketing")
-            ))
+            Some(format!("label:{}", label_id(&c, "JaqsyMailAutoMarketing")))
         );
     }
 
@@ -641,13 +638,13 @@ mod tests {
         let c = testutil::conn();
         testutil::seed_account(&c);
         let t = seed_auto_thread(&c, "x@shop.example", "sale", true);
-        let marketing = format!("label:{}", label_id(&c, "FlectarMailAutoMarketing"));
-        let news = format!("label:{}", label_id(&c, "FlectarMailAutoNews"));
+        let marketing = format!("label:{}", label_id(&c, "JaqsyMailAutoMarketing"));
+        let news = format!("label:{}", label_id(&c, "JaqsyMailAutoNews"));
         apply_tab(&c, t, Some(&marketing)).unwrap();
         apply_tab(&c, t, Some(&news)).unwrap();
         // Only the News chip should remain on the thread.
         let labels = crate::db::repo::labels::for_thread(&c, t).unwrap();
-        assert_eq!(labels, vec![label_id(&c, "FlectarMailAutoNews")]);
+        assert_eq!(labels, vec![label_id(&c, "JaqsyMailAutoNews")]);
         // Switching to unrouted clears the chip entirely.
         apply_tab(&c, t, None).unwrap();
         assert!(
@@ -666,7 +663,7 @@ mod tests {
         // Automated marketing blast: without routing it would show under Other.
         let t = seed_auto_thread(&c, "offers@shop.example", "50% off everything", true);
         route_thread_deterministic(&c, false, t).unwrap();
-        let marketing = label_id(&c, "FlectarMailAutoMarketing");
+        let marketing = label_id(&c, "JaqsyMailAutoMarketing");
 
         let ids = |tab| {
             list(
@@ -795,7 +792,7 @@ mod tests {
         testutil::seed_account(&c);
         let t = seed_auto_thread(&c, "offers@shop.example", "50% off everything", true);
         // A rule's News tab wins over the Marketing heuristic.
-        let news = format!("label:{}", label_id(&c, "FlectarMailAutoNews"));
+        let news = format!("label:{}", label_id(&c, "JaqsyMailAutoNews"));
         pin_tab(&c, t, Some(&news)).unwrap();
         route_thread_deterministic(&c, false, t).unwrap();
         assert_eq!(routed(&c, t), Some(news.clone()));

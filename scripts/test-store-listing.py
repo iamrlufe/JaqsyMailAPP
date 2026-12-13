@@ -35,7 +35,7 @@ class StoreListingTests(unittest.TestCase):
         self.root = Path(directory.name)
         self.locale = self.root / listing.METADATA / "en-US"
         self.locale.mkdir(parents=True)
-        (self.locale / "title.txt").write_text("Flectar Mail\n")
+        (self.locale / "title.txt").write_text("Jaqsy Mail\n")
         (self.locale / "short_description.txt").write_text("Email, calendars and contacts\n")
         (self.locale / "full_description.txt").write_text("A fast, native home for your email.\n")
         png(self.locale / "images/icon.png", 512, 512, 6)

@@ -1,5 +1,5 @@
 //! Opening mailto links, whether clicked in a message or handed over by the
-//! system when Flectar Mail is the default email app.
+//! system when Jaqsy Mail is the default email app.
 //!
 //! Links wait until the mail store is ready and an account can send, then
 //! each opens the main window's composer pre-filled for the user to review;
@@ -20,7 +20,7 @@ mod macos;
 pub(crate) const MAX_LAUNCH_LINKS: usize = 16;
 
 /// The option the Windows registration puts before the link it passes:
-/// `flectar-mail.exe --mailto "%1"`.
+/// `jaqsy-mail.exe --mailto "%1"`.
 #[cfg(desktop)]
 pub(crate) const MAILTO_OPTION: &str = "--mailto";
 

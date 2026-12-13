@@ -16,7 +16,7 @@ VENDORED = ROOT / "crates/spellbook"
 
 
 def download(url, checksum):
-    request = urllib.request.Request(url, headers={"User-Agent": "flectar-mail-ci (+https://github.com/flectar/mail)"})
+    request = urllib.request.Request(url, headers={"User-Agent": "jaqsy-mail-ci (+https://github.com/iamrlufe/JaqsyMailAPP)"})
     with urllib.request.urlopen(request, timeout=60) as response:
         data = response.read()
     actual = hashlib.sha256(data).hexdigest()

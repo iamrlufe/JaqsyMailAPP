@@ -60,10 +60,10 @@ fn percentile(sorted: &[f64], numerator: usize, denominator: usize) -> f64 {
 async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
     let source = std::env::args()
         .nth(1)
-        .ok_or("pass the directory containing flectar-mail.db")?;
+        .ok_or("pass the directory containing jaqsy-mail.db")?;
     let temp = tempfile::tempdir()?;
-    let path = temp.path().join("flectar-mail.db");
-    std::fs::copy(Path::new(&source).join("flectar-mail.db"), &path)?;
+    let path = temp.path().join("jaqsy-mail.db");
+    std::fs::copy(Path::new(&source).join("jaqsy-mail.db"), &path)?;
     let db = Db::open(&path)?;
     let (original_count, newest_date) = db
         .read(|conn| {

@@ -253,14 +253,14 @@ mod tests {
     #[test]
     fn redirect_parser_decodes_code_and_state_and_rejects_denial() {
         assert_eq!(
-            parse_redirect_uri("com.flectar.mail.oauth://callback?code=a%2Fb&state=ok").unwrap(),
+            parse_redirect_uri("kz.jaqsy.mail.oauth://callback?code=a%2Fb&state=ok").unwrap(),
             AuthCode {
                 code: "a/b".into(),
                 state: Some("ok".into())
             }
         );
         assert!(
-            parse_redirect_uri("com.flectar.mail.oauth://callback?error=access_denied&state=ok")
+            parse_redirect_uri("kz.jaqsy.mail.oauth://callback?error=access_denied&state=ok")
                 .is_err()
         );
     }
@@ -270,21 +270,21 @@ mod tests {
         let mut guard = OAuthRedirectGuard::new("right", Duration::from_secs(300));
         assert!(
             guard
-                .accept("com.flectar.mail.oauth://callback?code=nope&state=wrong")
+                .accept("kz.jaqsy.mail.oauth://callback?code=nope&state=wrong")
                 .unwrap_err()
                 .to_string()
                 .contains("state mismatch")
         );
         assert_eq!(
             guard
-                .accept("com.flectar.mail.oauth://callback?code=usable&state=right")
+                .accept("kz.jaqsy.mail.oauth://callback?code=usable&state=right")
                 .unwrap()
                 .code,
             "usable"
         );
         assert!(
             guard
-                .accept("com.flectar.mail.oauth://callback?code=again&state=right")
+                .accept("kz.jaqsy.mail.oauth://callback?code=again&state=right")
                 .unwrap_err()
                 .to_string()
                 .contains("already used")
@@ -293,7 +293,7 @@ mod tests {
         let mut expired = OAuthRedirectGuard::new("right", Duration::ZERO);
         assert!(
             expired
-                .accept("com.flectar.mail.oauth://callback?code=late&state=right")
+                .accept("kz.jaqsy.mail.oauth://callback?code=late&state=right")
                 .unwrap_err()
                 .to_string()
                 .contains("expired")

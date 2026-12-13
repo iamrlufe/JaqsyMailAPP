@@ -3,13 +3,13 @@
 #include <os/lock.h>
 #include <stdbool.h>
 
-// Checking for new mail while Flectar Mail is in the background. Without a
+// Checking for new mail while Jaqsy Mail is in the background. Without a
 // push server, iOS wakes the app now and then with a background app refresh
 // task, at times it picks from how the app is used, and gives it about half a
 // minute. src/platform/ios.rs owns the Rust side.
 
 // Info.plist permits this identifier (BGTaskSchedulerPermittedIdentifiers).
-static NSString *const FlectarCheckIdentifier = @"com.flectar.mail.check";
+static NSString *const FlectarCheckIdentifier = @"kz.jaqsy.mail.check";
 
 // The earliest a check may start after the user left the app or the last
 // check ended. iOS decides when it really runs.
@@ -60,7 +60,7 @@ static void flectar_schedule_check(void) {
         __weak FlectarAwake *weakSelf = self;
         // UIKit allows this from any thread.
         _task = [UIApplication.sharedApplication
-            beginBackgroundTaskWithName:@"Flectar Mail"
+            beginBackgroundTaskWithName:@"Jaqsy Mail"
                       expirationHandler:^{
                           [weakSelf end];
                       }];

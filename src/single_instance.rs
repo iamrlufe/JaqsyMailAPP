@@ -4,7 +4,7 @@
 //! the profile and listens on a private local endpoint: a Unix socket, or on
 //! Windows a named pipe only this user can open. A later launch asks that
 //! process to show its window, passing on any mail links it was opened with,
-//! and exits. So opening Flectar Mail from a launcher or a `mailto:` link while
+//! and exits. So opening Jaqsy Mail from a launcher or a `mailto:` link while
 //! it runs in the tray uses the existing window instead of starting a second
 //! sync engine on the same database. A sign-in launch that finds the
 //! application already running exits without disturbing it.
@@ -303,7 +303,7 @@ mod imp {
             .map(PathBuf::from)
             .filter(|directory| directory.is_absolute() && directory.is_dir())
             .map(|directory| {
-                directory.join(format!("com.flectar.mail-{}.sock", profile_key(data_dir)))
+                directory.join(format!("kz.jaqsy.mail-{}.sock", profile_key(data_dir)))
             })
             .unwrap_or_else(|| data_dir.join("instance.sock"))
     }
@@ -434,7 +434,7 @@ mod imp {
     /// owner listens under a new random name, kept in the data directory.
     fn pipe_name(data_dir: &Path, nonce: &str) -> String {
         format!(
-            r"\\.\pipe\com.flectar.mail-{}-{nonce}",
+            r"\\.\pipe\kz.jaqsy.mail-{}-{nonce}",
             profile_key(data_dir)
         )
     }

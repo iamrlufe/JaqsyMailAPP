@@ -1,4 +1,4 @@
-//! Tells people who installed Flectar Mail from a release file that a newer
+//! Tells people who installed Jaqsy Mail from a release file that a newer
 //! release is out. App stores, Flathub and package managers update the app
 //! themselves, so only builds made for direct download ask (see
 //! [`offered`]).
@@ -335,9 +335,9 @@ fn now_ms() -> i64 {
 
 /// The newest releases, newest first. Previews are listed too, which
 /// `/releases/latest` leaves out.
-const RELEASES_URL: &str = "https://api.github.com/repos/flectar/mail/releases?per_page=10";
+const RELEASES_URL: &str = "https://api.github.com/repos/iamrlufe/JaqsyMailAPP/releases?per_page=10";
 /// Where a release's page must be, as the app opens it in the browser.
-const RELEASE_PAGES: &str = "https://github.com/flectar/mail/releases/tag/";
+const RELEASE_PAGES: &str = "https://github.com/iamrlufe/JaqsyMailAPP/releases/tag/";
 /// Ten releases with their notes take well under this.
 const MAX_RESPONSE_BYTES: usize = 2 * 1024 * 1024;
 /// How long a release's summary may run before it is cut.
@@ -372,7 +372,7 @@ pub(crate) async fn newest_release(current: &Version) -> Result<Option<Release>,
         flectar_mail_core::net::proxy::http_builder(flectar_mail_core::net::proxy::Owner::App)
             // GitHub wants every request to name its client. Nothing else about the
             // app, the device or its user goes with it.
-            .user_agent("Flectar Mail update check")
+            .user_agent("Jaqsy Mail update check")
             .connect_timeout(Duration::from_secs(10))
             .timeout(Duration::from_secs(30))
             // GitHub redirects the API of a moved repository: follow that only
@@ -827,7 +827,7 @@ mod tests {
         let mut draft = release("v0.1.0-alpha.8", false);
         draft.draft = true;
         let mut elsewhere = release("v0.1.0-alpha.9", false);
-        elsewhere.html_url = "https://example.com/flectar-mail".into();
+        elsewhere.html_url = "https://example.com/jaqsy-mail".into();
         assert_eq!(
             newest_after(&current, vec![draft, elsewhere, release("nightly", false)]),
             None
@@ -836,7 +836,7 @@ mod tests {
 
     #[test]
     fn github_s_listing_is_read() {
-        let listing = br#"[{"tag_name":"v0.1.0-alpha.8","html_url":"https://github.com/flectar/mail/releases/tag/v0.1.0-alpha.8","body":"Alpha 8 brings **calm** [mail](https://flectar.com).\n\n## More\n\n- Item","draft":false,"prerelease":false,"assets":[]}]"#;
+        let listing = br#"[{"tag_name":"v0.1.0-alpha.8","html_url":"https://github.com/iamrlufe/JaqsyMailAPP/releases/tag/v0.1.0-alpha.8","body":"Alpha 8 brings **calm** [mail](https://flectar.com).\n\n## More\n\n- Item","draft":false,"prerelease":false,"assets":[]}]"#;
         let releases: Vec<GithubRelease> = serde_json::from_slice(listing).unwrap();
         let newest = newest_after(&version("0.1.0-alpha.7"), releases).unwrap();
         assert_eq!(newest.summary, "Alpha 8 brings calm mail.");

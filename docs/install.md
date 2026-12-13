@@ -1,12 +1,12 @@
-# Installing Flectar Mail
+# Installing Jaqsy Mail
 
-Flectar Mail is in development and isn't stable yet. Preview builds are
-published on [GitHub Releases](https://github.com/flectar/mail/releases/latest)
-and [Google Play](https://play.google.com/store/apps/details?id=com.flectar.mail). The
-[README](../README.md#-get-flectar-mail) lists the files for each platform.
+Jaqsy Mail is in development and isn't stable yet. Preview builds are
+published on [GitHub Releases](https://github.com/iamrlufe/JaqsyMailAPP/releases/latest)
+and [Google Play](https://play.google.com/store/apps/details?id=kz.jaqsy.mail). The
+[README](../README.md#-get-jaqsy-mail) lists the files for each platform.
 
 The builds from GitHub Releases tell you when a newer version is out. Once a
-day, Flectar Mail asks GitHub for the list of releases, without any account or
+day, Jaqsy Mail asks GitHub for the list of releases, without any account or
 mail details, and a newer one shows up in the sidebar and in Settings → About,
 where you can also turn the check off. Copies that update another way, such as
 Google Play, the Microsoft Store package, Flathub or a distribution's package,
@@ -36,7 +36,7 @@ API, and sending large files from Google Drive the Google Drive API.
 On Android, Google finds the Cloud project from the app's package name and
 signing certificate rather than from a client ID, and only one project can
 register each pair of them. The APKs on GitHub and Google Play are signed with
-Flectar's key, which belongs to Flectar Mail's own project, so there's no
+Flectar's key, which belongs to Jaqsy Mail's own project, so there's no
 Google client ID to enter on a phone. To use your own project there, sign the
 app with your own key, as described in
 [Using your own Google Cloud project](#using-your-own-google-cloud-project), or
@@ -46,7 +46,7 @@ add Gmail with a Google app password.
 
 Windows previews are unsigned; macOS previews are ad-hoc signed and not
 notarized, so operating-system security prompts are expected. Install updates
-manually. On macOS, move Flectar Mail to the Applications folder and open it
+manually. On macOS, move Jaqsy Mail to the Applications folder and open it
 from there: macOS may not show notifications from a copy anywhere else, such as
 one in a temporary folder.
 
@@ -70,11 +70,11 @@ The commands below install the x64 files, and the arm64 files install the same
 way.
 
 ```bash
-sudo apt install ./flectar-mail-<version>-linux-x64.deb
-sudo dnf install ./flectar-mail-<version>-linux-x64.rpm
-sudo zypper install ./flectar-mail-<version>-linux-x64.rpm
-flatpak install --user ./flectar-mail-<version>-linux-x64.flatpak
-flatpak run com.flectar.mail
+sudo apt install ./jaqsy-mail-<version>-linux-x64.deb
+sudo dnf install ./jaqsy-mail-<version>-linux-x64.rpm
+sudo zypper install ./jaqsy-mail-<version>-linux-x64.rpm
+flatpak install --user ./jaqsy-mail-<version>-linux-x64.flatpak
+flatpak run kz.jaqsy.mail
 ```
 
 The Debian package needs Debian 12 or later, or Ubuntu 22.04 or later.
@@ -90,19 +90,19 @@ instead.
 
 ### RPM
 
-The RPM repository keeps Flectar Mail up to date with the rest of the
+The RPM repository keeps Jaqsy Mail up to date with the rest of the
 system. On Fedora and Enterprise Linux:
 
 ```bash
-sudo curl -fsSLo /etc/yum.repos.d/flectar-mail.repo https://flectar.github.io/mail/rpm/flectar-mail.repo
-sudo dnf install flectar-mail
+sudo curl -fsSLo /etc/yum.repos.d/jaqsy-mail.repo https://flectar.github.io/mail/rpm/jaqsy-mail.repo
+sudo dnf install jaqsy-mail
 ```
 
 On openSUSE:
 
 ```bash
-sudo zypper addrepo https://flectar.github.io/mail/rpm/flectar-mail.repo
-sudo zypper install flectar-mail
+sudo zypper addrepo https://flectar.github.io/mail/rpm/jaqsy-mail.repo
+sudo zypper install jaqsy-mail
 ```
 
 The first install asks you to trust the repository's signing key, "Flectar
@@ -134,7 +134,7 @@ Flathub package and therefore does not receive automatic Flathub updates. It has
 no tray icon, because the tray backend can't use a sandbox-safe D-Bus name yet.
 Instead, **Keep running in the background** in Settings → General → System
 integration keeps it checking for new mail after you close the window, once the
-desktop's Background portal allows it. Open Flectar Mail again to bring the
+desktop's Background portal allows it. Open Jaqsy Mail again to bring the
 window back, and press Ctrl+Q in it to quit. GNOME also lists it under
 Background Apps in the system menu, where you can quit it too.
 Starting automatically at sign-in goes through the same portal, and starts
@@ -144,23 +144,23 @@ because the sandbox cannot change the launcher icon on the host.
 ### Keyring
 
 On Linux, passwords, OAuth tokens, and API keys are kept in the system keyring
-through the freedesktop Secret Service, never in Flectar Mail's database. Any
+through the freedesktop Secret Service, never in Jaqsy Mail's database. Any
 Secret Service provider works, on any desktop or window manager, sway included:
 GNOME Keyring, KWallet, or KeePassXC with its Secret Service integration turned
 on. If the session has no default keyring yet, adding the first account asks
 the provider to create one, and the provider asks you to choose its password.
 Without a provider, adding an account stops with an error that says what is
-missing, because Flectar Mail never stores secrets anywhere less safe.
+missing, because Jaqsy Mail never stores secrets anywhere less safe.
 
 The Flatpak doesn't reach into your keyring. It asks the desktop's Secret
-portal for a key that the keyring keeps for Flectar Mail alone, and keeps its
+portal for a key that the keyring keeps for Jaqsy Mail alone, and keeps its
 secrets in a file sealed with that key, in
-`~/.var/app/com.flectar.mail/data`. GNOME Keyring and KWallet (KDE Frameworks
+`~/.var/app/kz.jaqsy.mail/data`. GNOME Keyring and KWallet (KDE Frameworks
 6.2 and later) provide the portal. Desktops without it, such as sway, keep
 using the keyring directly once you allow it:
 
 ```bash
-flatpak override --user --talk-name=org.freedesktop.secrets com.flectar.mail
+flatpak override --user --talk-name=org.freedesktop.secrets kz.jaqsy.mail
 ```
 
 The Flatpak bundle from GitHub can still reach the keyring, so accounts added
@@ -183,11 +183,11 @@ attestations. With GitHub CLI installed, verify a download with
 
 ## Android
 
-Install Flectar Mail from [Google Play](https://play.google.com/store/apps/details?id=com.flectar.mail),
+Install Jaqsy Mail from [Google Play](https://play.google.com/store/apps/details?id=kz.jaqsy.mail),
 or download the signed APK from GitHub Releases.
 
 Starting with beta 1, Android alpha, beta, release-candidate, and stable builds
-use one package (`com.flectar.mail`) and one persistent signing identity. Later
+use one package (`kz.jaqsy.mail`) and one persistent signing identity. Later
 versions can update the app in place and retain local data. Alpha 6 and alpha 7
 used different keys and cannot update to this signing identity.
 
@@ -209,7 +209,7 @@ installations signed with that same local key.
 ### Using your own Google Cloud project
 
 Gmail sign-in through your own Google Cloud project needs a copy of the app
-signed with your own key, since Flectar's key is registered to Flectar Mail's
+signed with your own key, since Flectar's key is registered to Jaqsy Mail's
 project. A build from source is such a copy, and so is the published APK
 signed again:
 
@@ -217,21 +217,21 @@ signed again:
    be signed with the same key.
 
    ```bash
-   keytool -genkeypair -keystore flectar-mail.keystore -alias flectar-mail \
+   keytool -genkeypair -keystore jaqsy-mail.keystore -alias jaqsy-mail \
      -keyalg RSA -keysize 4096 -validity 10000
    ```
 
 2. Sign a copy of the APK with `apksigner` from the Android SDK build tools.
 
    ```bash
-   apksigner sign --ks flectar-mail.keystore \
-     --out flectar-mail-own-key.apk flectar-mail-<version>-android-arm64.apk
+   apksigner sign --ks jaqsy-mail.keystore \
+     --out jaqsy-mail-own-key.apk jaqsy-mail-<version>-android-arm64.apk
    ```
 
 3. Uninstall the copy signed by Flectar, if the phone has one. Android installs
    an update only when the same key signed it, so this removes the app's data
    on the phone, and you add your accounts again.
-4. Install your copy, with `adb install flectar-mail-own-key.apk` or by
+4. Install your copy, with `adb install jaqsy-mail-own-key.apk` or by
    opening the file on the phone.
 5. Open **Sign-in settings** on the welcome screen and choose Google. It shows
    the package name and your key's SHA-1 certificate fingerprint. In your
@@ -250,19 +250,19 @@ the same key before installing it.
 ## iOS
 
 The iOS app runs on iPhone and iPad with iOS 17 or later. Apple only installs
-signed apps and Flectar Mail isn't on the App Store yet, so each release
+signed apps and Jaqsy Mail isn't on the App Store yet, so each release
 includes an unsigned `.ipa` that a sideloading tool signs with your own Apple
 ID:
 
 - [AltStore](https://altstore.io) or [SideStore](https://sidestore.io): add
   the source
-  `https://github.com/flectar/mail/releases/latest/download/flectar-mail-altstore-source.json`
-  in the app's **Sources** and install Flectar Mail from it. Both offer each
+  `https://github.com/iamrlufe/JaqsyMailAPP/releases/latest/download/jaqsy-mail-altstore-source.json`
+  in the app's **Sources** and install Jaqsy Mail from it. Both offer each
   new release as an update and check the download's SHA-256 before installing
   it.
 - [Sideloadly](https://sideloadly.io) on Windows or macOS: install
-  `flectar-mail-<version>-ios-arm64.ipa` from the
-  [release](https://github.com/flectar/mail/releases/latest) with your Apple ID.
+  `jaqsy-mail-<version>-ios-arm64.ipa` from the
+  [release](https://github.com/iamrlufe/JaqsyMailAPP/releases/latest) with your Apple ID.
 
 After the first install, turn on **Settings > Privacy & Security > Developer
 Mode**. With a free Apple ID, sideloaded apps stop opening after 7 days unless
@@ -270,14 +270,14 @@ AltStore or SideStore refreshes them or you install them again, and only three
 can be installed at once, counting AltStore or SideStore. A paid Apple
 Developer Program membership extends this to a year.
 
-Flectar Mail checks for new mail in the background when iOS lets it, and shows
+Jaqsy Mail checks for new mail in the background when iOS lets it, and shows
 notifications for it, as
 [New-mail notifications](features.md#new-mail-notifications) describes.
 
 Releases built with Flectar's iOS registrations sign in to Gmail and Outlook
 directly. Your own keys in **Sign-in settings** must be iOS registrations: a
 Google OAuth client of type iOS, or a Microsoft app registration with the
-iOS / macOS platform and the redirect `msauth.com.flectar.mail://auth`.
+iOS / macOS platform and the redirect `msauth.kz.jaqsy.mail://auth`.
 
 ## HarmonyOS and OpenHarmony
 
@@ -290,7 +290,7 @@ see [platform/ohos](../platform/ohos/README.md) to build it.
 Install the [Rust toolchain](https://rustup.rs/), then run:
 
 ```bash
-cargo run --bin flectar-mail
+cargo run --bin jaqsy-mail
 ```
 
 On Linux, the app needs the keyring and desktop portal described above. The

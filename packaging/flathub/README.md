@@ -1,6 +1,6 @@
 # Flathub packaging
 
-`com.flectar.mail.yml` is the manifest Flathub builds. It matches the bundle
+`kz.jaqsy.mail.yml` is the manifest Flathub builds. It matches the bundle
 manifest in `packaging/flatpak` with two differences, and
 `scripts/test-release.py` fails if anything else drifts between them:
 
@@ -28,7 +28,7 @@ script comes from the matching `refs/branch-heads/<branch>` of Chromium.
 
 ## Updating Flathub after a release
 
-Flathub keeps the manifest in its `flathub/com.flectar.mail` repository. Fill
+Flathub keeps the manifest in its `flathub/kz.jaqsy.mail` repository. Fill
 in the tag and its full commit hash, then copy the output there:
 
 ```bash
@@ -36,5 +36,5 @@ python3 scripts/flathub-manifest.py \
   --tag v0.1.0 --commit "$(git rev-list -n 1 v0.1.0)" target/flathub/release
 ```
 
-The output directory holds `com.flectar.mail.yml`, `pdfium.yml` and a copy of
+The output directory holds `kz.jaqsy.mail.yml`, `pdfium.yml` and a copy of
 `packaging/flatpak/cargo-sources.json`, which every lockfile change refreshes.

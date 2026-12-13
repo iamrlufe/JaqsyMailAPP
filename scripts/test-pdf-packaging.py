@@ -77,12 +77,12 @@ class PackagingTests(unittest.TestCase):
             package = root / "package"
             (package / "usr/lib").mkdir(parents=True)
             (package / "usr/bin").mkdir()
-            (package / "usr/bin/flectar-mail").write_bytes(arm)
+            (package / "usr/bin/jaqsy-mail").write_bytes(arm)
             (package / "usr/lib/libpdfium.so").write_bytes(arm)
             (package / "usr/lib/libpdfium.so.0").symlink_to("libpdfium.so")
             (package / "usr/lib/missing.so").symlink_to("nowhere.so")
             (package / "AppRun").write_text("#!/bin/sh\n")
-            self.assertEqual(linux_elf.architecture(package / "usr/bin/flectar-mail"), ("aarch64", "arm64", "linux-arm64"))
+            self.assertEqual(linux_elf.architecture(package / "usr/bin/jaqsy-mail"), ("aarch64", "arm64", "linux-arm64"))
             self.assertEqual(linux_elf.verify([package]), (linux_elf.MACHINES[183], 2))
             x86_file = root / "x86"
             x86_file.write_bytes(x86)
@@ -156,8 +156,8 @@ class PackagingTests(unittest.TestCase):
         checksum = hashlib.sha256(data).hexdigest()
         with tempfile.TemporaryDirectory() as directory:
             root = pathlib.Path(directory)
-            frameworks = root / "Flectar Mail.app/Contents/Frameworks"
-            licenses = root / "Flectar Mail.app/Contents/Resources/Licenses/PDFium"
+            frameworks = root / "Jaqsy Mail.app/Contents/Frameworks"
+            licenses = root / "Jaqsy Mail.app/Contents/Resources/Licenses/PDFium"
             with patch.dict(
                 stage.ASSETS,
                 {"fixture": (checksum, "lib/libpdfium.dylib")},
@@ -175,8 +175,8 @@ class PackagingTests(unittest.TestCase):
             for name in (
                 "scripts/package-macos.sh",
                 "platform/macos/Info.plist.in",
-                "platform/macos/com.flectar.mail.login.plist",
-                "platform/macos/flectar-mail.entitlements",
+                "platform/macos/kz.jaqsy.mail.login.plist",
+                "platform/macos/jaqsy-mail.entitlements",
                 "LICENSE",
                 "THIRD_PARTY_NOTICES.md",
                 "resources/fonts/google-sans-flex/OFL.txt",
@@ -188,11 +188,11 @@ class PackagingTests(unittest.TestCase):
                 output.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(SCRIPTS.parent / name, output)
             shutil.copytree(SCRIPTS.parent / "LICENSES", root / "LICENSES")
-            (root / "resources/app-icon/flectar-mail.iconset").mkdir(parents=True)
+            (root / "resources/app-icon/jaqsy-mail.iconset").mkdir(parents=True)
             (root / "Cargo.toml").write_text('[package]\nversion = "0.1.0-alpha.5"\n')
             (root / "target/release").mkdir(parents=True)
-            shutil.copyfile("/bin/true", root / "target/release/flectar-mail")
-            (root / "target/release/flectar-mail").chmod(0o755)
+            shutil.copyfile("/bin/true", root / "target/release/jaqsy-mail")
+            (root / "target/release/jaqsy-mail").chmod(0o755)
 
             (root / "scripts/stage-pdfium.py").write_text(
                 "import os, pathlib, sys\n"
@@ -250,7 +250,7 @@ class PackagingTests(unittest.TestCase):
                         [
                             "bash",
                             str(root / "scripts/package-macos.sh"),
-                            str(root / "target/release/flectar-mail"),
+                            str(root / "target/release/jaqsy-mail"),
                             str(output_dir),
                             architecture,
                         ],
@@ -265,19 +265,19 @@ class PackagingTests(unittest.TestCase):
                         text=True,
                     )
                     self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                    app = output_dir / "Flectar Mail.app/Contents"
+                    app = output_dir / "Jaqsy Mail.app/Contents"
                     self.assertTrue((app / "Frameworks/libpdfium.dylib").is_file())
-                    self.assertTrue((app / "Resources/FlectarMail.icns").is_file())
+                    self.assertTrue((app / "Resources/JaqsyMail.icns").is_file())
                     self.assertTrue((app / "Resources/Licenses/PDFium/build.json").is_file())
                     self.assertFalse((app / "MacOS/libpdfium.dylib").exists())
                     self.assertTrue(
-                        (app / "Library/LaunchAgents/com.flectar.mail.login.plist").is_file()
+                        (app / "Library/LaunchAgents/kz.jaqsy.mail.login.plist").is_file()
                     )
-                    self.assertTrue((output_dir / f"flectar-mail-macos-{architecture}.zip").is_file())
-                    self.assertTrue((output_dir / f"flectar-mail-macos-{architecture}.dmg").is_file())
+                    self.assertTrue((output_dir / f"jaqsy-mail-macos-{architecture}.zip").is_file())
+                    self.assertTrue((output_dir / f"jaqsy-mail-macos-{architecture}.dmg").is_file())
                     signatures = codesign_log.read_text().splitlines()
                     self.assertIn("Contents/Frameworks/libpdfium.dylib", signatures[0])
-                    self.assertTrue(signatures[1].endswith("Flectar Mail.app"))
+                    self.assertTrue(signatures[1].endswith("Jaqsy Mail.app"))
                     self.assertIn("--options runtime", signatures[1])
                     self.assertIn("--entitlements", signatures[1])
                     self.assertTrue(signatures[2].startswith("--display"))
@@ -288,7 +288,7 @@ class PackagingTests(unittest.TestCase):
                 [
                     "bash",
                     str(root / "scripts/package-macos.sh"),
-                    str(root / "target/release/flectar-mail"),
+                    str(root / "target/release/jaqsy-mail"),
                     str(root / "target/macos-unhardened"),
                     "arm64",
                 ],

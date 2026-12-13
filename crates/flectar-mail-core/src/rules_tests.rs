@@ -710,7 +710,7 @@ fn a_rule_shows_mail_in_a_category_where_it_stays_until_undone() {
     let (mut conn, message) = mailbox("deals@shop.example", "50% off");
     let news: i64 = conn
         .query_row(
-            "SELECT id FROM labels WHERE keyword = 'FlectarMailAutoNews'",
+            "SELECT id FROM labels WHERE keyword = 'JaqsyMailAutoNews'",
             [],
             |row| row.get(0),
         )

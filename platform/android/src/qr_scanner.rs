@@ -81,7 +81,7 @@ fn with_scanner<T>(
     let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) }.map_err(|e| e.to_string())?;
     let mut env = vm.attach_current_thread().map_err(|e| e.to_string())?;
     let activity = unsafe { JObject::from_raw(app.activity_as_ptr().cast()) };
-    let result = crate::java::app_class(&mut env, &activity, "com.flectar.mail.QrScanner")
+    let result = crate::java::app_class(&mut env, &activity, "kz.jaqsy.mail.QrScanner")
         .and_then(|class| call(&mut env, &class, &activity));
     if result.is_err() {
         let _ = env.exception_clear();
@@ -92,7 +92,7 @@ fn with_scanner<T>(
 /// QrScanner's answer: the code's text, the reason the scanner failed, or
 /// neither when the person closed it.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_QrScanner_nativeResult(
+pub extern "system" fn Java_kz_jaqsy_mail_QrScanner_nativeResult(
     mut env: JNIEnv,
     _class: JClass,
     text: JString,

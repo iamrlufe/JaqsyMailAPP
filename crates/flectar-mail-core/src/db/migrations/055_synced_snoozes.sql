@@ -1,4 +1,4 @@
--- Snoozes follow the user to every device through Flectar Mail Sync. A
+-- Snoozes follow the user to every device through Jaqsy Mail Sync. A
 -- conversation's local id differs between devices, so each shared snooze
 -- names it by an anchor every device can find: the provider's thread id
 -- where the account has one, and the newest message's Message-ID.

@@ -422,10 +422,10 @@ mod tests {
         let keywords: Vec<&str> = auto.iter().map(|l| l.keyword.as_str()).collect();
         assert_eq!(auto.len(), 4);
         for k in [
-            "FlectarMailAutoMarketing",
-            "FlectarMailAutoNews",
-            "FlectarMailAutoSocial",
-            "FlectarMailAutoPitch",
+            "JaqsyMailAutoMarketing",
+            "JaqsyMailAutoNews",
+            "JaqsyMailAutoSocial",
+            "JaqsyMailAutoPitch",
         ] {
             assert!(keywords.contains(&k), "missing seed {k}");
         }
@@ -537,7 +537,7 @@ mod tests {
         let c = testutil::conn();
         let social_id = c
             .query_row(
-                "SELECT id FROM labels WHERE keyword = 'FlectarMailAutoSocial'",
+                "SELECT id FROM labels WHERE keyword = 'JaqsyMailAutoSocial'",
                 [],
                 |row| row.get::<_, i64>(0),
             )
@@ -554,7 +554,7 @@ mod tests {
         assert_eq!(auto.len(), 4);
         assert!(
             auto.iter()
-                .any(|label| label.keyword == "FlectarMailAutoSocial")
+                .any(|label| label.keyword == "JaqsyMailAutoSocial")
         );
     }
 
@@ -565,7 +565,7 @@ mod tests {
         let (thread, _) = testutil::seed_message(&c, "a@shop.example", "Sale", true);
         let auto_id = c
             .query_row(
-                "SELECT id FROM labels WHERE keyword = 'FlectarMailAutoMarketing'",
+                "SELECT id FROM labels WHERE keyword = 'JaqsyMailAutoMarketing'",
                 [],
                 |r| r.get::<_, i64>(0),
             )
@@ -596,7 +596,7 @@ mod tests {
         let manual = save(&c, None, "Work", "#fff", 0, Some(1)).unwrap();
         let auto_id: i64 = c
             .query_row(
-                "SELECT id FROM labels WHERE keyword = 'FlectarMailAutoNews'",
+                "SELECT id FROM labels WHERE keyword = 'JaqsyMailAutoNews'",
                 [],
                 |r| r.get(0),
             )

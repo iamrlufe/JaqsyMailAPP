@@ -29,7 +29,7 @@ pub fn configure(app: &slint::android::AndroidApp) -> Result<(), String> {
 }
 
 #[unsafe(no_mangle)]
-extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeSuspendPdfPreview(
+extern "system" fn Java_kz_jaqsy_mail_FlectarActivity_nativeSuspendPdfPreview(
     _env: jni::JNIEnv,
     _class: JClass,
 ) {

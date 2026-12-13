@@ -162,7 +162,7 @@ fn storage_category(root: StorageRoot, relative: &std::path::Path) -> usize {
                 .file_name()
                 .and_then(|name| name.to_str())
                 .is_some_and(|name| {
-                    ["flectar-mail.db", "flectar-calendar.db", "flectar-files.db"]
+                    ["jaqsy-mail.db", "flectar-calendar.db", "flectar-files.db"]
                         .iter()
                         .any(|database| {
                             name == *database
@@ -337,7 +337,7 @@ pub(super) struct BackupRestore {
     pub(super) preferences: bool,
 }
 
-/// Restores a Flectar Mail account backup: account settings, profiles,
+/// Restores a Jaqsy Mail account backup: account settings, profiles,
 /// colors, and preferences. Existing accounts are kept unchanged.
 /// The preferences a backup brings back into `settings`. A backup is only a
 /// file anyone can make, so none of them weakens privacy.
@@ -629,7 +629,7 @@ pub(super) fn restore_account_backup(
         let backup: serde_json::Value =
             serde_json::from_slice(bytes).map_err(|error| format!("invalid JSON: {error}"))?;
         if backup.get("format").and_then(|value| value.as_str()) != Some(account_backup::FORMAT) {
-            return Err("this is not a Flectar Mail account backup".into());
+            return Err("this is not a Jaqsy Mail account backup".into());
         }
         let Some(version) = backup.get("version").and_then(|value| value.as_u64()) else {
             return Err("this backup version is not supported".into());
@@ -823,7 +823,7 @@ fn backup_dialog(app: &AppWindow, title: UiMessage) -> documents::DocumentDialog
     documents::DocumentDialog {
         title: translated(app, &title).to_string(),
         filter: Some((
-            translated(app, &UiMessage::plain("Flectar Mail backup")).to_string(),
+            translated(app, &UiMessage::plain("Jaqsy Mail backup")).to_string(),
             &["json"],
         )),
         directory: None,
@@ -838,7 +838,7 @@ async fn pick_database_snapshot_path(title: String) -> Option<PathBuf> {
         .await
         .map(|directory| {
             directory.path().join(format!(
-                "flectar-mail-snapshot-{}",
+                "jaqsy-mail-snapshot-{}",
                 Local::now().format("%Y-%m-%d-%H%M%S")
             ))
         })
@@ -890,7 +890,7 @@ async fn stage_database_snapshot(
             .await
             .map_err(|error| format!("creating {}: {error}", root.display()))?;
         let name = format!(
-            "flectar-mail-snapshot-{}",
+            "jaqsy-mail-snapshot-{}",
             Local::now().format("%Y-%m-%d-%H%M%S")
         );
         let directory = root.join(&name);
@@ -1168,11 +1168,11 @@ fn register_mail_export(
         let name = match accounts.as_slice() {
             [] => return,
             [(_, email)] => format!(
-                "flectar-mail-{}-{}",
+                "jaqsy-mail-{}-{}",
                 export_folder_name(email),
                 Local::now().format("%Y-%m-%d-%H%M%S")
             ),
-            _ => format!("flectar-mail-{}", Local::now().format("%Y-%m-%d-%H%M%S")),
+            _ => format!("jaqsy-mail-{}", Local::now().format("%Y-%m-%d-%H%M%S")),
         };
         // Everything after the picker; the desktop picker hands it the folder.
         let start = {
@@ -1501,10 +1501,10 @@ pub(super) fn register_data_management_callbacks(
             }
         };
         let name = format!(
-            "flectar-mail-backup-{}.json",
+            "jaqsy-mail-backup-{}.json",
             Local::now().format("%Y-%m-%d")
         );
-        let dialog = backup_dialog(&app, UiMessage::plain("Export Flectar Mail account backup"));
+        let dialog = backup_dialog(&app, UiMessage::plain("Export Jaqsy Mail account backup"));
         let request = documents::export_bytes(
             documents_for_backup.clone(),
             paths_for_backup.temp_dir(),
@@ -1827,7 +1827,7 @@ pub(super) fn register_data_management_callbacks(
                     app.set_storage_usage(ModelRc::default());
                     app.invoke_load_storage_usage();
                     app.set_sync_status(UiMessage::plain(
-                        "All local Flectar Mail data was deleted.",
+                        "All local Jaqsy Mail data was deleted.",
                     ));
                 }
                 Err(error) => app.set_sync_status(UiMessage::detail(
@@ -2059,10 +2059,10 @@ mod tests {
     #[test]
     fn storage_database_category_requires_exact_database_or_sidecar() {
         for name in [
-            "flectar-mail.db",
+            "jaqsy-mail.db",
             "flectar-calendar.db-wal",
             "flectar-files.db-shm",
-            "flectar-mail.db-journal",
+            "jaqsy-mail.db-journal",
         ] {
             assert_eq!(
                 storage_category(StorageRoot::Data, name.as_ref()),
@@ -2070,9 +2070,9 @@ mod tests {
             );
         }
         for name in [
-            "flectar-mail.db.backup",
+            "jaqsy-mail.db.backup",
             "flectar-files.db-old",
-            "other/flectar-mail.db",
+            "other/jaqsy-mail.db",
         ] {
             assert_eq!(
                 storage_category(StorageRoot::Data, name.as_ref()),

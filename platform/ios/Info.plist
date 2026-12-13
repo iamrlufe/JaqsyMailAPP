@@ -4,7 +4,7 @@
 <dict>
   <key>BGTaskSchedulerPermittedIdentifiers</key>
   <array>
-    <string>com.flectar.mail.check</string>
+    <string>kz.jaqsy.mail.check</string>
   </array>
   <key>CFBundleDevelopmentRegion</key>
   <string>$(DEVELOPMENT_LANGUAGE)</string>
@@ -25,9 +25,9 @@
   <key>LSRequiresIPhoneOS</key>
   <true/>
   <key>NSCameraUsageDescription</key>
-  <string>Flectar Mail uses the camera only to scan the QR code another of your devices shows, when you add a device to Flectar Mail Sync.</string>
+  <string>Jaqsy Mail uses the camera only to scan QR codes that you choose to scan.</string>
   <key>NSLocalNetworkUsageDescription</key>
-  <string>Flectar Mail connects to mail servers on your local network.</string>
+  <string>Jaqsy Mail connects to mail servers on your local network.</string>
   <key>UIBackgroundModes</key>
   <array>
     <string>fetch</string>

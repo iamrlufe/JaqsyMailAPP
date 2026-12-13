@@ -169,7 +169,7 @@ prepare 2-message light mail week "$message_data"
 echo "Rendering the open message's body"
 FLECTAR_SCREENSHOT_DATA="$temporary_dir/2-message/data.json" \
 FLECTAR_EMAIL_SCREENSHOTS="$temporary_dir/email" cargo test --quiet --locked \
-  --manifest-path "$repo_dir/Cargo.toml" -p flectar-mail --lib \
+  --manifest-path "$repo_dir/Cargo.toml" -p jaqsy-mail --lib \
   screenshot_email::store_email_screenshot -- --ignored --exact
 prepare 2-message light mail week "$message_data" "$(<"$temporary_dir/email/store-email.json")"
 
@@ -188,7 +188,7 @@ if [[ "$feature_graphic" == true ]]; then
   graphic="$temporary_dir/graphic"
   mkdir -p "$graphic/fonts"
   cp "$store_dir/feature-graphic.html" "$temporary_dir/1-inbox/screen.png" "$graphic/"
-  cp "$repo_dir/resources/app-icon/flectar-mail-masked.svg" "$graphic/icon.svg"
+  cp "$repo_dir/resources/app-icon/jaqsy-mail-masked.svg" "$graphic/icon.svg"
   cp "$brand_fonts/FlectarSerif-Regular.woff2" "$brand_fonts/FlectarGrotesk-VF.woff2" "$graphic/fonts/"
   echo "Rendering the feature graphic"
   capture "$graphic/feature-graphic.html" 1024 500 1 "$temporary_dir/feature-graphic.png"

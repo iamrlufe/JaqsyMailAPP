@@ -231,7 +231,7 @@ fn run_script(script: &Script, target: &CFURL) -> Option<Vec<Answer>> {
     let source = unsafe { CFRetained::from_raw(source) };
     // A mode of its own, so nothing else scheduled on this thread's run loop
     // runs meanwhile.
-    let mode = CFString::from_str("com.flectar.mail.ProxyAutoConfiguration");
+    let mode = CFString::from_str("kz.jaqsy.mail.ProxyAutoConfiguration");
     if let Some(run_loop) = CFRunLoop::current() {
         run_loop.add_source(Some(&*source), Some(&*mode));
         let deadline = Instant::now() + SCRIPT_TIME;

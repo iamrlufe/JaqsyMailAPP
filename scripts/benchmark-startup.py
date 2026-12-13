@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure Flectar Mail startup milestones and idle Linux process resources.
+"""Measure Jaqsy Mail startup milestones and idle Linux process resources.
 
 The application emits structured startup events only while this harness sets
 FLECTAR_STARTUP_METRICS. Each run uses an isolated copy of the supplied local
@@ -258,8 +258,8 @@ def run_once(
         root = Path(temporary)
         data_home = root / "data-home"
         cache_home = root / "cache-home"
-        copy_profile(profile_data, data_home / "flectar-mail")
-        copy_profile(profile_cache, cache_home / "flectar-mail")
+        copy_profile(profile_data, data_home / "jaqsy-mail")
+        copy_profile(profile_cache, cache_home / "jaqsy-mail")
 
         environment = os.environ.copy()
         environment.update(
@@ -396,12 +396,12 @@ def main() -> None:
     parser.add_argument(
         "--profile-data-dir",
         type=Path,
-        help="Optional flectar-mail data directory copied into every isolated run.",
+        help="Optional jaqsy-mail data directory copied into every isolated run.",
     )
     parser.add_argument(
         "--profile-cache-dir",
         type=Path,
-        help="Optional flectar-mail cache directory containing the warm projection.",
+        help="Optional jaqsy-mail cache directory containing the warm projection.",
     )
     parser.add_argument("--rounds", type=int, default=5)
     parser.add_argument(

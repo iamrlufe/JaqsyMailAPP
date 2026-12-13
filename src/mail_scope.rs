@@ -536,7 +536,7 @@ mod tests {
                 ),
                 label(false, category.keyword(), category.default_name()),
                 label(true, "", category.default_name()),
-                label(true, "FlectarMailAutoOther", category.default_name()),
+                label(true, "JaqsyMailAutoOther", category.default_name()),
             ] {
                 assert_eq!(label_category(&other), None, "{other:?}");
                 assert_eq!(label_role(&other), MailboxRole::None);

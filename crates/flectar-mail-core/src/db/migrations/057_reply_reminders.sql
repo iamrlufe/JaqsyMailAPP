@@ -1,7 +1,7 @@
 -- "Remind me if no reply": unless someone replies to a sent message by a
 -- time the user chose, its conversation comes back to the top of the inbox.
 -- A reminder names the message by its Message-ID, which every device finds,
--- so it follows the user to every device through Flectar Mail Sync.
+-- so it follows the user to every device through Jaqsy Mail Sync.
 CREATE TABLE reply_reminders (
   sync_id TEXT PRIMARY KEY
     CHECK (length(sync_id) = 32 AND sync_id NOT GLOB '*[^0-9a-f]*'),

@@ -9,7 +9,7 @@ use jni::{
 };
 use std::{ops::Range, sync::Arc};
 
-const SPELLING: &str = "com.flectar.mail.Spelling";
+const SPELLING: &str = "kz.jaqsy.mail.Spelling";
 
 /// The Java side, from any thread.
 struct Java {

@@ -1,0 +1,15 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="background" x1="512" y1="1024" x2="512" y2="0" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#0B7A85"/>
+    <stop offset="1" stop-color="#2BC4CE"/>
+  </linearGradient>
+</defs>
+
+  <rect width="1024" height="1024" fill="url(#background)"/>
+  <g transform="translate(89.6 89.6) scale(35.2)">
+    <path d="M8 4H18V7H8Z" fill="white"/>
+    <path d="M13.5 7H16.5V14.5A5.5 5.5 0 0 1 5.5 14.5V13.5H8.5V14.5A2.5 2.5 0 0 0 13.5 14.5Z" fill="white"/>
+  </g>
+
+</svg>

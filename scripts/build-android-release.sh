@@ -52,7 +52,7 @@ else
 fi
 if [[ "$preview" == false || -n "${FLECTAR_MICROSOFT_ANDROID_REDIRECT_URI:-}" ]]; then
   if [[ ! "${FLECTAR_MICROSOFT_ANDROID_REDIRECT_URI:-}" =~ ^msauth://com\.flectar\.mail/.+ ]]; then
-    printf 'Microsoft redirect must be msauth://com.flectar.mail/<signature-hash>.\n' >&2
+    printf 'Microsoft redirect must be msauth://kz.jaqsy.mail/<signature-hash>.\n' >&2
     exit 1
   fi
 fi
@@ -130,17 +130,17 @@ python3 "$project_dir/scripts/stage-pdfium.py" android-arm64 "$jni_dir" \
 artifact_dir="$target_dir/android/release"
 mkdir -p "$artifact_dir"
 cp "$target_dir/android/gradle/app/outputs/apk/release/app-release.apk" \
-  "$artifact_dir/flectar-mail.apk"
+  "$artifact_dir/jaqsy-mail.apk"
 cp "$target_dir/android/gradle/app/outputs/bundle/release/app-release.aab" \
-  "$artifact_dir/flectar-mail.aab"
+  "$artifact_dir/jaqsy-mail.aab"
 
 if ! command -v jarsigner >/dev/null 2>&1 \
-  || ! jarsigner -verify "$artifact_dir/flectar-mail.aab" >/dev/null; then
+  || ! jarsigner -verify "$artifact_dir/jaqsy-mail.aab" >/dev/null; then
   printf 'The production App Bundle signature could not be verified.\n' >&2
   exit 1
 fi
 bundle_sha256="$(keytool -printcert -J-Duser.language=en -J-Duser.country=US \
-  -jarfile "$artifact_dir/flectar-mail.aab" |
+  -jarfile "$artifact_dir/jaqsy-mail.aab" |
   sed -n 's/^[[:space:]]*SHA256: //p' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
 if [[ "$bundle_sha256" != "$signing_sha256" ]]; then
   printf 'The App Bundle is not signed by the pinned %s key.\n' "$signing_key" >&2
@@ -149,7 +149,7 @@ fi
 
 if [[ "$signing_key" == app && -n "${FLECTAR_MICROSOFT_ANDROID_REDIRECT_URI:-}" ]]; then
   actual_redirect="$(ANDROID_HOME="$android_sdk" "$project_dir/scripts/android-signing-identities.sh" \
-    "$artifact_dir/flectar-mail.apk" | sed -n 's/^Microsoft redirect URI: //p')"
+    "$artifact_dir/jaqsy-mail.apk" | sed -n 's/^Microsoft redirect URI: //p')"
   if [[ "$actual_redirect" != "$FLECTAR_MICROSOFT_ANDROID_REDIRECT_URI" ]]; then
     printf 'The Entra redirect does not match the APK signing certificate.\n' >&2
     printf 'Configured: %s\nActual:     %s\n' \
@@ -159,6 +159,6 @@ if [[ "$signing_key" == app && -n "${FLECTAR_MICROSOFT_ANDROID_REDIRECT_URI:-}" 
 fi
 
 ANDROID_HOME="$android_sdk" "$project_dir/scripts/verify-android-apk.sh" \
-  "$artifact_dir/flectar-mail.apk" production
+  "$artifact_dir/jaqsy-mail.apk" production
 printf 'Release artifacts signed with the %s key:\n  %s\n  %s\n' "$signing_key" \
-  "$artifact_dir/flectar-mail.apk" "$artifact_dir/flectar-mail.aab"
+  "$artifact_dir/jaqsy-mail.apk" "$artifact_dir/jaqsy-mail.aab"

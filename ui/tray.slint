@@ -18,12 +18,12 @@ export component FlectarTray inherits SystemTrayIcon {
     // Rust sets the chosen icon's tray image from AppIcon.tray-image, which
     // explains the small size; this compilation unit cannot share globals
     // with app.slint.
-    in property <image> image: @image-url("../resources/app-icon/flectar-mail-tray.png");
+    in property <image> image: @image-url("../resources/app-icon/jaqsy-mail-tray.png");
     icon: root.image;
-    title: root.named ? @tr("Flectar Mail") : "";
-    tooltip: root.unread == 0 ? @tr("Flectar Mail")
-        : root.conversations ? @tr("Flectar Mail") + "\n" + @tr("{n} unread conversation" | "{n} unread conversations" % root.unread)
-        : @tr("Flectar Mail") + "\n" + @tr("{n} unread message" | "{n} unread messages" % root.unread);
+    title: root.named ? @tr("Jaqsy Mail") : "";
+    tooltip: root.unread == 0 ? @tr("Jaqsy Mail")
+        : root.conversations ? @tr("Jaqsy Mail") + "\n" + @tr("{n} unread conversation" | "{n} unread conversations" % root.unread)
+        : @tr("Jaqsy Mail") + "\n" + @tr("{n} unread message" | "{n} unread messages" % root.unread);
 
     callback show_window();
     // A click on the icon: hides the window the user is looking at, or
@@ -44,7 +44,7 @@ export component FlectarTray inherits SystemTrayIcon {
 
     Menu {
         MenuItem {
-            title: @tr("Show Flectar Mail");
+            title: @tr("Show Jaqsy Mail");
             activated => { root.show_window(); }
         }
         MenuItem {

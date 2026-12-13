@@ -26,7 +26,7 @@ use std::{
 use tokio::sync::oneshot;
 
 const MICROSOFT_SCHEME: &str = "msauth";
-const MICROSOFT_HOST: &str = "com.flectar.mail";
+const MICROSOFT_HOST: &str = "kz.jaqsy.mail";
 
 struct PendingRedirect {
     guard: OAuthRedirectGuard,
@@ -65,7 +65,7 @@ impl AndroidOAuthBroker {
         private_root: &Path,
     ) -> Result<Arc<Self>> {
         let transient_microsoft_callback = activity_intent_data(app)
-            .is_some_and(|uri| uri.starts_with("msauth://com.flectar.mail/"));
+            .is_some_and(|uri| uri.starts_with("msauth://kz.jaqsy.mail/"));
         // SAFETY: Android owns this process-wide VM pointer for the lifetime of
         // the process. JavaVM is a non-owning handle.
         let vm = unsafe { JavaVM::from_raw(app.vm_as_ptr().cast()) }
@@ -218,7 +218,7 @@ impl AndroidOAuthBroker {
             .map_err(|_| CoreError::Other("OAuth Activity lock is unavailable".into()))?;
         let activity = activity
             .as_ref()
-            .ok_or_else(|| CoreError::Auth("signing in needs Flectar Mail open".into()))?;
+            .ok_or_else(|| CoreError::Auth("signing in needs Jaqsy Mail open".into()))?;
         let value = env
             .call_method(
                 activity.as_obj(),
@@ -284,7 +284,7 @@ impl AndroidOAuthBroker {
                     let class = crate::java::app_class(
                         &mut env,
                         self.state.context.as_obj(),
-                        "com.flectar.mail.GoogleAuthorization",
+                        "kz.jaqsy.mail.GoogleAuthorization",
                     )?;
                     env.call_static_method(
                         &class,
@@ -352,7 +352,7 @@ impl OAuthRedirectBroker for AndroidOAuthBroker {
             || parsed.path() == "/"
         {
             return Err(CoreError::Auth(
-                "Microsoft Android redirect must be msauth://com.flectar.mail/<signature-hash>"
+                "Microsoft Android redirect must be msauth://kz.jaqsy.mail/<signature-hash>"
                     .into(),
             ));
         }
@@ -435,7 +435,7 @@ pub(super) fn route_callback_activity(
     let Some(uri) = activity_intent_data(app) else {
         return false;
     };
-    if !uri.starts_with("msauth://com.flectar.mail/") {
+    if !uri.starts_with("msauth://kz.jaqsy.mail/") {
         return false;
     }
     match broker.publish_redirect(&uri) {
@@ -447,7 +447,7 @@ pub(super) fn route_callback_activity(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeGoogleAuthorizationResult(
+pub extern "system" fn Java_kz_jaqsy_mail_FlectarActivity_nativeGoogleAuthorizationResult(
     env: JNIEnv,
     _class: JClass,
     request_id: jlong,
@@ -460,7 +460,7 @@ pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeGoogleAuthori
 
 /// The answer to a request sent without the activity.
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_GoogleAuthorization_nativeResult(
+pub extern "system" fn Java_kz_jaqsy_mail_GoogleAuthorization_nativeResult(
     env: JNIEnv,
     _class: JClass,
     request_id: jlong,
@@ -517,7 +517,7 @@ fn deliver_google_result(
 }
 
 #[unsafe(no_mangle)]
-pub extern "system" fn Java_com_flectar_mail_FlectarActivity_nativeMicrosoftRedirect(
+pub extern "system" fn Java_kz_jaqsy_mail_FlectarActivity_nativeMicrosoftRedirect(
     mut env: JNIEnv,
     _class: JClass,
     redirect_uri: JString,

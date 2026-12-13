@@ -3,8 +3,8 @@ set -euo pipefail
 
 project_dir="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"
 build_dir="$project_dir/target/deb"
-package_root="$build_dir/debian/flectar-mail"
-executable="$project_dir/target/release/flectar-mail"
+package_root="$build_dir/debian/jaqsy-mail"
+executable="$project_dir/target/release/jaqsy-mail"
 version="$(sed -n '/^\[package\]$/,/^\[/s/^version = "\([^"]*\)"/\1/p' "$project_dir/Cargo.toml" | head -n 1)"
 # Debian sorts ~beta before the final version. A hyphen means a Debian revision.
 version="${version/-/\~}"
@@ -15,7 +15,7 @@ if [[ -z "$version" ]]; then
 fi
 
 app_features="${FLECTAR_APP_FEATURES:-}"
-build_args=(--locked --bin flectar-mail --manifest-path "$project_dir/Cargo.toml" --release --no-default-features --features remote-content,gpu-renderer)
+build_args=(--locked --bin jaqsy-mail --manifest-path "$project_dir/Cargo.toml" --release --no-default-features --features remote-content,gpu-renderer)
 if [[ -n "$app_features" ]]; then
   build_args+=(--features "$app_features")
 fi
@@ -29,36 +29,36 @@ else
 fi
 architecture="$(python3 "$project_dir/scripts/linux-elf.py" arch "$executable")"
 read -r machine deb_architecture pdfium_target <<<"$architecture"
-output_path="$build_dir/flectar-mail_${version}_${deb_architecture}.deb"
+output_path="$build_dir/jaqsy-mail_${version}_${deb_architecture}.deb"
 
 rm -rf "$package_root"
 mkdir -p \
   "$package_root/DEBIAN" \
   "$package_root/usr/bin" \
   "$package_root/usr/share/applications" \
-  "$package_root/usr/share/doc/flectar-mail/google-sans-flex" \
+  "$package_root/usr/share/doc/jaqsy-mail/google-sans-flex" \
   "$package_root/usr/share/icons/hicolor/512x512/apps" \
   "$package_root/usr/share/icons/hicolor/scalable/apps" \
   "$package_root/usr/share/metainfo"
 
-install -m755 "$executable" "$package_root/usr/bin/flectar-mail"
-python3 "$project_dir/scripts/stage-pdfium.py" "$pdfium_target" "$package_root/usr/lib/flectar-mail"
-python3 "$project_dir/scripts/test-pdf-preview.py" "$package_root/usr/bin/flectar-mail"
+install -m755 "$executable" "$package_root/usr/bin/jaqsy-mail"
+python3 "$project_dir/scripts/stage-pdfium.py" "$pdfium_target" "$package_root/usr/lib/jaqsy-mail"
+python3 "$project_dir/scripts/test-pdf-preview.py" "$package_root/usr/bin/jaqsy-mail"
 python3 "$project_dir/scripts/linux-elf.py" verify "$package_root"
 python3 "$project_dir/scripts/stage-linux-metadata.py" --arch "$machine" "$package_root"
-install -m644 "$project_dir/resources/app-icon/flectar-mail-masked-512.png" \
-  "$package_root/usr/share/icons/hicolor/512x512/apps/com.flectar.mail.png"
-install -m644 "$project_dir/resources/app-icon/flectar-mail-masked.svg" \
-  "$package_root/usr/share/icons/hicolor/scalable/apps/com.flectar.mail.svg"
+install -m644 "$project_dir/resources/app-icon/jaqsy-mail-masked-512.png" \
+  "$package_root/usr/share/icons/hicolor/512x512/apps/kz.jaqsy.mail.png"
+install -m644 "$project_dir/resources/app-icon/jaqsy-mail-masked.svg" \
+  "$package_root/usr/share/icons/hicolor/scalable/apps/kz.jaqsy.mail.svg"
 install -m644 "$project_dir/LICENSE" \
-  "$package_root/usr/share/doc/flectar-mail/LICENSE"
-cp -R "$project_dir/LICENSES" "$package_root/usr/share/doc/flectar-mail/LICENSES"
+  "$package_root/usr/share/doc/jaqsy-mail/LICENSE"
+cp -R "$project_dir/LICENSES" "$package_root/usr/share/doc/jaqsy-mail/LICENSES"
 install -m644 "$project_dir/THIRD_PARTY_NOTICES.md" \
-  "$package_root/usr/share/doc/flectar-mail/THIRD_PARTY_NOTICES.md"
+  "$package_root/usr/share/doc/jaqsy-mail/THIRD_PARTY_NOTICES.md"
 install -m644 "$project_dir/resources/fonts/google-sans-flex/OFL.txt" \
-  "$package_root/usr/share/doc/flectar-mail/google-sans-flex/OFL.txt"
+  "$package_root/usr/share/doc/jaqsy-mail/google-sans-flex/OFL.txt"
 install -m644 "$project_dir/resources/fonts/google-sans-flex/README.md" \
-  "$package_root/usr/share/doc/flectar-mail/google-sans-flex/README.md"
+  "$package_root/usr/share/doc/jaqsy-mail/google-sans-flex/README.md"
 
 # Derive directly linked ABI dependencies from the staged ELF using Debian's
 # package tooling. Slint/winit discovers its display and font libraries with
@@ -67,7 +67,7 @@ install -m644 "$project_dir/resources/fonts/google-sans-flex/README.md" \
 cp "$project_dir/resources/debian/source-control.in" "$build_dir/debian/control"
 shlib_substitution="$(
   cd "$build_dir"
-  dpkg-shlibdeps -O -edebian/flectar-mail/usr/bin/flectar-mail -edebian/flectar-mail/usr/lib/flectar-mail/libpdfium.so
+  dpkg-shlibdeps -O -edebian/jaqsy-mail/usr/bin/jaqsy-mail -edebian/jaqsy-mail/usr/lib/jaqsy-mail/libpdfium.so
 )"
 runtime_dependencies="${shlib_substitution#shlibs:Depends=}"
 runtime_dependencies+=", libfontconfig1, libwayland-client0, libx11-6, libx11-xcb1, libxkbcommon0, libxkbcommon-x11-0, hicolor-icon-theme, xdg-utils"

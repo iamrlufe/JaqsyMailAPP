@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Close the app from its window and require a clean exit.
 
-Usage: python scripts/test-clean-exit.py target/package/windows/flectar-mail.exe [--gdi | --gpu]
+Usage: python scripts/test-clean-exit.py target/package/windows/jaqsy-mail.exe [--gdi | --gpu]
 
 Starts the app with the current user's profile (a fresh one on CI), waits
 until its local data is ready, posts WM_CLOSE to its window the way the title
@@ -377,7 +377,7 @@ def maximized_scale_change(process, lines, output):
 
 def profile_dirs():
     """The desktop profile: data under %APPDATA%, caches under %LOCALAPPDATA%."""
-    return [Path(os.environ[name]) / "flectar-mail" for name in ("APPDATA", "LOCALAPPDATA")]
+    return [Path(os.environ[name]) / "jaqsy-mail" for name in ("APPDATA", "LOCALAPPDATA")]
 
 
 def remove(paths):

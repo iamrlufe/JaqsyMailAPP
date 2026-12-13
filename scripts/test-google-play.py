@@ -22,7 +22,7 @@ spec = importlib.util.spec_from_file_location("google_play", SCRIPTS / "google-p
 google_play = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(google_play)
 
-APP = "/androidpublisher/v3/applications/com.flectar.mail"
+APP = "/androidpublisher/v3/applications/kz.jaqsy.mail"
 UPLOAD = "/upload" + APP
 
 
@@ -120,14 +120,14 @@ class GooglePlayTests(unittest.TestCase):
         self.metadata = Path(directory.name) / "android"
         locale = self.metadata / "en-US"
         (locale / "images/phoneScreenshots").mkdir(parents=True)
-        (locale / "title.txt").write_text("Flectar Mail\n")
+        (locale / "title.txt").write_text("Jaqsy Mail\n")
         (locale / "short_description.txt").write_text("Email, calendars and contacts\n")
         (locale / "full_description.txt").write_text("A fast, native home for your email.\n")
         (locale / "images/icon.png").write_bytes(b"icon")
         (locale / "images/featureGraphic.png").write_bytes(b"graphic")
         for name in ("2-message.png", "1-inbox.png"):
             (locale / "images/phoneScreenshots" / name).write_bytes(name.encode())
-        self.bundle = Path(directory.name) / "flectar-mail-0.1.0-beta.1.aab"
+        self.bundle = Path(directory.name) / "jaqsy-mail-0.1.0-beta.1.aab"
         self.bundle.write_bytes(b"bundle")
         self.environment = {"GOOGLE_PLAY_ACCESS_TOKEN": "test-token"}
 
@@ -143,7 +143,7 @@ class GooglePlayTests(unittest.TestCase):
 
     def match_play_to_repository(self):
         state = self.server.state
-        state["listings"]["en-US"] = {"language": "en-US", "title": "Flectar Mail",
+        state["listings"]["en-US"] = {"language": "en-US", "title": "Jaqsy Mail",
                                       "shortDescription": "Email, calendars and contacts",
                                       "fullDescription": "A fast, native home for your email.",
                                       "video": "https://www.youtube.com/watch?v=example"}

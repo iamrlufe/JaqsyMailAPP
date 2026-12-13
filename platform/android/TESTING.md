@@ -1,6 +1,6 @@
 # Android JNI regression checks
 
-Issue [#64](https://github.com/flectar/mail/issues/64) reported an
+Issue [#64](https://github.com/iamrlufe/JaqsyMailAPP/issues/64) reported an
 `UnsatisfiedLinkError` when Java delivered a Google authorization result.
 `NativeActivity` opens the native library and calls `ANativeActivity_onCreate`,
 but this does not register the library with ART's Java native-method lookup.
@@ -19,7 +19,7 @@ References:
 ```sh
 python3 scripts/test-android-jni.py
 python3 scripts/test-pdf-packaging.py
-python3 scripts/verify-android-native.py path/to/flectar-mail.apk
+python3 scripts/verify-android-native.py path/to/jaqsy-mail.apk
 ```
 
 The offline tests require a C compiler (`cc`) and GNU `readelf` or
@@ -96,7 +96,7 @@ Google sign-in never sends a client ID. Play services finds the Google Cloud
 project from the package and the signing certificate, and Google lets only one
 project register each such pair. A copy signed with the pinned release key
 offers Gmail sign-in only when the build bundles
-`FLECTAR_GOOGLE_ANDROID_CLIENT_ID`, which says that Flectar Mail's project is
+`FLECTAR_GOOGLE_ANDROID_CLIENT_ID`, which says that Jaqsy Mail's project is
 ready for it, so production builds may leave it out. A copy signed with any
 other key offers it always, and Sign-in settings show the package name and
 the key's SHA-1 to register in the signer's own project. Tokens already granted
@@ -111,7 +111,7 @@ runtime configuration before starting authorization. Existing invalid saved
 IDs remain editable, and unrelated settings remain usable. Invalid custom
 input is rejected without changing either provider's saved registration.
 
-For working Outlook sign-in, register the Android package `com.flectar.mail`
+For working Outlook sign-in, register the Android package `kz.jaqsy.mail`
 and the signing certificate of the APK being installed. Obtain the certificate
 hash and exact redirect with `scripts/android-signing-identities.sh <apk>`.
 The running app derives its redirect from its installed signing certificate;

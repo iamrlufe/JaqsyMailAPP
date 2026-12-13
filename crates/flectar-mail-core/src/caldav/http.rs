@@ -103,7 +103,7 @@ impl HttpTransport {
         let origin = base_url.origin();
         let redirect_origin = origin.clone();
         let client = crate::net::proxy::http_builder(owner)
-            .user_agent("flectar-mail-caldav/0.1")
+            .user_agent("jaqsy-mail-caldav/0.1")
             .timeout(std::time::Duration::from_secs(45))
             .redirect(reqwest::redirect::Policy::custom(move |attempt| {
                 if attempt.previous().len() > 5 {

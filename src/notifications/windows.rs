@@ -61,11 +61,11 @@ use windows::{
 
 /// The installed copy's app id, on its process, its Start menu shortcut and
 /// its toasts (platform/windows/installer.iss).
-const INSTALLED_AUMID: &str = "Flectar.FlectarMail";
+const INSTALLED_AUMID: &str = "Jaqsy.JaqsyMail";
 /// A portable copy's app id, apart from the installed copy's.
-const PORTABLE_AUMID: &str = "Flectar.FlectarMail.Portable";
+const PORTABLE_AUMID: &str = "Jaqsy.JaqsyMail.Portable";
 /// The `Application Id` in platform/windows/msix/AppxManifest.xml.in.
-const PACKAGE_APPLICATION_ID: &str = "FlectarMail";
+const PACKAGE_APPLICATION_ID: &str = "JaqsyMail";
 /// The activator class the installer registers.
 const INSTALLED_ACTIVATOR: GUID = GUID::from_u128(0xED445996_CA23_4190_9817_4AABA2693036);
 /// The activator class a portable copy registers for itself.
@@ -98,7 +98,7 @@ const SHOWING_PAUSE: Duration = Duration::from_secs(2);
 /// its time.
 const SHOWN_WITHIN: i64 = 60_000;
 
-/// How this copy of Flectar Mail is installed, which decides who registers
+/// How this copy of Jaqsy Mail is installed, which decides who registers
 /// its app id and activator.
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Install {
@@ -145,7 +145,7 @@ impl Install {
     }
 }
 
-/// A copy of Flectar Mail without package identity, whose taskbar button,
+/// A copy of Jaqsy Mail without package identity, whose taskbar button,
 /// shortcuts and toasts share its app id.
 pub(crate) struct Unpackaged {
     pub(crate) app_id: &'static str,
@@ -462,7 +462,7 @@ impl Toasts {
         let notifier = self.notifier()?;
         let document = XmlDocument::new()?;
         document.LoadXml(&HSTRING::from(
-            r#"<toast><visual><binding template="ToastGeneric"><text>Flectar Mail</text></binding></visual><audio silent="true"/></toast>"#,
+            r#"<toast><visual><binding template="ToastGeneric"><text>Jaqsy Mail</text></binding></visual><audio silent="true"/></toast>"#,
         ))?;
         let toast = ToastNotification::CreateToastNotification(&document)?;
         toast.SetTag(&HSTRING::from(INTRODUCTION_TAG))?;
@@ -981,7 +981,7 @@ impl IClassFactory_Impl for Factory_Impl {
 
 /// The app icon a portable copy's toasts show, written where the registry
 /// can point at it.
-const PORTABLE_ICON: &[u8] = include_bytes!("../../resources/app-icon/flectar-mail-window.png");
+const PORTABLE_ICON: &[u8] = include_bytes!("../../resources/app-icon/jaqsy-mail-window.png");
 
 /// Register a portable copy's app id and activator for the current user,
 /// pointing at this executable: what the installer does for an installed
@@ -993,7 +993,7 @@ fn register_portable() -> Result<(), String> {
     let app = windows_registry::CURRENT_USER
         .create(format!(r"Software\Classes\AppUserModelId\{PORTABLE_AUMID}"))
         .map_err(|error| error.to_string())?;
-    app.set_expand_string("DisplayName", "Flectar Mail")
+    app.set_expand_string("DisplayName", "Jaqsy Mail")
         .and_then(|()| app.set_string("CustomActivator", &activator))
         .map_err(|error| error.to_string())?;
     if let Some(icon) = portable_icon() {
@@ -1014,7 +1014,7 @@ fn register_portable() -> Result<(), String> {
 /// The icon file for a portable copy's toasts, in the user's local app data.
 fn portable_icon() -> Option<std::path::PathBuf> {
     let directory =
-        std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("flectar-mail");
+        std::path::PathBuf::from(std::env::var_os("LOCALAPPDATA")?).join("jaqsy-mail");
     let icon = directory.join("notification-icon.png");
     let current = std::fs::read(&icon).is_ok_and(|written| written == PORTABLE_ICON);
     if !current {
@@ -1140,8 +1140,8 @@ mod tests {
         assert!(xml.contains(r#"scenario="reminder""#));
         assert!(xml.contains(&format!(r#"<audio src="{REMINDER_SOUND}"/>"#)));
         assert!(xml.contains(r#"<text>Room 4</text>"#));
-        assert!(xml.contains(r#"content="Join" arguments="flectar-mail-notification:1;join;2;;;8;0;1762592400000" activationType="foreground""#));
-        assert!(xml.contains(r#"content="Dismiss" arguments="flectar-mail-notification:1;dismiss;2;;;8;0;1762592400000" activationType="background""#));
+        assert!(xml.contains(r#"content="Join" arguments="jaqsy-mail-notification:1;join;2;;;8;0;1762592400000" activationType="foreground""#));
+        assert!(xml.contains(r#"content="Dismiss" arguments="jaqsy-mail-notification:1;dismiss;2;;;8;0;1762592400000" activationType="background""#));
         assert_eq!(
             tag_and_group(reminder.id),
             ("reminder-8-0".into(), REMINDERS_GROUP.into())

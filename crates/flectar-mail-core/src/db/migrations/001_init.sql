@@ -266,10 +266,10 @@ CREATE TABLE labels (
 );
 
 INSERT INTO labels (name, color, keyword, position, is_auto) VALUES
-  ('Marketing', '#e0708a', 'FlectarMailAutoMarketing', 1000, 1),
-  ('News',      '#5b9dd9', 'FlectarMailAutoNews',      1001, 1),
-  ('Social',    '#7bc47f', 'FlectarMailAutoSocial',    1002, 1),
-  ('Pitch',     '#c9a04e', 'FlectarMailAutoPitch',     1003, 1);
+  ('Marketing', '#e0708a', 'JaqsyMailAutoMarketing', 1000, 1),
+  ('News',      '#5b9dd9', 'JaqsyMailAutoNews',      1001, 1),
+  ('Social',    '#7bc47f', 'JaqsyMailAutoSocial',    1002, 1),
+  ('Pitch',     '#c9a04e', 'JaqsyMailAutoPitch',     1003, 1);
 
 CREATE TABLE message_labels (
   message_id INTEGER NOT NULL REFERENCES messages(id) ON DELETE CASCADE,

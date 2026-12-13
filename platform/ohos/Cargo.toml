@@ -2,7 +2,7 @@
 #
 # This mirrors the layout of `platform/android`: a separate cargo workspace that
 # builds the OHOS shell artifacts (a cdylib loaded by the ArkTS hap) on top of
-# the shared `flectar-mail` library. It is NOT part of the root workspace.
+# the shared `jaqsy-mail` library. It is NOT part of the root workspace.
 [workspace]
 members = ["backend", "demo", "mail"]
 resolver = "3"

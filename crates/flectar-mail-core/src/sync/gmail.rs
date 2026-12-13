@@ -199,11 +199,7 @@ impl GmailApi {
             // user agent too. Every body read here is bounded after
             // decompression.
             .gzip(true)
-            .user_agent(concat!(
-                "Flectar-Mail/",
-                env!("CARGO_PKG_VERSION"),
-                " (gzip)"
-            ))
+            .user_agent(concat!("Jaqsy-Mail/", env!("CARGO_PKG_VERSION"), " (gzip)"))
             .build()
             .map_err(|error| CoreError::Network(error.to_string()))?;
         Ok(Self {
@@ -1916,7 +1912,7 @@ impl VacationResponder {
 }
 
 /// The account's Gmail filters, which run the app's rules as mail arrives,
-/// also while Flectar Mail is closed (#238). Listing them needs mail access
+/// also while Jaqsy Mail is closed (#238). Listing them needs mail access
 /// alone, making and deleting them Gmail's settings permission.
 pub(crate) struct Filters {
     api: GmailApi,
@@ -4038,7 +4034,7 @@ async fn prepare_draft(
 
     // A draft created in another Gmail client has descriptors rather than
     // staged composer files. Preserve those attachments when it is edited or
-    // sent from Flectar Mail.
+    // sent from Jaqsy Mail.
     if attachments.is_empty()
         && let Some(gm_msgid) = gm_msgid.as_deref()
     {

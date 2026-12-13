@@ -1,7 +1,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <UIKit/UIKit.h>
 
-// Scans a QR code with the camera, to pair devices in Flectar Mail Sync. iOS
+// Scans a QR code with the camera, to pair devices in Jaqsy Mail Sync. iOS
 // has no scanner an app can use without camera access, so iOS asks for it the
 // first time. The camera only reads the code: no picture is kept or sent.
 

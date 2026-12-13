@@ -6,11 +6,11 @@ val repositoryAndroidTarget = rootProject.layout.projectDirectory.dir("../../../
 layout.buildDirectory = repositoryAndroidTarget.dir("gradle/app")
 
 android {
-    namespace = "com.flectar.mail"
+    namespace = "kz.jaqsy.mail"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.flectar.mail"
+        applicationId = "kz.jaqsy.mail"
         minSdk = 26
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -53,7 +53,7 @@ android {
 }
 
 val generateFlectarLicenseAssets by tasks.registering(Copy::class) {
-    into(layout.buildDirectory.dir("generated/flectar-assets/licenses/flectar-mail"))
+    into(layout.buildDirectory.dir("generated/flectar-assets/licenses/jaqsy-mail"))
     from("../../../../LICENSE")
     from("../../../../THIRD_PARTY_NOTICES.md")
     from("../../../../LICENSES") {

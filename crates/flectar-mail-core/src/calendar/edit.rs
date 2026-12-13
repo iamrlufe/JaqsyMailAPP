@@ -1043,7 +1043,7 @@ fn as_stored(parts: &mut CalendarParts) {
     {
         parts
             .properties
-            .insert(0, "PRODID:-//FlectarMail//FlectarMail Calendar//EN".into());
+            .insert(0, "PRODID:-//JaqsyMail//JaqsyMail Calendar//EN".into());
     }
 }
 
@@ -1533,7 +1533,7 @@ fn alarm_uid(block: &mut Vec<String>) -> String {
 
 /// A UID for a new alarm (RFC 9074 §4).
 fn new_alarm_uid() -> String {
-    format!("{}-{}@flectar-mail", now_ms(), rand_token())
+    format!("{}-{}@jaqsy-mail", now_ms(), rand_token())
 }
 
 /// An alarm that brings back at `until` the reminder of `original`, whose

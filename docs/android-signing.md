@@ -1,12 +1,12 @@
 # Android signing and updates
 
-Every published APK uses `com.flectar.mail` and the certificate pinned in
+Every published APK uses `kz.jaqsy.mail` and the certificate pinned in
 `platform/android/app-signing-certificate.sha256`. This includes alpha, beta,
 release-candidate, and stable versions, starting with beta 1. Keep the original
 private key **and certificate** for the lifetime of this update path. Alpha 6
 and alpha 7 used different identities and cannot update to this one.
 
-The certificate's historical subject (`Flectar Mail Test`) and alias
+The certificate's historical subject (`Jaqsy Mail Test`) and alias
 (`androiddebugkey`) are names, not a measure of key security. The pin identifies
 the actual certificate. Re-encrypting the existing keystore with a strong
 password keeps the certificate and private key unchanged.
@@ -21,8 +21,8 @@ From the repository root:
 
 ```bash
 python3 scripts/configure-android-signing.py \
-  "$HOME/.local/share/flectar-mail/android/alpha-signing.keystore" \
-  --output "$HOME/.local/share/flectar-mail/android/app-signing.p12" \
+  "$HOME/.local/share/jaqsy-mail/android/alpha-signing.keystore" \
+  --output "$HOME/.local/share/jaqsy-mail/android/app-signing.p12" \
   --upload
 ```
 
@@ -71,7 +71,7 @@ If upload fails after the new file was created, retry without re-encrypting:
 
 ```bash
 python3 scripts/configure-android-signing.py \
-  "$HOME/.local/share/flectar-mail/android/app-signing.p12" --upload
+  "$HOME/.local/share/jaqsy-mail/android/app-signing.p12" --upload
 ```
 
 Enter the **new** password this time. To update the secrets manually after
@@ -79,7 +79,7 @@ configuring the environment:
 
 ```bash
 set -o pipefail
-base64 < "$HOME/.local/share/flectar-mail/android/app-signing.p12" |
+base64 < "$HOME/.local/share/jaqsy-mail/android/app-signing.p12" |
   gh secret set FLECTAR_ANDROID_KEYSTORE_BASE64 --repo flectar/mail --env android-release
 gh secret set FLECTAR_ANDROID_KEYSTORE_PASSWORD --repo flectar/mail --env android-release
 gh secret set FLECTAR_ANDROID_KEY_ALIAS --repo flectar/mail --env android-release
@@ -108,7 +108,7 @@ is signed with the upload key and exists only to be checked. In both,
 versions only, and it never changes the signing key. Stable versions require
 the Microsoft registration. The Google one stays optional: Google finds the
 Cloud project for a sign-in from the app's signing certificate, so a bundled
-Google client ID only opens Gmail sign-in through Flectar Mail's own project.
+Google client ID only opens Gmail sign-in through Jaqsy Mail's own project.
 
 Version codes are derived by `scripts/android-version-code.py`:
 
@@ -168,7 +168,7 @@ Developer API, with the notes in
 still counts the app as a draft, because it has never been published, it takes
 only draft releases, and the release then waits in Play Console to be rolled
 out. The track `none` only builds it, and the `.aab` stays in the
-`flectar-mail-google-play-<version>` artifact either way. Production stays a
+`jaqsy-mail-google-play-<version>` artifact either way. Production stays a
 step in Play Console, where a release that passed testing is promoted. Play
 and GitHub share the version sequence above, and Play accepts each version
 code only once.
@@ -186,16 +186,16 @@ changes that are already in review.
 The workflows sign in through Workload Identity Federation, so there's no
 Google key to store or leak. Google exchanges the GitHub token of a job in
 this repository's `google-play` environment for a short-lived token of the
-service account `play-publisher@flectar-mail.iam.gserviceaccount.com`, in the
-Google Cloud project `flectar-mail`.
+service account `play-publisher@jaqsy-mail.iam.gserviceaccount.com`, in the
+Google Cloud project `jaqsy-mail`.
 
 | Environment variable | Value |
 | --- | --- |
-| `FLECTAR_PLAY_WORKLOAD_IDENTITY_PROVIDER` | `projects/<project number>/locations/global/workloadIdentityPools/github/providers/flectar-mail` |
-| `FLECTAR_PLAY_SERVICE_ACCOUNT` | `play-publisher@flectar-mail.iam.gserviceaccount.com` |
+| `FLECTAR_PLAY_WORKLOAD_IDENTITY_PROVIDER` | `projects/<project number>/locations/global/workloadIdentityPools/github/providers/jaqsy-mail` |
+| `FLECTAR_PLAY_SERVICE_ACCOUNT` | `play-publisher@jaqsy-mail.iam.gserviceaccount.com` |
 
 In Play Console, under **Manage account › Users and permissions**, the
-service account has no account permissions. For Flectar Mail it may view app
+service account has no account permissions. For Jaqsy Mail it may view app
 information, manage the store presence, release to testing tracks and manage
 testing tracks, but not release to production. Until the app's first
 production release it also needs **Edit and delete draft apps**, because
@@ -210,12 +210,12 @@ Play Console with those permissions, and set the two variables from what it
 prints.
 
 ```bash
-PROJECT_ID=flectar-mail
+PROJECT_ID=jaqsy-mail
 gcloud config set project "$PROJECT_ID"
 gcloud services enable androidpublisher.googleapis.com iam.googleapis.com iamcredentials.googleapis.com sts.googleapis.com
-gcloud iam service-accounts create play-publisher --display-name="Flectar Mail Play publisher"
+gcloud iam service-accounts create play-publisher --display-name="Jaqsy Mail Play publisher"
 gcloud iam workload-identity-pools create github --location=global --display-name="GitHub Actions"
-gcloud iam workload-identity-pools providers create-oidc flectar-mail \
+gcloud iam workload-identity-pools providers create-oidc jaqsy-mail \
   --location=global \
   --workload-identity-pool=github \
   --display-name="flectar/mail" \
@@ -226,7 +226,7 @@ PROJECT_NUMBER="$(gcloud projects describe "$PROJECT_ID" --format='value(project
 gcloud iam service-accounts add-iam-policy-binding "play-publisher@$PROJECT_ID.iam.gserviceaccount.com" \
   --role=roles/iam.workloadIdentityUser \
   --member="principalSet://iam.googleapis.com/projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/flectar/mail"
-echo "projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/flectar-mail"
+echo "projects/$PROJECT_NUMBER/locations/global/workloadIdentityPools/github/providers/jaqsy-mail"
 ```
 
 Before shipping, verify an actual update on an emulator or test device:

@@ -27,7 +27,7 @@ docker run --rm \
   --mount "type=bind,source=$PWD,target=/work,readonly" \
   --mount "type=bind,source=$PWD/target/rpm-test,target=/results" \
   fedora:43 \
-  bash /work/scripts/test-rpm.sh /work/target/rpm/flectar-mail.rpm /results
+  bash /work/scripts/test-rpm.sh /work/target/rpm/jaqsy-mail.rpm /results
 ```
 
 Repeat with `fedora:44`, `opensuse/tumbleweed`, `opensuse/leap:16.0` and
@@ -62,7 +62,7 @@ RPM filename remains stable, and checksums/attestations cover the tested bytes.
 
 `scripts/build-rpm-repo.sh` signs both architectures' RPMs with one key,
 builds the dnf and zypper repository with signed metadata, and writes
-`flectar-mail.repo`. In `.github/workflows/native-platforms.yml` it runs
+`jaqsy-mail.repo`. In `.github/workflows/native-platforms.yml` it runs
 after the builds, and the signed files replace the RPM artifacts, so the
 release attaches exactly what the repository serves. The runtime matrix
 installs from that repository through its `.repo` file, with package and

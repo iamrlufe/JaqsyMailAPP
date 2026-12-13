@@ -850,7 +850,7 @@ fn load_catalog(language: &str) -> BTreeMap<String, String> {
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("lang")
         .join(language)
-        .join("LC_MESSAGES/flectar-mail.po");
+        .join("LC_MESSAGES/jaqsy-mail.po");
     let unquote = |line: &str| {
         line.trim()
             .trim_matches('"')

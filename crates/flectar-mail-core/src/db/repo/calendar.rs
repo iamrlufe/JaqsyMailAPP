@@ -1143,7 +1143,7 @@ pub fn upsert_remote(
     }
 }
 
-/// Insert an event created in Flectar Mail (we are the organizer).
+/// Insert an event created in Jaqsy Mail (we are the organizer).
 #[allow(clippy::too_many_arguments)]
 pub fn insert_local(
     conn: &Connection,
@@ -2342,7 +2342,7 @@ mod tests {
             &c,
             1,
             None,
-            "mine@flectar-mail",
+            "mine@jaqsy-mail",
             "Planning",
             None,
             None,
@@ -2356,7 +2356,7 @@ mod tests {
         .unwrap();
         let reply = |partstat: &str, dtstamp: &str| {
             format!(
-                "BEGIN:VCALENDAR\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:mine@flectar-mail\r\nSEQUENCE:0\r\nDTSTAMP:{dtstamp}\r\nSUMMARY:Bob's copy\r\nORGANIZER:mailto:me@test.dev\r\nATTENDEE;PARTSTAT={partstat}:mailto:BOB@test.dev\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+                "BEGIN:VCALENDAR\r\nMETHOD:REPLY\r\nBEGIN:VEVENT\r\nUID:mine@jaqsy-mail\r\nSEQUENCE:0\r\nDTSTAMP:{dtstamp}\r\nSUMMARY:Bob's copy\r\nORGANIZER:mailto:me@test.dev\r\nATTENDEE;PARTSTAT={partstat}:mailto:BOB@test.dev\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
             )
         };
         let status = |c: &Connection| get(c, id).unwrap().unwrap().attendees[0].partstat.clone();
@@ -3035,7 +3035,7 @@ mod tests {
             &c,
             1,
             None,
-            "local-1@flectar-mail",
+            "local-1@jaqsy-mail",
             "Planning",
             Some("Room 9"),
             None,
@@ -3062,7 +3062,7 @@ mod tests {
             &c,
             1,
             Some(cal),
-            "hidden-1@flectar-mail",
+            "hidden-1@jaqsy-mail",
             "Hidden event",
             None,
             None,
@@ -3106,8 +3106,8 @@ mod tests {
         let c = testutil::calendar_conn();
         let mut ids = Vec::new();
         for (uid, url) in [
-            ("same@flectar-mail", "https://meet.google.com/aaa-bbbb-ccc"),
-            ("page@flectar-mail", "https://example.com/launch"),
+            ("same@jaqsy-mail", "https://meet.google.com/aaa-bbbb-ccc"),
+            ("page@jaqsy-mail", "https://example.com/launch"),
         ] {
             let id = insert_local(
                 &c,
@@ -3195,17 +3195,17 @@ mod tests {
             ),
             // Made here: before it reaches a server, and after.
             (
-                "new@flectar-mail",
+                "new@jaqsy-mail",
                 Some("Room https://acme.zoom.us/j/4"),
                 Some("https://acme.zoom.us/j/3"),
                 None,
             ),
             (
-                "sent@flectar-mail",
+                "sent@jaqsy-mail",
                 None,
                 Some("https://acme.zoom.us/j/5"),
                 Some(raw(
-                    "sent@flectar-mail",
+                    "sent@jaqsy-mail",
                     "URL:https://meet.google.com/aaa-bbbb-ccc\r\n",
                 )),
             ),
@@ -3264,7 +3264,7 @@ mod tests {
             &c,
             1,
             Some(cal),
-            "u1@flectar-mail",
+            "u1@jaqsy-mail",
             "Planning",
             None,
             Some("Agenda"),
@@ -3328,7 +3328,7 @@ mod tests {
             &c,
             1,
             Some(cal),
-            "u1@flectar-mail",
+            "u1@jaqsy-mail",
             "Planning",
             None,
             None,
@@ -3387,7 +3387,7 @@ mod tests {
             &c,
             1,
             Some(cal),
-            "u1@flectar-mail",
+            "u1@jaqsy-mail",
             "Edit me",
             None,
             None,
@@ -3435,7 +3435,7 @@ mod tests {
 
         // Remote pull must not clobber the dirty row.
         let mut remote = sample_ics_event();
-        remote.uid = "u1@flectar-mail".into();
+        remote.uid = "u1@jaqsy-mail".into();
         remote.summary = Some("Server version".into());
         upsert_remote(
             &c,
@@ -3795,7 +3795,7 @@ mod tests {
             &c,
             1,
             None,
-            "bad-attendees@flectar-mail",
+            "bad-attendees@jaqsy-mail",
             "Corrupt",
             None,
             None,

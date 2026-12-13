@@ -1,4 +1,4 @@
-//! Flectar Mail Sync's settings page and dialogs (issue #39).
+//! Jaqsy Mail Sync's settings page and dialogs (issue #39).
 //!
 //! The core runs sync. This controller starts what the user asks for, shows
 //! where sync stands from the core's events, and draws pairing QR codes.
@@ -28,7 +28,7 @@ use std::{io::Write, path::Path};
 /// after a reset doesn't meet the file with the old one, which saving never
 /// replaces, and the newest file is the one that works.
 fn recovery_file_name(today: chrono::NaiveDate) -> String {
-    format!("flectar-mail-sync-recovery-code-{today}.txt")
+    format!("jaqsy-mail-sync-recovery-code-{today}.txt")
 }
 
 /// Staged copies of the recovery code start with this, so a copy a crash
@@ -1314,7 +1314,7 @@ mod tests {
         let day = chrono::NaiveDate::from_ymd_opt(2026, 11, 9).unwrap();
         assert_eq!(
             recovery_file_name(day),
-            "flectar-mail-sync-recovery-code-2026-11-09.txt"
+            "jaqsy-mail-sync-recovery-code-2026-11-09.txt"
         );
     }
 
