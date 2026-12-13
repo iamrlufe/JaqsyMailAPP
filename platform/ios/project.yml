@@ -32,6 +32,9 @@ targets:
         UIBackgroundModes: [fetch]
         UILaunchScreen: {}
         UIRequiresFullScreen: false
+        # App Store Connect rejects uploads that omit these (iPad multitasking).
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
     sources:
       - path: Assets.xcassets
         buildPhase: resources
