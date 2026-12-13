@@ -26,6 +26,8 @@ targets:
         CFBundleDisplayName: Jaqsy Mail
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        # Answers App Store Connect's export-compliance question on upload.
+        ITSAppUsesNonExemptEncryption: false
         # Scanning another device's QR code (platform/ios/QrScanner.m).
         NSCameraUsageDescription: Jaqsy Mail uses the camera only to scan QR codes that you choose to scan.
         NSLocalNetworkUsageDescription: Jaqsy Mail connects to mail servers on your local network.
