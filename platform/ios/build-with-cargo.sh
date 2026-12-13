@@ -46,7 +46,7 @@ for arch in $ARCHS; do
     --bin "$binary_name" \
     --no-default-features \
     --features remote-content,ios \
-    "${release_args[@]}"
+    ${release_args[@]+"${release_args[@]}"}
   executables+=("$CARGO_TARGET_DIR/$cargo_target/$profile/$binary_name")
   case "$cargo_target" in
     aarch64-apple-ios) pdfium_target=ios-device-arm64 ;;
