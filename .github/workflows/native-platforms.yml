@@ -27,15 +27,12 @@ on:
         description: Build the unsigned iOS app
         type: boolean
         default: true
+  # Packages are built on a pull request only when the packaging itself
+  # changes. Everything else is packaged on release tags or by hand.
   pull_request:
     paths:
       - ".github/workflows/native-platforms.yml"
-      - "Cargo.lock"
-      - "Cargo.toml"
-      - "build.rs"
       - "packaging/**"
-      - "resources/**"
-      - "scripts/**"
   push:
     tags:
       - "v*.*.*"
