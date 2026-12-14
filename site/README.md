@@ -1,6 +1,6 @@
 # jaqsy.kz
 
-Static site served at https://jaqsy.kz. The app links to
+Static site served at https://jaqsy.kz. The home page (`/`) is intentionally empty for now. The app links to
 `/mail/privacy/` (`privacy-policy-url` in `ui/app.slint`), and the App Store
 and Flathub require that page and the domain to be reachable.
 
