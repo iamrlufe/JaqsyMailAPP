@@ -38,9 +38,9 @@ jobs:
       - name: Leave translation catalogs to Weblate
         # Weblate's msgmerge add-on owns lang/*/LC_MESSAGES; edits from other
         # branches conflict with its pending commits and lock the component.
-        if: >-
-          !(github.head_ref == 'weblate-jaqsy-mail-mail' &&
-            github.event.pull_request.head.repo.full_name == github.repository)
+        # Off in this fork, which has no Weblate: its catalogs change in the
+        # pull requests that merge upstream.
+        if: false
         shell: bash
         run: |
           set -euo pipefail
