@@ -1,35 +1,16 @@
-import { FormField } from "components/settings-components.slint";
-import { TypeScale } from "typography.slint";
-
-// Connecting a Microsoft Exchange (on-premises) mailbox through Exchange
-// Web Services (src/exchange_setup.rs, crates/flectar-mail-core/src/ews).
+// Exchange Server accounts over Exchange Web Services (#809), set up in
+// src/exchange_setup.rs.
 export global ExchangeSetup {
-    // True once the last check signed in, so the form shows its status as
-    // a result rather than an error.
-    in-out property <bool> passed: false;
-}
-
-// What an Exchange account adds to a mail account form.
-export component ExchangeFields inherits VerticalLayout {
-    in property <bool> enabled: true;
-    in property <color> label-color;
-    in property <length> field-height: 57px;
-    in-out property <string> server;
-    spacing: 6px;
-
-    FormField {
-        enabled: root.enabled;
-        height: root.field-height;
-        label: @tr("Exchange server · Optional");
-        label-color: root.label-color;
-        value <=> root.server;
-        placeholder: @tr("Found with Autodiscover");
-    }
-    Text {
-        text: @tr("Leave the server blank to find it with Autodiscover, or enter a host name such as mail.example.com. For the username, use DOMAIN\\user or user@domain, or leave it blank to use the email address.");
-        color: root.label-color;
-        font-size: TypeScale.caption;
-        wrap: word-wrap;
-        height: self.preferred-height;
-    }
+    // Whether Exchange shows among the account types. For now it shows
+    // only for testers, who start Jaqsy Mail with FLECTAR_EXCHANGE=1.
+    in property <bool> available;
+    // Autodiscover led to a site outside the email address's domain, which
+    // gets the password only once the person allows it.
+    in-out property <bool> question-open;
+    // That site's domain.
+    in property <string> question-site;
+    // The email address's domain.
+    in property <string> question-domain;
+    // True sends the password to the site.
+    callback answer(bool);
 }

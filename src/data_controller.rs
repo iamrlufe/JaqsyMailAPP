@@ -336,8 +336,6 @@ pub(super) struct BackupRestore {
     pub(super) preferences: bool,
 }
 
-/// Restores a Jaqsy Mail account backup: account settings, profiles,
-/// colors, and preferences. Existing accounts are kept unchanged.
 /// The preferences a backup brings back into `settings`. A backup is only a
 /// file anyone can make, so none of them weakens privacy.
 fn restore_preferences(
@@ -481,47 +479,57 @@ fn restore_preferences(
     {
         settings.first_weekday = first_weekday;
     }
+    let turns_off =
+        |key: &str| preferences.get(key).and_then(|value| value.as_bool()) == Some(false);
     // Nor does it turn on remote images, which tell senders when mail
     // is read.
-    if preferences
-        .get("loadRemoteImages")
-        .and_then(|value| value.as_bool())
-        == Some(false)
-    {
+    if turns_off("loadRemoteImages") {
         settings.load_remote_images = false;
+    }
+    // Nor does it keep tracking in links that this device takes out.
+    if preferences
+        .get("removeLinkTracking")
+        .and_then(|value| value.as_bool())
+        == Some(true)
+    {
+        settings.remove_link_tracking = true;
     }
     if let Some(choice) = exported_mark_read(preferences) {
         settings.mark_read = choice;
     }
-    if let Some(enabled) = preferences
-        .get("collectOutgoingContacts")
-        .and_then(|value| value.as_bool())
-    {
-        settings.collect_outgoing_contacts = enabled;
+    // Nor does it start remembering the people mail comes from or goes
+    // to, or suggest them anywhere new: a sender it remembered could be
+    // offered in place of the person the user means to write to.
+    if turns_off("collectOutgoingContacts") {
+        settings.collect_outgoing_contacts = false;
     }
-    if let Some(enabled) = preferences
-        .get("collectIncomingContacts")
-        .and_then(|value| value.as_bool())
-    {
-        settings.collect_incoming_contacts = enabled;
+    if turns_off("collectIncomingContacts") {
+        settings.collect_incoming_contacts = false;
     }
-    if let Some(enabled) = preferences
-        .get("contactSuggestAllAccounts")
-        .and_then(|value| value.as_bool())
-    {
-        settings.contact_suggest_all_accounts = enabled;
+    if turns_off("contactSuggestAllAccounts") {
+        settings.contact_suggest_all_accounts = false;
     }
-    if let Some(enabled) = preferences
-        .get("suggestLearnedContacts")
-        .and_then(|value| value.as_bool())
-    {
-        settings.suggest_learned_contacts = enabled;
+    if turns_off("suggestLearnedContacts") {
+        settings.suggest_learned_contacts = false;
     }
     if let Some(enabled) = preferences
         .get("spellingEnabled")
         .and_then(|value| value.as_bool())
     {
         settings.spelling_enabled = enabled;
+    }
+    if let Some(enabled) = preferences
+        .get("singleKeyShortcuts")
+        .and_then(|value| value.as_bool())
+    {
+        settings.single_key_shortcuts = enabled;
+    }
+    // Keys the app refuses, such as Tab, stay unused when it applies them.
+    if let Some(shortcuts) = preferences
+        .get("keyboardShortcuts")
+        .and_then(|value| serde_json::from_value(value.clone()).ok())
+    {
+        settings.keyboard_shortcuts = shortcuts;
     }
     if let Some(languages) = preferences.get("spellingLanguages") {
         settings.spelling_languages = languages.as_array().map(|languages| {
@@ -577,24 +585,7 @@ fn restore_preferences(
     {
         settings.sync_interval_minutes = minutes;
     }
-    if let Some(enabled) = preferences
-        .get("closeToTray")
-        .and_then(|value| value.as_bool())
-    {
-        settings.close_to_tray = enabled;
-    }
-    if let Some(enabled) = preferences
-        .get("showTrayIcon")
-        .and_then(|value| value.as_bool())
-    {
-        settings.show_tray_icon = enabled;
-    }
-    if let Some(enabled) = preferences
-        .get("startMinimized")
-        .and_then(|value| value.as_bool())
-    {
-        settings.start_minimized = Some(enabled);
-    }
+    settings.background.restore(preferences);
     if let Some(enabled) = preferences
         .get("showAccountMarkers")
         .and_then(|value| value.as_bool())
@@ -613,6 +604,8 @@ fn receipt_eagerness(policy: flectar_mail_core::models::ReadReceiptPolicy) -> u8
     }
 }
 
+/// Restores a Jaqsy Mail account backup: account settings, profiles,
+/// colors, and preferences. Existing accounts are kept unchanged.
 pub(super) fn restore_account_backup(
     app: &AppWindow,
     bytes: &[u8],
@@ -747,7 +740,7 @@ pub(super) fn restore_account_backup(
     app.invoke_mail_profile_changed();
     update_connected_accounts(app, state, runtime, accounts, configs);
     refresh_rows_only(app, state, runtime);
-    apply_settings(app, state, runtime, &settings, SettingsChange::Replaced);
+    apply_settings(app, state, runtime, &settings, SettingsChange::Restored);
     Ok(restore)
 }
 
@@ -1389,7 +1382,10 @@ pub(super) fn register_data_management_callbacks(
                     "timeFormat": settings.time_format,
                     "firstWeekday": settings.first_weekday,
                     "loadRemoteImages": settings.load_remote_images,
+                    "removeLinkTracking": settings.remove_link_tracking,
                     "markRead": settings.mark_read.as_str(),
+                    "singleKeyShortcuts": settings.single_key_shortcuts,
+                    "keyboardShortcuts": settings.keyboard_shortcuts,
                     "collectOutgoingContacts": settings.collect_outgoing_contacts,
                     "collectIncomingContacts": settings.collect_incoming_contacts,
                     "contactSuggestAllAccounts": settings.contact_suggest_all_accounts,
@@ -1403,9 +1399,9 @@ pub(super) fn register_data_management_callbacks(
                     "notificationScope": settings.notification_scope,
                     "soundEnabled": settings.sound_enabled,
                     "syncIntervalMinutes": settings.sync_interval_minutes,
-                    "closeToTray": settings.close_to_tray,
-                    "showTrayIcon": settings.show_tray_icon,
-                    "startMinimized": settings.starts_minimized(),
+                    "showTrayIcon": settings.background.show_tray_icon,
+                    "keepRunningOnClose": settings.background.keep_running_on_close,
+                    "startInBackground": settings.background.start_in_background,
                     "windowFrame": settings.window_frame,
                     "showAccountMarkers": settings.show_account_badges,
                     "accountColors": account_colors,
@@ -1706,7 +1702,7 @@ pub(super) fn register_data_management_callbacks(
                         &data_reset_state,
                         &data_reset_runtime,
                         &Settings::default(),
-                        SettingsChange::Replaced,
+                        SettingsChange::Reset,
                     );
                     app.global::<TabsUi>().invoke_reset();
                     app.invoke_cancel_storage_usage();
@@ -1787,6 +1783,7 @@ mod tests {
         let crafted = serde_json::json!({
             "readReceipts": "always",
             "loadRemoteImages": true,
+            "removeLinkTracking": false,
             "emptyTrashAfterDays": 1,
             "emptyJunkAfterDays": 1,
             "translation": {
@@ -1800,6 +1797,7 @@ mod tests {
         restore_preferences(&mut settings, &crafted);
         assert_eq!(settings.read_receipts, ReadReceiptPolicy::Ask);
         assert!(!settings.load_remote_images);
+        assert!(settings.remove_link_tracking);
         assert_eq!(settings.empty_trash_after_days, 0);
         assert_eq!(settings.empty_junk_after_days, 30);
         assert_eq!(settings.translation.service, "deepl");
@@ -1812,15 +1810,130 @@ mod tests {
 
         // What keeps mail more private comes back, as do settings for the
         // server already set up.
+        settings.remove_link_tracking = false;
         let careful = serde_json::json!({
             "readReceipts": "never",
+            "removeLinkTracking": true,
             "emptyJunkAfterDays": 60,
             "ai": {"url": "http://localhost:11434/v1", "model": "bigger"}
         });
         restore_preferences(&mut settings, &careful);
         assert_eq!(settings.read_receipts, ReadReceiptPolicy::Never);
+        assert!(settings.remove_link_tracking);
         assert_eq!(settings.empty_junk_after_days, 60);
         assert_eq!(settings.ai.model, "bigger");
+    }
+
+    /// Keys people changed come back with a backup, for every operating
+    /// system; a value this version can't read leaves the current keys.
+    #[test]
+    fn a_backup_brings_back_keyboard_shortcuts() {
+        use flectar_mail_core::models::Settings;
+        let mut settings = Settings::default();
+        restore_preferences(
+            &mut settings,
+            &serde_json::json!({
+                "keyboardShortcuts": {
+                    "linux": {"archive": [["Control", "e"]], "spam": []},
+                    "macos": {"reply": [["Control", "Shift", "y"]]}
+                }
+            }),
+        );
+        let restored = settings.keyboard_shortcuts.clone();
+        assert_eq!(
+            restored["linux"]["archive"],
+            vec![vec!["Control".to_owned(), "e".to_owned()]]
+        );
+        assert!(restored["linux"]["spam"].is_empty());
+        assert_eq!(restored["macos"].len(), 1);
+
+        restore_preferences(
+            &mut settings,
+            &serde_json::json!({"keyboardShortcuts": {"linux": "archive"}}),
+        );
+        assert_eq!(settings.keyboard_shortcuts, restored);
+    }
+
+    /// A backup can stop the app remembering and suggesting people, each
+    /// switch on its own, but never start it.
+    #[test]
+    fn a_backup_never_starts_remembering_people() {
+        use flectar_mail_core::models::Settings;
+        const KEYS: [&str; 4] = [
+            "collectOutgoingContacts",
+            "collectIncomingContacts",
+            "contactSuggestAllAccounts",
+            "suggestLearnedContacts",
+        ];
+        let all = |on: bool| Settings {
+            collect_outgoing_contacts: on,
+            collect_incoming_contacts: on,
+            contact_suggest_all_accounts: on,
+            suggest_learned_contacts: on,
+            ..Default::default()
+        };
+        let switches = |settings: &Settings| {
+            [
+                settings.collect_outgoing_contacts,
+                settings.collect_incoming_contacts,
+                settings.contact_suggest_all_accounts,
+                settings.suggest_learned_contacts,
+            ]
+        };
+        for (index, key) in KEYS.into_iter().enumerate() {
+            let mut settings = all(false);
+            restore_preferences(&mut settings, &serde_json::json!({ key: true }));
+            assert_eq!(switches(&settings), [false; 4], "{key} stays off");
+
+            let mut settings = all(true);
+            restore_preferences(&mut settings, &serde_json::json!({ key: true }));
+            assert_eq!(switches(&settings), [true; 4], "{key} stays on");
+
+            restore_preferences(&mut settings, &serde_json::json!({ key: false }));
+            let mut expected = [true; 4];
+            expected[index] = false;
+            assert_eq!(switches(&settings), expected, "{key} turns off alone");
+        }
+
+        // A new device's defaults stay as they are under a backup that
+        // turns everything on.
+        let mut settings = Settings::default();
+        let everything_on = KEYS
+            .into_iter()
+            .map(|key| (key.to_owned(), serde_json::Value::Bool(true)))
+            .collect::<serde_json::Map<_, _>>();
+        restore_preferences(&mut settings, &everything_on.into());
+        assert_eq!(switches(&settings), switches(&Settings::default()));
+    }
+
+    #[test]
+    fn restoring_background_choices_replaces_legacy_defaults_and_keeps_unrelated_choices() {
+        use flectar_mail_core::models::{BackgroundSettings, Settings};
+        use serde_json::json;
+
+        let mut settings = Settings::default();
+        restore_preferences(
+            &mut settings,
+            &json!({"closeToTray": true, "showTrayIcon": false}),
+        );
+        assert!(settings.background.show_tray_icon);
+        assert!(settings.background.start_in_background);
+        restore_preferences(&mut settings, &json!({"showTrayIcon": false}));
+        let hidden = BackgroundSettings {
+            show_tray_icon: false,
+            keep_running_on_close: true,
+            start_in_background: true,
+        };
+        assert_eq!(settings.background, hidden);
+        restore_preferences(&mut settings, &json!({"theme": "light"}));
+        assert_eq!(settings.background, hidden);
+        restore_preferences(
+            &mut settings,
+            &json!({"showTrayIcon": true, "closeToTray": false}),
+        );
+        assert!(settings.background.show_tray_icon);
+        assert!(!settings.background.keep_running_on_close);
+        assert!(!settings.background.start_in_background);
     }
 
     #[test]
@@ -1863,6 +1976,19 @@ mod tests {
         app.on_load_storage_usage(move || loads.borrow_mut().push("load"));
         let cancellations = calls.clone();
         app.on_cancel_storage_usage(move || cancellations.borrow_mut().push("cancel"));
+        slint::platform::update_timers_and_animations();
+        calls.borrow_mut().clear();
+
+        // A Storage page kept from the last run waits for the store.
+        app.set_settings_tab("Data".into());
+        app.invoke_open_settings();
+        slint::platform::update_timers_and_animations();
+        assert!(calls.borrow().is_empty());
+        app.set_startup_ready(true);
+        slint::platform::update_timers_and_animations();
+        assert_eq!(*calls.borrow(), ["load"]);
+        app.invoke_close_settings();
+        app.set_settings_tab("General".into());
         slint::platform::update_timers_and_animations();
         calls.borrow_mut().clear();
 
