@@ -881,7 +881,7 @@ fn button_for_event(
 
 impl AndroidWindowAdapter {
     /// Back that no element took, which comes as a key while Android's
-    /// OnBackInvokedCallback is off, as Jaqsy Mail's manifest sets it. The app
+    /// OnBackInvokedCallback is off, as Flectar Mail's manifest sets it. The app
     /// gets it as a close request when it's released, as before Slint 1.18, and
     /// keeps the window by refusing it. The press waits for that, so Android
     /// doesn't act on it.
