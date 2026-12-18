@@ -1498,9 +1498,7 @@ async fn body_actor(ctx: SyncCtx, config: AccountConfig, mut rx: mpsc::Receiver<
             // Exchange accounts aren't searched on their servers yet, which
             // the app knows (see `search_server`).
             PriorityFetchCmd::Search { complete, .. } => {
-                let _ = complete.send(Err(
-                    "Jaqsy Mail doesn't search Exchange servers yet".into()
-                ));
+                let _ = complete.send(Err("Jaqsy Mail doesn't search Exchange servers yet".into()));
             }
         }
     }
