@@ -470,13 +470,13 @@ msgstr ""
 msgid ""
 "Only what you use an AI feature on: the conversation you summarize, or the "
 "text you ask it to work on. It gets the text a message shows, not text a "
-"sender hid in it, and never your other mail. AI text can be wrong, so "
-"Jaqsy Mail marks it, and nothing it writes goes out until you send it."
+"sender hid in it, and never your other mail. AI text can be wrong, so Jaqsy "
+"Mail marks it, and nothing it writes goes out until you send it."
 msgstr ""
 
 #: ui/app-icon.slint
 #: ui/components/composer-actions.slint
-msgid "Orange"
+msgid "Black"
 msgstr ""
 
 #: ui/app-icon.slint
@@ -1321,8 +1321,8 @@ msgstr ""
 
 #: ui/app.slint
 msgid ""
-"In Claude Desktop, open Settings, Developer, Edit Config, and add flectar-"
-"mail to the mcpServers in that file. Then restart Claude Desktop."
+"In Claude Desktop, open Settings, Developer, Edit Config, and add jaqsy-mail "
+"to the mcpServers in that file. Then restart Claude Desktop."
 msgstr ""
 
 #: ui/app.slint
@@ -1331,8 +1331,8 @@ msgstr ""
 
 #: ui/app.slint
 msgid ""
-"Click Add to VS Code to review it there, or add jaqsy-mail to the "
-"mcpServers in ~/.copilot/mcp-config.json."
+"Click Add to VS Code to review it there, or add jaqsy-mail to the mcpServers "
+"in ~/.copilot/mcp-config.json."
 msgstr ""
 
 #: ui/app.slint
@@ -3776,14 +3776,14 @@ msgstr ""
 
 #: ui/app.slint
 msgid ""
-"POP3 accounts can't have automatic replies from Jaqsy Mail. Your "
-"provider's webmail may offer them."
+"POP3 accounts can't have automatic replies from Jaqsy Mail. Your provider's "
+"webmail may offer them."
 msgstr ""
 
 #: ui/app.slint
 msgid ""
-"Jaqsy Mail can't set a shared mailbox's automatic replies. In Outlook on "
-"the web, open the mailbox with Open another mailbox, then set them in its "
+"Jaqsy Mail can't set a shared mailbox's automatic replies. In Outlook on the "
+"web, open the mailbox with Open another mailbox, then set them in its "
 "settings."
 msgstr ""
 
@@ -4202,15 +4202,15 @@ msgstr ""
 #: ui/app.slint
 msgid ""
 "Part of the mail database cannot be read, and a repair would lose what is in "
-"it. Jaqsy Mail left the database as it is. Mail on your mail servers is "
-"not affected. Copy the diagnostics for support."
+"it. Jaqsy Mail left the database as it is. Mail on your mail servers is not "
+"affected. Copy the diagnostics for support."
 msgstr ""
 
 #: ui/app.slint
 msgid ""
-"Something else on this device has the mail database open, so Jaqsy Mail "
-"did not repair it. Close other apps that use Jaqsy Mail's data, then "
-"repair again."
+"Something else on this device has the mail database open, so Jaqsy Mail did "
+"not repair it. Close other apps that use Jaqsy Mail's data, then repair "
+"again."
 msgstr ""
 
 #: ui/app.slint
@@ -4499,8 +4499,8 @@ msgstr ""
 #: ui/components/account-mail-preferences.slint
 msgid ""
 "Add an alias or another address your mail server lets you send from. The "
-"server decides when you send; Jaqsy Mail shows whether it accepted the "
-"last message."
+"server decides when you send; Jaqsy Mail shows whether it accepted the last "
+"message."
 msgstr ""
 
 #: ui/components/account-mail-preferences.slint
@@ -4924,8 +4924,8 @@ msgstr ""
 #: ui/components/agent-access-page.slint
 msgid ""
 "Let AI apps on this computer, such as a desktop assistant or a local model, "
-"read your mail through the Model Context Protocol (MCP). Jaqsy Mail runs "
-"no AI itself."
+"read your mail through the Model Context Protocol (MCP). Jaqsy Mail runs no "
+"AI itself."
 msgstr ""
 
 #: ui/components/agent-access-page.slint
@@ -5795,6 +5795,10 @@ msgid "Red"
 msgstr ""
 
 #: ui/components/composer-actions.slint
+msgid "Orange"
+msgstr ""
+
+#: ui/components/composer-actions.slint
 msgid "Yellow"
 msgstr ""
 
@@ -5804,10 +5808,6 @@ msgstr ""
 
 #: ui/components/composer-actions.slint
 msgid "Magenta"
-msgstr ""
-
-#: ui/components/composer-actions.slint
-msgid "Black"
 msgstr ""
 
 #. Grays for screen readers, numbered away from mid gray.
@@ -6885,8 +6885,8 @@ msgstr ""
 
 #: ui/components/invitation-card.slint
 msgid ""
-"Jaqsy Mail couldn't confirm that {} sent this update, so your calendar "
-"keeps its version."
+"Jaqsy Mail couldn't confirm that {} sent this update, so your calendar keeps "
+"its version."
 msgstr ""
 
 #: ui/components/invitation-card.slint
@@ -7592,14 +7592,14 @@ msgstr ""
 
 #: ui/components/rule-editor.slint
 msgid ""
-"Runs while Jaqsy Mail is open, as the server can't look for patterns the "
-"way Jaqsy Mail does."
+"Runs while Jaqsy Mail is open, as the server can't look for patterns the way "
+"Jaqsy Mail does."
 msgstr ""
 
 #: ui/components/rule-editor.slint
 msgid ""
-"Runs while Jaqsy Mail is open, as the server can't tell attachments the "
-"way Jaqsy Mail does."
+"Runs while Jaqsy Mail is open, as the server can't tell attachments the way "
+"Jaqsy Mail does."
 msgstr ""
 
 #: ui/components/rule-editor.slint
@@ -7610,14 +7610,14 @@ msgstr ""
 
 #: ui/components/rule-editor.slint
 msgid ""
-"Runs while Jaqsy Mail is open, as the server can't compare names. To "
-"compare addresses there, include the @, as in @example.com."
+"Runs while Jaqsy Mail is open, as the server can't compare names. To compare "
+"addresses there, include the @, as in @example.com."
 msgstr ""
 
 #: ui/components/rule-editor.slint
 msgid ""
-"Runs while Jaqsy Mail is open, as the server can't file mail into one of "
-"its folders."
+"Runs while Jaqsy Mail is open, as the server can't file mail into one of its "
+"folders."
 msgstr ""
 
 #: ui/components/rule-editor.slint
@@ -7631,8 +7631,8 @@ msgstr ""
 
 #: ui/components/rule-editor.slint
 msgid ""
-"Runs while Jaqsy Mail is open, as a rule above it does, and the server "
-"runs its rules first."
+"Runs while Jaqsy Mail is open, as a rule above it does, and the server runs "
+"its rules first."
 msgstr ""
 
 #: ui/components/rule-editor.slint
@@ -7661,8 +7661,8 @@ msgstr ""
 
 #: ui/components/rule-editor.slint
 msgid ""
-"Runs while Jaqsy Mail is open, as the server would run it even after a "
-"rule above it files mail away or stops the rules."
+"Runs while Jaqsy Mail is open, as the server would run it even after a rule "
+"above it files mail away or stops the rules."
 msgstr ""
 
 #: ui/components/rule-editor.slint
@@ -8370,8 +8370,8 @@ msgstr ""
 msgid ""
 "Keep your accounts, preferences, templates, snoozes and reply reminders the "
 "same on all your devices, and let any of them send your scheduled emails. "
-"Everything is end-to-end encrypted, so not even Jaqsy Mail can read it. "
-"Your mail, contacts and calendars keep syncing with your mail provider."
+"Everything is end-to-end encrypted, so not even Jaqsy Mail can read it. Your "
+"mail, contacts and calendars keep syncing with your mail provider."
 msgstr ""
 
 #: ui/device-sync.slint
@@ -8799,8 +8799,8 @@ msgstr ""
 msgid ""
 "If you lose all your devices, these 24 words bring your sync back. Anyone "
 "who has them can read your synced setup, so write them down or save them "
-"somewhere only you can reach, such as a password manager. Jaqsy Mail "
-"cannot show them again."
+"somewhere only you can reach, such as a password manager. Jaqsy Mail cannot "
+"show them again."
 msgstr ""
 
 #: ui/device-sync.slint
@@ -8847,8 +8847,8 @@ msgstr ""
 
 #: ui/device-sync.slint
 msgid ""
-"On your other device, open Jaqsy Mail and choose Enter code, on the "
-"welcome screen or in Settings → Sync → Connect this device. Then type:"
+"On your other device, open Jaqsy Mail and choose Enter code, on the welcome "
+"screen or in Settings → Sync → Connect this device. Then type:"
 msgstr ""
 
 #: ui/device-sync.slint
@@ -9447,9 +9447,8 @@ msgstr ""
 
 #: ui/dialogs/import-dialog.slint
 msgid ""
-"{} keeps your password off its unencrypted connection, but Jaqsy Mail "
-"would send it in the clear. Turn on SSL/TLS or STARTTLS for this server "
-"first."
+"{} keeps your password off its unencrypted connection, but Jaqsy Mail would "
+"send it in the clear. Turn on SSL/TLS or STARTTLS for this server first."
 msgstr ""
 
 #: ui/dialogs/import-dialog.slint
@@ -9465,8 +9464,7 @@ msgid ""
 msgstr ""
 
 #: ui/dialogs/import-dialog.slint
-msgid ""
-"The incoming server signs in with {}, which Jaqsy Mail does not support."
+msgid "The incoming server signs in with {}, which Jaqsy Mail does not support."
 msgstr ""
 
 #: ui/dialogs/import-dialog.slint
@@ -9476,8 +9474,7 @@ msgid ""
 msgstr ""
 
 #: ui/dialogs/import-dialog.slint
-msgid ""
-"The outgoing server signs in with {}, which Jaqsy Mail does not support."
+msgid "The outgoing server signs in with {}, which Jaqsy Mail does not support."
 msgstr ""
 
 #: ui/dialogs/import-dialog.slint
@@ -9870,8 +9867,7 @@ msgstr ""
 
 #: ui/dialogs/import-dialog.slint
 msgid "One account was already in Jaqsy Mail and was left unchanged."
-msgid_plural ""
-"{n} accounts were already in Jaqsy Mail and were left unchanged."
+msgid_plural "{n} accounts were already in Jaqsy Mail and were left unchanged."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -10368,8 +10364,8 @@ msgstr[1] ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Your mail stays with your mail provider. Jaqsy Mail Sync carries your "
-"setup and sign-ins, and a scheduled message until it goes out."
+"Your mail stays with your mail provider. Jaqsy Mail Sync carries your setup "
+"and sign-ins, and a scheduled message until it goes out."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -10682,8 +10678,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Jaqsy Mail checks for new mail about every 15 minutes in the background, "
-"and less often while your phone is idle."
+"Jaqsy Mail checks for new mail about every 15 minutes in the background, and "
+"less often while your phone is idle."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -11383,14 +11379,14 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Closing the window hides Jaqsy Mail while mail continues syncing. Open "
-"Jaqsy Mail again to bring its window back."
+"Closing the window hides Jaqsy Mail while mail continues syncing. Open Jaqsy "
+"Mail again to bring its window back."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Opens Jaqsy Mail when you sign in. It's also listed in your system's "
-"startup apps."
+"Opens Jaqsy Mail when you sign in. It's also listed in your system's startup "
+"apps."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -11405,8 +11401,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"To open email links from browsers and other apps here, choose Jaqsy Mail "
-"for email in your system's default apps."
+"To open email links from browsers and other apps here, choose Jaqsy Mail for "
+"email in your system's default apps."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -11565,8 +11561,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Their mail goes to Spam when Jaqsy Mail receives it. Block a sender from "
-"the menu of one of their messages."
+"Their mail goes to Spam when Jaqsy Mail receives it. Block a sender from the "
+"menu of one of their messages."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -11584,15 +11580,14 @@ msgstr ""
 #: ui/dialogs/settings-dialog.slint
 msgid ""
 "Rules sort new mail as it arrives in an Inbox, trying them from the top. "
-"Where the server can run a rule, it does, so the rule works while Flectar "
-"Mail is closed. Other rules run while Jaqsy Mail is open."
+"Where the server can run a rule, it does, so the rule works while Jaqsy Mail "
+"is closed. Other rules run while Jaqsy Mail is open."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
 "The server for {} runs your filter script “{}”. Jaqsy Mail can run its "
-"rules there too, before that script, so they work while Jaqsy Mail is "
-"closed."
+"rules there too, before that script, so they work while Jaqsy Mail is closed."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -11613,8 +11608,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Gmail still runs filters Jaqsy Mail put there for {}. Google asks you to "
-"let Jaqsy Mail change Gmail settings again, so it can remove them."
+"Gmail still runs filters Jaqsy Mail put there for {}. Google asks you to let "
+"Jaqsy Mail change Gmail settings again, so it can remove them."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -11631,15 +11626,15 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Outlook can run some of these rules for {}, so they work while Jaqsy Mail "
-"is closed. Microsoft asks you to let Jaqsy Mail change Outlook settings "
-"and see your folders first."
+"Outlook can run some of these rules for {}, so they work while Jaqsy Mail is "
+"closed. Microsoft asks you to let Jaqsy Mail change Outlook settings and see "
+"your folders first."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"The rules Jaqsy Mail put on the server for {} were changed elsewhere, so "
-"the rules here run while Jaqsy Mail is open."
+"The rules Jaqsy Mail put on the server for {} were changed elsewhere, so the "
+"rules here run while Jaqsy Mail is open."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -11656,8 +11651,8 @@ msgstr ""
 #: ui/dialogs/settings-dialog.slint
 msgid ""
 "Your own Outlook rules for {} move some mail without stopping the rules "
-"after them. Jaqsy Mail can run its rules on Outlook too, so they work "
-"while it's closed, but Outlook would then run them on that mail as well."
+"after them. Jaqsy Mail can run its rules on Outlook too, so they work while "
+"it's closed, but Outlook would then run them on that mail as well."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -12343,8 +12338,8 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Optional paid services from Flectar. Jaqsy Mail stays free and works "
-"without them."
+"Optional paid services from Flectar. Jaqsy Mail stays free and works without "
+"them."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -12389,11 +12384,7 @@ msgid "Built by Flectar with help from the open-source community."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
-msgid "Flectar"
-msgstr ""
-
-#: ui/dialogs/settings-dialog.slint
-msgid "Company website"
+msgid "The open-source project Jaqsy Mail is based on"
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -12413,7 +12404,7 @@ msgid "How Jaqsy Mail handles your data."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
-msgid "Read it on flectar.com"
+msgid "Read it on jaqsy.kz"
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -12432,8 +12423,7 @@ msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
 msgid ""
-"Jaqsy Mail is released under the GNU Affero General Public License v3.0 "
-"only."
+"Jaqsy Mail is released under the GNU Affero General Public License v3.0 only."
 msgstr ""
 
 #: ui/dialogs/settings-dialog.slint
@@ -13072,14 +13062,14 @@ msgstr ""
 
 #: ui/dialogs/store-damage-dialog.slint
 msgid ""
-"Jaqsy Mail found damage in its calendar database on this device. Some "
-"events may not show or save until it is repaired."
+"Jaqsy Mail found damage in its calendar database on this device. Some events "
+"may not show or save until it is repaired."
 msgstr ""
 
 #: ui/dialogs/store-damage-dialog.slint
 msgid ""
-"Jaqsy Mail found damage in its files database on this device. Offline "
-"files and transfers may not show or save until it is repaired."
+"Jaqsy Mail found damage in its files database on this device. Offline files "
+"and transfers may not show or save until it is repaired."
 msgstr ""
 
 #: ui/dialogs/store-damage-dialog.slint
@@ -13151,8 +13141,8 @@ msgstr ""
 
 #: ui/dialogs/store-damage-dialog.slint
 msgid ""
-"Jaqsy Mail is rebuilding the database from everything it holds. Keep the "
-"app open until it is done."
+"Jaqsy Mail is rebuilding the database from everything it holds. Keep the app "
+"open until it is done."
 msgstr ""
 
 #: ui/dialogs/store-damage-dialog.slint
@@ -13615,8 +13605,7 @@ msgid "The proxy asks for {} sign-in, which Jaqsy Mail doesn't support."
 msgstr ""
 
 #: ui/network.slint
-msgid ""
-"The proxy asks for a way of signing in that Jaqsy Mail doesn't support."
+msgid "The proxy asks for a way of signing in that Jaqsy Mail doesn't support."
 msgstr ""
 
 #: ui/network.slint
@@ -13676,8 +13665,8 @@ msgstr ""
 #: ui/network.slint
 msgid ""
 "Every connection Jaqsy Mail makes goes through this proxy. If it can't be "
-"reached, Jaqsy Mail doesn't connect without it. Your system may still "
-"check certificates with their issuers directly."
+"reached, Jaqsy Mail doesn't connect without it. Your system may still check "
+"certificates with their issuers directly."
 msgstr ""
 
 #: ui/network.slint
