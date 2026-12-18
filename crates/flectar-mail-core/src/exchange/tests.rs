@@ -76,7 +76,7 @@ async fn signs_in_with_ntlm_once_per_connection() {
                 .user_agent
                 .as_deref()
                 .unwrap()
-                .starts_with("Flectar-Mail/")
+                .starts_with("Jaqsy-Mail/")
         );
         assert_eq!(request.basic, None);
     }
