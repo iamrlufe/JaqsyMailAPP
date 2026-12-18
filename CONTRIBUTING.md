@@ -13,7 +13,7 @@ and safe for a mail client that handles private user data.
 
 ## Translations
 
-Translations come from Flectar Mail's catalogs and are edited directly in
+Translations come from Jaqsy Mail's catalogs and are edited directly in
 `lang/*/LC_MESSAGES/jaqsy-mail.po`. When a change adds, edits or moves
 translatable strings in `.slint` files, run
 `scripts/update-translation-template.sh` (it needs `slint-tr-extractor` 1.19.0)
@@ -67,8 +67,12 @@ cargo fmt --all -- --check
 python3 scripts/check-platform-gates.py
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-slint-viewer --edition 1.19 --check ui/app.slint
+slint-viewer --check .
 ```
+
+CI runs the tests with [cargo-nextest](https://nexte.st/), which gives each
+test a process of its own. To run them the same way, use
+`cargo nextest run --workspace --all-targets --locked`.
 
 UI changes must be rendered and inspected in light and dark themes. Responsive
 changes must also be checked at the documented phone and tablet preview sizes.

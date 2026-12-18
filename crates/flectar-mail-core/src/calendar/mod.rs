@@ -12,7 +12,11 @@ pub mod alarms;
 pub(crate) mod edit;
 pub mod editor;
 mod timezones;
+pub use timezones::{WrittenZone, written_zone};
 mod windows_zones;
+
+#[cfg(test)]
+pub(crate) use timezones::test_zone;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct IcsAttendee {
@@ -670,7 +674,7 @@ const MEETING_HOSTS: &[&str] = &[
 ];
 
 /// `value` when it is a web address.
-fn web_address(value: &str) -> Option<&str> {
+pub(crate) fn web_address(value: &str) -> Option<&str> {
     let value = value.trim();
     let scheme = value.get(..8).unwrap_or(value).to_ascii_lowercase();
     let rest = if scheme.starts_with("https://") {
@@ -813,6 +817,9 @@ pub fn parse_ics(text: &str) -> Vec<IcsEvent> {
                             if is_meeting_link(url) {
                                 offer_join_link(&mut join_link, 5, url);
                             }
+                        } else if ev.url.is_none() && crate::mid_url::message_id(value).is_some() {
+                            // The message an event was made from (#260).
+                            ev.url = Some(value.trim().to_owned());
                         }
                     }
                     // RFC 7986 §5.11; it may come more than once, for
@@ -1227,12 +1234,18 @@ impl SeriesClock {
         if value.ends_with('Z') || !value.contains('T') {
             return Self(Clock::Utc);
         }
+        line_tzid(start).map_or(Self(Clock::Device), |id| Self::named(&id, zones))
+    }
+
+    /// The clock of the time zone `id`, in a calendar that defines the time
+    /// zones `zones`.
+    fn named(id: &str, zones: &HashMap<String, Vec<TzObservance>>) -> Self {
         // A time zone the calendar doesn't define is read as this device's
         // (see `resolve_dt`).
-        match line_tzid(start).and_then(|tzid| zones.get(&tzid)) {
+        match zones.get(id) {
             Some(observances) => Self(Clock::Zone(observances.clone())),
-            None => line_tzid(start)
-                .and_then(|id| jiff::tz::db().get(&id).ok())
+            None => jiff::tz::db()
+                .get(id)
                 .map_or(Self(Clock::Device), |zone| Self(Clock::Iana(zone))),
         }
     }
@@ -1448,36 +1461,18 @@ impl CalendarParts {
 }
 
 /// What an invitation leaves in the calendar: its events, without the
-/// METHOD that made it a message (RFC 4791 §4.1) and without the alarms they
-/// carry, since an organizer's reminders aren't the attendee's (RFC 9671 §4).
+/// METHOD that made it a message (RFC 4791 §4.1) and without the alarms it
+/// carries, since an organizer's reminders aren't the attendee's (RFC 9671
+/// §4). They go from every part of it, so that none reminds even where its
+/// components don't add up.
 pub(crate) fn stored_form(calendar: &str) -> String {
     let mut parts = CalendarParts::parse(calendar);
     parts
         .properties
         .retain(|line| !property_is(line, &["METHOD"]));
+    alarms::strip(&mut parts.properties);
     for component in &mut parts.components {
-        if component.kind != "VEVENT" {
-            continue;
-        }
-        let mut kept = Vec::with_capacity(component.lines.len());
-        let mut alarm_depth = 0usize;
-        for line in std::mem::take(&mut component.lines) {
-            let upper = line.to_ascii_uppercase();
-            if alarm_depth > 0 {
-                if upper.starts_with("BEGIN:") {
-                    alarm_depth += 1;
-                } else if upper.starts_with("END:") {
-                    alarm_depth -= 1;
-                }
-                continue;
-            }
-            if upper == "BEGIN:VALARM" {
-                alarm_depth = 1;
-                continue;
-            }
-            kept.push(line);
-        }
-        component.lines = kept;
+        alarms::strip(&mut component.lines);
     }
     parts.render()
 }
@@ -2662,6 +2657,64 @@ mod tests {
             2,
             "the series and its moved occurrence"
         );
+    }
+
+    #[test]
+    fn the_stored_form_drops_every_alarm_the_reminders_read() {
+        const ALARM: &str = "ACTION:DISPLAY\r\nDESCRIPTION:Now\r\nTRIGGER:-PT1H\r\n";
+        let no_alarms = alarms::EventAlarms::default();
+        let invitation = |inside: &str| {
+            format!(
+                "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN:VEVENT\r\nUID:plan@example.com\r\n\
+                 DTSTART:20270104T090000Z\r\nSUMMARY:Planning\r\n{inside}END:VEVENT\r\n\
+                 END:VCALENDAR\r\n"
+            )
+        };
+        // However the alarm's lines are written, as long as the reminders
+        // read them.
+        let spellings = [
+            format!("BEGIN:VALARM \r\n{ALARM}END:VALARM\r\n"),
+            format!("BEGIN;X-A=1:VALARM\r\n{ALARM}END;X-A=1:VALARM\r\n"),
+            format!("begin:valarm\r\n{ALARM}end:valarm\r\n"),
+            format!(
+                "BEGIN:VALARM\r\n{ALARM}BEGIN:VLOCATION\r\nUID:near\r\nEND:VLOCATION\r\n\
+                 END:VALARM\r\n"
+            ),
+        ];
+        for spelling in &spellings {
+            let sent = invitation(spelling);
+            assert!(alarms::parse(&sent).series.is_some(), "{sent}");
+            let stored = stored_form(&sent);
+            assert_eq!(alarms::parse(&stored), no_alarms, "{stored}");
+            let events = parse_ics(&stored);
+            assert_eq!(events.len(), 1, "{stored}");
+            assert_eq!(events[0].summary.as_deref(), Some("Planning"));
+        }
+        // And wherever the reminders find it, even where the calendar's
+        // components don't add up.
+        let misplaced = [
+            invitation(&format!(
+                "BEGIN;X-A=1:X-NOTE\r\nEND:X-NOTE\r\nBEGIN:VALARM\r\n{ALARM}END:VALARM\r\n"
+            )),
+            invitation("").replace(
+                "END:VCALENDAR",
+                &format!(
+                    "BEGIN:X-WRAP\r\nBEGIN:VEVENT\r\nUID:plan@example.com\r\n\
+                     DTSTART:20270104T090000Z\r\nBEGIN:VALARM\r\n{ALARM}END:VALARM\r\n\
+                     END:VEVENT\r\nEND:X-WRAP\r\nEND:VCALENDAR"
+                ),
+            ),
+            format!(
+                "BEGIN:VCALENDAR\r\nMETHOD:REQUEST\r\nBEGIN;X-A=1:VEVENT\r\n\
+                 UID:plan@example.com\r\nDTSTART:20270104T090000Z\r\nBEGIN:VALARM\r\n{ALARM}\
+                 END:VALARM\r\nEND:VCALENDAR\r\n"
+            ),
+        ];
+        for sent in &misplaced {
+            assert!(alarms::parse(sent).series.is_some(), "{sent}");
+            let stored = stored_form(sent);
+            assert_eq!(alarms::parse(&stored), no_alarms, "{stored}");
+        }
     }
 
     #[test]

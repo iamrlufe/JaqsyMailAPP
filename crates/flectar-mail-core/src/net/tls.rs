@@ -264,7 +264,7 @@ pub fn client_builder() -> reqwest::ClientBuilder {
         .no_gzip()
 }
 
-fn system_connector() -> TlsConnector {
+fn system_config() -> Arc<rustls::ClientConfig> {
     static CONFIG: LazyLock<Arc<rustls::ClientConfig>> = LazyLock::new(|| {
         let verifier = if insecure() {
             tracing::warn!("FLECTAR_MAIL_TLS_INSECURE=1: TLS certificate verification is DISABLED");
@@ -274,7 +274,7 @@ fn system_connector() -> TlsConnector {
         };
         Arc::new(client_config(verifier))
     });
-    TlsConnector::from(CONFIG.clone())
+    CONFIG.clone()
 }
 
 /// Parse a bounded PEM bundle and reject private keys or non-certificate data.
@@ -305,31 +305,25 @@ pub fn trusted_certificates(pem: &str) -> Result<Vec<rustls::pki_types::Certific
     Ok(certificates)
 }
 
-/// The start of an account's HTTP/1.1 client, for servers that sign in per
-/// connection (NTLM, as Exchange on-premises does), which HTTP/2 can't
-/// carry. It trusts what [`connector`] trusts and records the server's
-/// certificate, which binds an NTLM sign-in to the connection.
-#[allow(clippy::disallowed_methods)]
-pub fn http1_client_builder(pem: &str) -> Result<reqwest::ClientBuilder> {
-    let verifier: Arc<dyn ServerCertVerifier> = if pem.is_empty() {
-        if insecure() {
-            Arc::new(NoVerify(provider()))
-        } else {
-            system_verifier()
-        }
-    } else {
-        account_verifier(pem)?
-    };
-    let mut config = client_config(verifier);
-    config.alpn_protocols = vec![b"http/1.1".to_vec()];
-    Ok(reqwest::Client::builder()
-        .tls_backend_preconfigured(config)
-        .http1_only()
-        .tls_info(true)
-        .no_gzip())
+/// The TLS client of an account: the operating system's trust, plus any
+/// certificates the user imported for this account.
+pub fn connector(pem: &str) -> Result<TlsConnector> {
+    account_config(pem).map(TlsConnector::from)
 }
 
-fn account_verifier(pem: &str) -> Result<Arc<dyn ServerCertVerifier>> {
+/// `connector` for an account's own HTTPS connections, offering only
+/// HTTP/1.1. Exchange's NTLM sign-in holds for a connection, which Windows
+/// servers support over HTTP/1.1 and not HTTP/2.
+pub fn http1_connector(pem: &str) -> Result<TlsConnector> {
+    let mut config = Arc::unwrap_or_clone(account_config(pem)?);
+    config.alpn_protocols = vec![b"http/1.1".to_vec()];
+    Ok(TlsConnector::from(Arc::new(config)))
+}
+
+fn account_config(pem: &str) -> Result<Arc<rustls::ClientConfig>> {
+    if pem.is_empty() {
+        return Ok(system_config());
+    }
     let imported = trusted_certificates(pem)?;
     let mut roots = rustls::RootCertStore::empty();
     for cert in &imported {
@@ -340,30 +334,33 @@ fn account_verifier(pem: &str) -> Result<Arc<dyn ServerCertVerifier>> {
     let imported_roots = WebPkiServerVerifier::builder_with_provider(Arc::new(roots), provider())
         .build()
         .map_err(|e| CoreError::Tls(e.to_string()))?;
-    Ok(Arc::new(AccountVerifier {
+    let config = client_config(Arc::new(AccountVerifier {
         system: system_verifier(),
         imported_roots,
         imported,
-    }))
-}
-
-/// The TLS client of an account: the operating system's trust, plus any
-/// certificates the user imported for this account.
-pub fn connector(pem: &str) -> Result<TlsConnector> {
-    if pem.is_empty() {
-        return Ok(system_connector());
-    }
-    let config = client_config(account_verifier(pem)?);
-    Ok(TlsConnector::from(Arc::new(config)))
+    }));
+    Ok(Arc::new(config))
 }
 
 /// What the user can do about a failed handshake, for the end of an error
 /// message.
 pub fn handshake_advice(error: &std::io::Error) -> &'static str {
+    certificate_or_version_advice(error).unwrap_or("Check SSL/TLS versus STARTTLS for this port.")
+}
+
+/// `handshake_advice` for an HTTPS address, where STARTTLS doesn't apply.
+pub fn https_handshake_advice(error: &std::io::Error) -> &'static str {
+    certificate_or_version_advice(error)
+        .unwrap_or("Check that the server address starts with https:// and names the right port.")
+}
+
+/// Advice about the server's certificate, or about the TLS versions and
+/// cipher suites it offers, when the failure was about those.
+fn certificate_or_version_advice(error: &std::io::Error) -> Option<&'static str> {
     let tls = error
         .get_ref()
         .and_then(|inner| inner.downcast_ref::<rustls::Error>());
-    match tls {
+    let advice = match tls {
         Some(rustls::Error::InvalidCertificate(
             CertificateError::NotValidForName | CertificateError::NotValidForNameContext { .. },
         )) => "Use the server name shown on its certificate.",
@@ -395,8 +392,9 @@ pub fn handshake_advice(error: &std::io::Error) -> &'static str {
         ) => {
             "The server and this app have no TLS version or cipher suite in common. Servers that offer only outdated encryption need an update from their administrator."
         }
-        _ => "Check SSL/TLS versus STARTTLS for this port.",
-    }
+        _ => return None,
+    };
+    Some(advice)
 }
 
 /// Complete a TLS handshake on `tcp`, verifying the certificate for `host`.
@@ -433,6 +431,19 @@ mod tests {
             vec![b"h2".to_vec(), b"http/1.1".to_vec()]
         );
         client_builder().build().unwrap();
+    }
+
+    #[test]
+    fn https_advice_leaves_starttls_out() {
+        let plaintext = failed(rustls::Error::InvalidMessage(
+            rustls::InvalidMessage::InvalidContentType,
+        ));
+        assert!(https_handshake_advice(&plaintext).contains("https://"));
+        let untrusted = certificate(CertificateError::UnknownIssuer);
+        assert_eq!(
+            https_handshake_advice(&untrusted),
+            handshake_advice(&untrusted)
+        );
     }
 
     #[test]
