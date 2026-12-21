@@ -242,5 +242,5 @@ index c48776df..c2bd150d 100644
 +    }
 +
      /// Back that no element took, which comes as a key while Android's
-     /// OnBackInvokedCallback is off, as Jaqsy Mail's manifest sets it. The app
+     /// OnBackInvokedCallback is off, as Flectar Mail's manifest sets it. The app
      /// gets it as a close request when it's released, as before Slint 1.18, and
