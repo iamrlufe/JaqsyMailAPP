@@ -99,9 +99,28 @@ pub(super) fn create_and_register_window_lifecycle(
         let app = app.as_weak();
         slint::Timer::single_shot(Duration::ZERO, move || {
             macos::on_reopen(move || {
-                if let Some(app) = app.upgrade() {
+                let Some(app) = app.upgrade() else {
+                    return;
+                };
+                if !app.get_notification_open_in_window() {
                     activate(&app, None);
+                    return;
                 }
+                let reopen = Instant::now();
+                if crate::notification_claim::take_for(reopen) {
+                    return;
+                }
+                if app.window().is_visible() && !app.window().is_minimized() {
+                    activate(&app, None);
+                    return;
+                }
+                // A notification can follow the reopen. Wait before showing a
+                // hidden window so we never have to hide it again afterwards.
+                slint::Timer::single_shot(crate::notification_claim::REOPEN_WAIT, move || {
+                    if !crate::notification_claim::take_for(reopen) {
+                        activate(&app, None);
+                    }
+                });
             });
         });
     }
@@ -123,6 +142,11 @@ pub(super) fn create_and_register_window_lifecycle(
         let Some(app) = app_for_close.upgrade() else {
             return slint::CloseRequestResponse::HideWindow;
         };
+        // A menu or another popup over the window closes first, as a tap
+        // outside it does (#1055).
+        if crate::popup_back::close_top_popup(app.window()) {
+            return slint::CloseRequestResponse::KeepWindowShown;
+        }
         // On a phone the system's back arrives as a close request: one step
         // back through the app's screens, as a mouse's back button takes.
         #[cfg(mobile)]
@@ -145,7 +169,7 @@ pub(super) fn create_and_register_window_lifecycle(
             describe_background(&app, &runtime);
             slint::CloseRequestResponse::HideWindow
         } else if other_windows() > 0 {
-            LIFECYCLE.with(|lifecycle| lifecycle.quit_after_composers.set(true));
+            quit_after_last_window();
             prepare_for_tray(&app);
             slint::CloseRequestResponse::HideWindow
         } else {
@@ -179,6 +203,9 @@ pub(super) fn prepare_for_tray(app: &AppWindow) {
         lifecycle.released_while_minimized.set(false);
         lifecycle.hidden_state.set(state);
     });
+    // A window hidden before its first frame starts again when it is shown.
+    #[cfg(desktop)]
+    crate::gpu_start::abandoned();
     app.invoke_suspend_rendering(true);
     slint::Timer::single_shot(TRIM_DELAY, release_free_memory);
 }
@@ -193,6 +220,12 @@ fn other_windows() -> usize {
     composer::open_windows() + conversations
 }
 
+/// Only secondary windows are open, either after closing the main window
+/// or after starting directly in a reader. Showing the main window cancels it.
+pub(super) fn quit_after_last_window() {
+    LIFECYCLE.with(|lifecycle| lifecycle.quit_after_composers.set(true));
+}
+
 /// A composer's or a conversation's window closed. Once the last one is
 /// gone, a main window that was closed while they were open ends the
 /// application.
@@ -205,8 +238,19 @@ pub(super) fn window_closed() {
 pub(super) fn show_from_tray(app: &AppWindow) {
     LIFECYCLE.with(|lifecycle| lifecycle.quit_after_composers.set(false));
     crate::window_chrome::before_show();
+    // A window closed to the background was destroyed. The event loop
+    // creates it again, and in GPU mode its device, as at the first start.
+    #[cfg(desktop)]
+    {
+        use slint::winit_030::WinitWindowAccessor;
+        if !app.window().has_winit_window() {
+            crate::gpu_start::showing(app);
+        }
+    }
     if let Err(error) = app.show() {
         eprintln!("could not restore window: {error}");
+        #[cfg(desktop)]
+        crate::gpu_start::abandoned();
         return;
     }
     // A background start shows the window here first.
@@ -340,6 +384,7 @@ pub(super) fn trim_while_hidden(app: &AppWindow) {
 
 /// Run `hook` once the window is visible: now, or when a background start
 /// first shows it.
+#[cfg(desktop)]
 pub(super) fn when_first_shown(app: &AppWindow, hook: impl FnOnce() + 'static) {
     if app.window().is_visible() {
         hook();

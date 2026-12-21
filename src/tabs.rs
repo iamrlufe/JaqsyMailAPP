@@ -3220,6 +3220,7 @@ mod tests {
             detail: String::new(),
             avatar: String::new(),
             is_account: false,
+            spam_trash_overlap: 0,
             count: 0,
         }
     }

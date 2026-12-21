@@ -573,6 +573,12 @@ fn restore_preferences(
         settings.notification_scope = scope.to_owned();
     }
     if let Some(enabled) = preferences
+        .get("notificationOpenInWindow")
+        .and_then(|value| value.as_bool())
+    {
+        settings.notification_open_in_window = enabled;
+    }
+    if let Some(enabled) = preferences
         .get("soundEnabled")
         .and_then(|value| value.as_bool())
     {
@@ -591,6 +597,12 @@ fn restore_preferences(
         .and_then(|value| value.as_bool())
     {
         settings.show_account_badges = enabled;
+    }
+    if let Some(enabled) = preferences
+        .get("excludeSpamTrashFromAccountUnread")
+        .and_then(|value| value.as_bool())
+    {
+        settings.exclude_spam_trash_from_account_unread = enabled;
     }
 }
 
@@ -1397,6 +1409,7 @@ pub(super) fn register_data_management_callbacks(
                     "ai": settings.ai,
                     "notificationsEnabled": settings.notifications_enabled,
                     "notificationScope": settings.notification_scope,
+                    "notificationOpenInWindow": settings.notification_open_in_window,
                     "soundEnabled": settings.sound_enabled,
                     "syncIntervalMinutes": settings.sync_interval_minutes,
                     "showTrayIcon": settings.background.show_tray_icon,
@@ -1404,6 +1417,8 @@ pub(super) fn register_data_management_callbacks(
                     "startInBackground": settings.background.start_in_background,
                     "windowFrame": settings.window_frame,
                     "showAccountMarkers": settings.show_account_badges,
+                    "excludeSpamTrashFromAccountUnread": settings
+                        .exclude_spam_trash_from_account_unread,
                     "accountColors": account_colors,
                     "mailProfiles": mail_profiles
                 })
@@ -1904,6 +1919,25 @@ mod tests {
             .collect::<serde_json::Map<_, _>>();
         restore_preferences(&mut settings, &everything_on.into());
         assert_eq!(switches(&settings), switches(&Settings::default()));
+    }
+
+    #[test]
+    fn a_backup_restores_leaving_spam_and_trash_out_of_account_unread_counts() {
+        use flectar_mail_core::models::Settings;
+        use serde_json::json;
+
+        let mut settings = Settings::default();
+        assert!(!settings.exclude_spam_trash_from_account_unread);
+        restore_preferences(
+            &mut settings,
+            &json!({"excludeSpamTrashFromAccountUnread": true}),
+        );
+        assert!(settings.exclude_spam_trash_from_account_unread);
+        restore_preferences(
+            &mut settings,
+            &json!({"excludeSpamTrashFromAccountUnread": false}),
+        );
+        assert!(!settings.exclude_spam_trash_from_account_unread);
     }
 
     #[test]

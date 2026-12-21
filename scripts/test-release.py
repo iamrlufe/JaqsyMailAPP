@@ -1057,7 +1057,8 @@ output.write_text(json.dumps({
             root = Path(directory)
             layout = root / "package/windows"
             (layout / "LICENSES").mkdir(parents=True)
-            for name in ("jaqsy-mail.exe", "pdfium.dll", "dxcompiler.dll", "LICENSE", "LICENSES/MIT.txt"):
+            names = ("jaqsy-mail.exe", "flectar-mail-look.dll", "pdfium.dll", "dxcompiler.dll", "LICENSE", "LICENSES/MIT.txt")
+            for name in names:
                 (layout / name).write_text(name)
             # Stand-ins for the Windows SDK tools record their arguments and
             # keep what they would have packaged.
@@ -1112,6 +1113,7 @@ else:
                 self.assertIn("placeholder identity", result.stdout)
                 packaged = keep / f"jaqsy-mail-{arch}.msix"
                 self.assertEqual((packaged / "jaqsy-mail.exe").read_text(), "jaqsy-mail.exe")
+                self.assertEqual((packaged / "flectar-mail-look.dll").read_text(), "flectar-mail-look.dll")
                 self.assertEqual((packaged / "dxcompiler.dll").read_text(), "dxcompiler.dll")
                 self.assertTrue((packaged / "LICENSES/MIT.txt").is_file())
                 manifest = ET.parse(packaged / "AppxManifest.xml").getroot()
@@ -1328,9 +1330,11 @@ else:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "scripts").mkdir()
-            for name in ("package-ios.sh", "ios-release.py", "android-version-code.py"):
+            for name in ("package-ios.sh", "ios-release.py", "android-version-code.py",
+                         "check-ios-privacy-manifest.py"):
                 shutil.copyfile(SCRIPTS / name, root / "scripts" / name)
             (root / "Cargo.toml").write_text('[package]\nname = "jaqsy-mail"\nversion = "0.1.0-alpha.8"\n')
+            manifest = SCRIPTS.parent / "platform/ios/PrivacyInfo.xcprivacy"
             tools = root / "bin"
             tools.mkdir()
             calls = root / "calls.log"
@@ -1348,6 +1352,7 @@ app = Path(arguments[arguments.index("-archivePath") + 1], "Products/Application
 for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
     (app / name).write_bytes(b"binary")
     (app / name).chmod(0o755)
+(app / "PrivacyInfo.xcprivacy").write_bytes(Path({str(manifest)!r}).read_bytes())
 (app / "Info.plist").write_bytes(plistlib.dumps({{
     "CFBundleExecutable": "JaqsyMail",
     "CFBundleIdentifier": "kz.jaqsy.mail",
@@ -1358,15 +1363,21 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
 """)
             # `codesign --display` fails for unsigned code.
             (tools / "codesign").write_text('#!/bin/sh\n[ "${FAKE_SIGNED:-}" = 1 ]\n')
+            # The stand-in binaries import nothing.
+            (tools / "nm").write_text("#!/bin/sh\n")
             for tool in tools.iterdir():
                 tool.chmod(0o755)
             environment = {**os.environ, "PATH": f"{tools}:{os.environ['PATH']}"}
             environment.pop("SOURCE_DATE_EPOCH", None)
+            environment.pop("NM", None)
             result = subprocess.run(
                 ["bash", "scripts/package-ios.sh", "out"], cwd=root, env=environment,
                 capture_output=True, text=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("declares every required reason API it uses", result.stdout)
+            with zipfile.ZipFile(root / "out/jaqsy-mail-ios-arm64.ipa") as archive:
+                self.assertIn("Payload/JaqsyMail.app/PrivacyInfo.xcprivacy", archive.namelist())
             with zipfile.ZipFile(root / "out/jaqsy-mail-ios-arm64.ipa") as archive:
                 info = plistlib.loads(archive.read("Payload/JaqsyMail.app/Info.plist"))
             # Prereleases share the numeric version; the build number orders them.
@@ -1376,6 +1387,32 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
             self.assertIn(f"xcodegen generate --spec {root}/platform/ios/project.yml", log)
             self.assertIn("CODE_SIGNING_ALLOWED=NO", log)
             self.assertIn(f"-archivePath {root}/out/JaqsyMail.xcarchive", log)
+
+            # A release builds the app and its Apple-style look in two jobs
+            # at once. One stops at the archive, and a third job packages it,
+            # without building again, into the same IPA.
+            result = subprocess.run(
+                ["bash", "scripts/package-ios.sh", "built", "--archive-only"], cwd=root, env=environment,
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue((root / "built/JaqsyMail.xcarchive/Products/Applications/JaqsyMail.app").is_dir())
+            self.assertFalse((root / "built/jaqsy-mail-ios-arm64.ipa").exists())
+            builds = calls.read_text().count("xcodebuild ")
+            result = subprocess.run(
+                ["bash", "scripts/package-ios.sh", "packaged", "--archive", "built/JaqsyMail.xcarchive"],
+                cwd=root, env=environment, capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(calls.read_text().count("xcodebuild "), builds)
+            self.assertEqual((root / "packaged/jaqsy-mail-ios-arm64.ipa").read_bytes(),
+                             (root / "out/jaqsy-mail-ios-arm64.ipa").read_bytes())
+            result = subprocess.run(
+                ["bash", "scripts/package-ios.sh", "missing", "--archive", "nowhere.xcarchive"],
+                cwd=root, env=environment, capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("holds no JaqsyMail.app", result.stderr)
 
             result = subprocess.run(
                 ["bash", "scripts/package-ios.sh", "signed"], cwd=root,
@@ -1390,7 +1427,7 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             for name in (
-                "scripts/package-macos.sh", "platform/macos/Info.plist.in",
+                "scripts/package-macos.sh", "scripts/macos-disk-image.sh", "platform/macos/Info.plist.in",
                 "platform/macos/kz.jaqsy.mail.login.plist", "platform/macos/jaqsy-mail.entitlements",
                 "LICENSE", "THIRD_PARTY_NOTICES.md",
                 "resources/fonts/google-sans-flex/OFL.txt", "resources/fonts/google-sans-flex/README.md",
@@ -1488,6 +1525,52 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("not signed with the hardened runtime", result.stderr)
             self.assertNotIn("test-pdf-preview", calls.read_text())
+
+            # With the library of the Apple-style look, which is signed like
+            # PDFium and then started from in the signed app.
+            for test in ("test-macos-look", "test-look-start-guard"):
+                (root / f"scripts/{test}.py").write_text(
+                    "import json, sys\n"
+                    f"with open({str(calls)!r}, 'a') as log:\n"
+                    f"    log.write(json.dumps([{test!r}, *sys.argv[1:]]) + '\\n')\n"
+                )
+            look = root / "libflectar_mail.dylib"
+            look.write_bytes(b"look")
+            otool = tools / "otool"
+            otool.write_text(
+                "#!/usr/bin/env python3\n"
+                "import os, sys\n"
+                "print(sys.argv[-1] + ':')\n"
+                "print(os.environ['FAKE_LIBRARY_NAME'])\n"
+            )
+            otool.chmod(0o755)
+            packaged = f"{app}/Contents/Frameworks/libflectar-mail-look.dylib"
+            name = "@executable_path/../Frameworks/libflectar-mail-look.dylib"
+            calls.unlink()
+            result = subprocess.run(
+                [*command, str(look)], cwd=root, env={**environment, "FAKE_LIBRARY_NAME": name},
+                capture_output=True, text=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(Path(packaged).read_bytes(), b"look")
+            self.assertEqual([json.loads(line) for line in calls.read_text().splitlines()], [
+                ["codesign", "--force", "--sign", "-", f"{app}/Contents/Frameworks/libpdfium.dylib"],
+                ["codesign", "--force", "--sign", "-", packaged],
+                ["codesign", "--force", "--options", "runtime", "--entitlements", entitlements, "--sign", "-", app],
+                ["codesign", "--display", "--verbose=2", app],
+                ["test-pdf-preview", f"{app}/Contents/MacOS/jaqsy-mail"],
+                ["test-macos-look", app],
+                ["test-look-start-guard", app],
+                ["codesign", "--verify", "--deep", "--strict", app],
+            ])
+            # A library still named by where it was built is refused.
+            result = subprocess.run(
+                [*command, str(look)], cwd=root,
+                env={**environment, "FAKE_LIBRARY_NAME": "/build/target/release/deps/libflectar_mail.dylib"},
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("is not named", result.stderr)
 
     def test_macos_app_quarantines_the_files_it_creates(self):
         # Gatekeeper only checks files that carry the quarantine attribute, so
@@ -1680,15 +1763,52 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
 
     def test_notes_distinguish_android_preview(self):
         for version in ("0.1.0-beta.1", "0.1.0"):
-            self.assertIn("previews and stable releases share one signing", release_assets.release_notes(version))
-        self.assertIn("does not receive Flathub updates", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn("build-provenance attestations", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn("Apple silicon and Intel", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn("Linux and Windows on x64 and arm64", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn("-linux-arm64.rpm", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn("sudo apt install ./jaqsy-mail-0.1.0-beta.1-linux-x64.deb", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn("Sideload it with AltStore", release_assets.release_notes("0.1.0-beta.1"))
-        self.assertIn(ios_release.source_address("iamrlufe/JaqsyMailAPP"), release_assets.release_notes("0.1.0-beta.1"))
+            self.assertIn("previews and stable releases share one signing", release_assets.release_notes(version, "ad-hoc"))
+        self.assertIn("does not receive Flathub updates", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+        self.assertIn("build-provenance attestations", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+        self.assertIn("Apple silicon and Intel", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+        self.assertIn("Linux and Windows on x64 and arm64", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+        self.assertIn("-linux-arm64.rpm", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+        self.assertIn("sudo apt install ./jaqsy-mail-0.1.0-beta.1-linux-x64.deb", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+        self.assertIn("Sideload it with AltStore", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+        self.assertIn(ios_release.source_address("flectar/mail"), release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+
+    def test_notes_say_how_macos_downloads_are_signed(self):
+        adhoc = release_assets.release_notes("0.1.0-beta.1", "ad-hoc")
+        self.assertIn("macOS downloads are ad-hoc signed, not Developer ID signed or notarized", adhoc)
+        notarized = release_assets.release_notes("0.1.0-beta.1", "developer-id")
+        self.assertIn("macOS downloads are signed with a Developer ID and notarized by Apple", notarized)
+        self.assertNotIn("ad-hoc", notarized)
+        for notes in (adhoc, notarized):
+            self.assertIn("macOS requires version 14 or later", notes)
+        with self.assertRaises(ValueError):
+            release_assets.release_notes("0.1.0-beta.1", "throwaway")
+
+    def test_macos_signing_comes_from_both_builds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            for architecture in ("arm64", "x64"):
+                (source / f"jaqsy-mail-macos-{architecture}").mkdir()
+
+            def sign(arm64, x64):
+                for architecture, value in (("arm64", arm64), ("x64", x64)):
+                    path = source / f"jaqsy-mail-macos-{architecture}/macos-signing.txt"
+                    if value is None:
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.write_text(value + "\n")
+
+            sign("ad-hoc", "ad-hoc")
+            self.assertEqual(release_assets.macos_signing(source), "ad-hoc")
+            sign("developer-id", "developer-id")
+            self.assertEqual(release_assets.macos_signing(source), "developer-id")
+            # One notarized build and one ad-hoc build can't share one note,
+            # and a CI test signing or a missing record never ships.
+            for arm64, x64 in (("developer-id", "ad-hoc"), ("throwaway", "throwaway"), ("ad-hoc", None)):
+                with self.subTest(arm64=arm64, x64=x64):
+                    sign(arm64, x64)
+                    with self.assertRaises(ValueError):
+                        release_assets.macos_signing(source)
 
     def test_metadata_rejects_stale_android_lockfile(self):
         with tempfile.TemporaryDirectory() as directory:
