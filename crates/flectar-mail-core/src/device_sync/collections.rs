@@ -61,11 +61,18 @@ pub(crate) fn schema(collection: &str) -> Option<u32> {
 /// they leave its record alone.
 const SHARED_MAILBOX_SCHEMA: u32 = 2;
 
+/// The schema of a JMAP shared mailbox's account record. It opens with the
+/// sign-in of a JMAP account, in that account's session, which versions that
+/// know only Microsoft 365 shared mailboxes don't know of. They leave its
+/// record alone until they update, and then take it on.
+const JMAP_SHARED_MAILBOX_SCHEMA: u32 = 3;
+const _: () = assert!(JMAP_SHARED_MAILBOX_SCHEMA > SHARED_MAILBOX_SCHEMA);
+
 /// The newest schema of `collection` this version reads, which for accounts
-/// is that of shared mailboxes.
+/// is that of JMAP shared mailboxes.
 fn newest_schema(collection: &str) -> Option<u32> {
     match collection {
-        ACCOUNT => Some(SHARED_MAILBOX_SCHEMA),
+        ACCOUNT => Some(JMAP_SHARED_MAILBOX_SCHEMA),
         _ => schema(collection),
     }
 }
@@ -74,7 +81,9 @@ fn newest_schema(collection: &str) -> Option<u32> {
 fn account_entry(config: &crate::models::AccountConfig, body: Value) -> Entry {
     Entry {
         collection: ACCOUNT.to_owned(),
-        schema: if config.is_shared_mailbox() {
+        schema: if config.jmap_shared_mailbox() {
+            JMAP_SHARED_MAILBOX_SCHEMA
+        } else if config.is_shared_mailbox() {
             SHARED_MAILBOX_SCHEMA
         } else {
             1
@@ -131,6 +140,7 @@ pub(crate) const SYNCED_PREFERENCES: &[&str] = &[
     "collectIncomingContacts",
     "suggestLearnedContacts",
     "showAccountBadges",
+    "excludeSpamTrashFromAccountUnread",
     "syncSignIns",
     // Each device uses only the keys set on its own operating system, as
     // keyboards differ between them.
@@ -1108,7 +1118,8 @@ fn apply_account(
                     mail_protocol: config.mail_protocol,
                     username: config.username.trim(),
                     jmap_url: config.jmap_url.trim(),
-                    jmap_account_id: None,
+                    // A JMAP shared mailbox's account in its owner's Session.
+                    jmap_account_id: config.jmap_account_id.as_deref(),
                     ews_url: config.ews_url.trim(),
                     incoming_host: config.incoming_host.trim(),
                     incoming_port: config.incoming_port,
@@ -1879,8 +1890,18 @@ mod tests {
             "megan@contoso.test"
         );
         assert!(readable(&record));
+
+        // A JMAP one has a schema of its own, which versions that know only
+        // Microsoft 365 shared mailboxes leave alone.
+        config.mail_protocol = MailProtocol::Jmap;
+        config.jmap_account_id = Some("t1".into());
+        assert_eq!(
+            account_entry(&config, json!({})).schema,
+            JMAP_SHARED_MAILBOX_SCHEMA
+        );
+        assert!(readable(&account_entry(&config, json!({}))));
         assert!(!readable(&Entry {
-            schema: SHARED_MAILBOX_SCHEMA + 1,
+            schema: JMAP_SHARED_MAILBOX_SCHEMA + 1,
             ..record
         }));
     }
@@ -1961,6 +1982,29 @@ mod tests {
         assert!(ours.body["settings"].get("keepOnServer").is_none());
     }
 
+    /// The shared accounts a JMAP account declined travel even when none is
+    /// left, or the copy on the server would decline one added again here.
+    #[test]
+    fn declined_shared_accounts_emptied_here_stay_empty() {
+        let conn = testutil::conn();
+        let sync_id = "ef".repeat(16);
+        let local = account(&conn, "me@example.test", &sync_id);
+        let id = sync_id_bytes(&sync_id).unwrap();
+        let mut config = repo::accounts::get_config(&conn, local).unwrap().unwrap();
+        config.settings.declined_shared_accounts.insert("t1".into());
+        repo::accounts::set_settings(&conn, local, &config.settings).unwrap();
+        let theirs = own_record(&conn, id, None);
+        assert_eq!(
+            theirs.body["settings"]["declinedSharedAccounts"],
+            json!(["t1"])
+        );
+
+        config.settings.declined_shared_accounts.clear();
+        repo::accounts::set_settings(&conn, local, &config.settings).unwrap();
+        let ours = own_record(&conn, id, Some(&theirs));
+        assert_eq!(ours.body["settings"]["declinedSharedAccounts"], json!([]));
+    }
+
     #[test]
     fn a_preference_this_version_cannot_read_is_left_alone() {
         let conn = testutil::conn();
@@ -1999,6 +2043,50 @@ mod tests {
         let pref = BTreeMap::from([(id, after[&id].clone())]);
         let clock = Clock::new([1; 16], None);
         assert_eq!(super::super::store::track(&conn, &pref, &clock).unwrap(), 0);
+    }
+
+    /// A version that didn't know a preference left another device's value
+    /// alone, keeping no hash for it. Updated, the device takes that value
+    /// on instead of putting its own default over every device's (#1125).
+    #[test]
+    fn an_updated_device_takes_on_the_value_of_a_preference_new_to_it() {
+        use super::super::store::{load_mirror, track, untracked};
+        let conn = testutil::conn();
+        let id = [7u8; 16];
+        let mut names = Names::default();
+        names.insert(pref_name("removeLinkTracking"), id);
+        let theirs = entry(PREF, json!({"key": "removeLinkTracking", "value": false}));
+        mirror_row(&conn, &id, &theirs);
+        let mirror = load_mirror(&conn).unwrap();
+        let before = snapshot(&conn, &names, &mirror, ([1; 16], json!({}))).unwrap();
+        let pref = BTreeMap::from([(id, before[&id].clone())]);
+        assert_eq!(pref[&id].body["value"], true);
+
+        // Nothing goes up, and a check that doesn't pull finds nothing to do.
+        let clock = Clock::new([1; 16], None);
+        assert!(!untracked(&conn, &pref, &mirror).unwrap());
+        assert_eq!(track(&conn, &pref, &clock).unwrap(), 0);
+
+        // The next pull takes it on with the other records this device
+        // hasn't taken on yet.
+        let waiting = BTreeMap::from([(id, theirs)]);
+        let applied = apply(&conn, &BTreeMap::new(), &waiting, &before, &before).unwrap();
+        let after = snapshot(&conn, &names, &mirror, ([1; 16], json!({}))).unwrap();
+        settle(&conn, &applied.settled, &after).unwrap();
+        assert!(applied.settings_changed);
+        assert!(!repo::settings::get(&conn).unwrap().remove_link_tracking);
+        let pref = BTreeMap::from([(id, after[&id].clone())]);
+        assert!(!untracked(&conn, &pref, &mirror).unwrap());
+        assert_eq!(track(&conn, &pref, &clock).unwrap(), 0);
+
+        // From then on, a change here goes up as usual.
+        let mut settings = repo::settings::get(&conn).unwrap();
+        settings.remove_link_tracking = true;
+        repo::settings::set(&conn, &settings).unwrap();
+        let edited = snapshot(&conn, &names, &mirror, ([1; 16], json!({}))).unwrap();
+        let pref = BTreeMap::from([(id, edited[&id].clone())]);
+        assert!(untracked(&conn, &pref, &mirror).unwrap());
+        assert_eq!(track(&conn, &pref, &clock).unwrap(), 1);
     }
 
     #[test]
@@ -3106,6 +3194,72 @@ mod tests {
         assert_eq!(
             repo::accounts::get(&conn, here).unwrap().unwrap().name,
             None
+        );
+    }
+
+    #[test]
+    fn synced_certificate_exceptions_are_checked_before_they_apply() {
+        let sync_id = "e2".repeat(16);
+        let id = sync_id_bytes(&sync_id).unwrap();
+        let conn = testutil::conn();
+        let here = account(&conn, "me@example.com", &sync_id);
+        let exceptions = |conn: &Connection| {
+            repo::accounts::get_config(conn, here)
+                .unwrap()
+                .unwrap()
+                .settings
+                .connection
+                .certificate_exceptions
+        };
+        let body = {
+            let config = repo::accounts::get_config(&conn, here).unwrap().unwrap();
+            account_body(&config, &Settings::default(), 0).unwrap()
+        };
+        let previous = entry(ACCOUNT, body.clone());
+        let exception = json!({
+            "host": "imap.example.com",
+            "port": 993,
+            "sha256": "a".repeat(64),
+            "names": ["*.provider.example"],
+            "issuer": "Provider CA",
+        });
+
+        // A digest no certificate has: the record is ignored.
+        let mut damaged = exception.clone();
+        damaged["sha256"] = json!("not a digest");
+        let mut invalid = body.clone();
+        invalid["settings"]["connection"]["certificateExceptions"] = json!([damaged]);
+        apply_incoming(
+            &conn,
+            id,
+            Incoming {
+                previous: Some(previous.clone()),
+                next: Some(entry(ACCOUNT, invalid)),
+            },
+        );
+        assert!(exceptions(&conn).is_empty());
+
+        let mut valid = body;
+        valid["settings"]["connection"]["certificateExceptions"] = json!([exception]);
+        apply_incoming(
+            &conn,
+            id,
+            Incoming {
+                previous: Some(previous),
+                next: Some(entry(ACCOUNT, valid)),
+            },
+        );
+        assert_eq!(
+            exceptions(&conn),
+            [crate::models::CertificateException {
+                host: "imap.example.com".into(),
+                port: 993,
+                sha256: "a".repeat(64),
+                names: vec!["*.provider.example".into()],
+                organization: None,
+                issuer: "Provider CA".into(),
+                not_after: None,
+            }]
         );
     }
 

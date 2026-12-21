@@ -37,7 +37,7 @@ strip = "symbols"
 name = "jaqsy-mail-android"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.95"
+rust-version = "1.97"
 license = "AGPL-3.0-only"
 repository = "https://github.com/iamrlufe/JaqsyMailAPP"
 homepage = "https://jaqsy.kz"
@@ -45,6 +45,12 @@ publish = false
 
 [lib]
 crate-type = ["cdylib"]
+
+[features]
+# The app in the Material look. The package holds it as a second library
+# beside the app in Jaqsy Mail's own look
+# (scripts/build-android-libraries.sh).
+look-material = ["jaqsy-mail/look-material"]
 
 [dependencies]
 jaqsy-mail = { path = "../..", default-features = false, features = ["remote-content"] }

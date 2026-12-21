@@ -2,7 +2,7 @@
 // differ from one look to the next: the sizes of things in `LayoutMetrics` and
 // the colors in `AppTheme` (docs/design-system.md, Looks). The rest is the same
 // in every look.
-export { AppTheme, AvatarTones, ControlMetrics, LayoutMetrics, MailListMetrics, ProfilePillMetrics, RailMetrics, ReaderMetrics, SettingsMetrics, SidebarMetrics, TabStripMetrics } from "@look/tokens.slint";
+export { AppTheme, AvatarTones, ControlMetrics, LayoutMetrics, MailListMetrics, RailMetrics, ReaderMetrics, SettingsMetrics, SidebarMetrics, TabStripMetrics } from "@look/tokens.slint";
 import { AppTheme } from "@look/tokens.slint";
 
 // The look the interface is drawn in (docs/design-system.md). Jaqsy Mail's
@@ -16,21 +16,42 @@ export global LookSettings {
     in property <bool> omarchy-available: false;
     out property <bool> follows-system-theme: root.name == "omarchy";
     callback choose(string);
+    // The look of the system the app runs on, which this copy carries
+    // beside its own as a second build (src/system_look.rs): "windows",
+    // "material" or "apple". "" when it carries none.
+    in property <string> system-look: "";
+    // Its name, which is the system's and stays untranslated.
+    out property <string> system-look-name: root.system-look == "windows" ? "Windows"
+        : root.system-look == "material" ? "Material"
+        : root.system-look == "apple" ? "Apple" : "";
+    // The look the app starts in: "flectar" or the system's.
+    in property <string> start-look: "flectar";
+    // The look this start is drawn in.
+    in property <string> shown-look: "flectar";
+    // This start asked for the system's look, which couldn't start.
+    in property <bool> system-look-failed: false;
+    // The last start in the system's look didn't finish, so the app went
+    // back to its own (src/system_look/guard.rs).
+    in property <bool> system-look-stopped: false;
+    callback choose-start(string);
 }
 
 // Runtime motion stays enabled by default. Deterministic renderers such as the
 // README screenshot generator can opt out so they capture the settled state
 // without changing the motion users see in the application.
 // Animations. `enabled` turns every animation off, for deterministic tests
-// and screenshots. Reduce motion keeps fades and color changes but drops
-// movement, so slides, growing panels, bounce and reveals happen at once.
+// and screenshots, and for the No animations choice of Reduce motion. Reduce
+// motion keeps fades and color changes but drops movement, so slides, growing
+// panels, bounce and reveals happen at once.
 export global MotionSettings {
-    in-out property <bool> enabled: true;
-    // The Reduce motion setting, "system", "on" or "off".
+    in-out property <bool> enabled: root.preference != "none";
+    // The Reduce motion setting, "system", "on", "off" or "none", which is No
+    // animations.
     in-out property <string> preference: "system";
     // The operating system asks apps to reduce motion.
     in-out property <bool> system-reduced: false;
-    out property <bool> reduced: root.preference == "on" || (root.preference == "system" && root.system-reduced);
+    out property <bool> reduced: root.preference == "on" || root.preference == "none"
+        || (root.preference == "system" && root.system-reduced);
     // Whether things may move as they change.
     out property <bool> movement: root.enabled && !root.reduced;
     callback choose(string);
