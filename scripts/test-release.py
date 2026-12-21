@@ -1771,7 +1771,7 @@ for name in ("JaqsyMail", "Frameworks/PDFium.framework/PDFium"):
         self.assertIn("-linux-arm64.rpm", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
         self.assertIn("sudo apt install ./jaqsy-mail-0.1.0-beta.1-linux-x64.deb", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
         self.assertIn("Sideload it with AltStore", release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
-        self.assertIn(ios_release.source_address("flectar/mail"), release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
+        self.assertIn(ios_release.source_address("iamrlufe/JaqsyMailAPP"), release_assets.release_notes("0.1.0-beta.1", "ad-hoc"))
 
     def test_notes_say_how_macos_downloads_are_signed(self):
         adhoc = release_assets.release_notes("0.1.0-beta.1", "ad-hoc")
