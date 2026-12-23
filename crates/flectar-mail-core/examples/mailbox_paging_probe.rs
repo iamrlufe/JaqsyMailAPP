@@ -63,7 +63,13 @@ async fn main() -> std::result::Result<(), Box<dyn std::error::Error>> {
         .ok_or("pass the directory containing jaqsy-mail.db")?;
     let temp = tempfile::tempdir()?;
     let path = temp.path().join("jaqsy-mail.db");
-    std::fs::copy(Path::new(&source).join("jaqsy-mail.db"), &path)?;
+    let source = Path::new(&source);
+    std::fs::copy(source.join("jaqsy-mail.db"), &path)?;
+    // The last changes can still be in the store's log.
+    let log = source.join("jaqsy-mail.db-wal");
+    if log.exists() {
+        std::fs::copy(log, temp.path().join("jaqsy-mail.db-wal"))?;
+    }
     let db = Db::open(&path)?;
     let (original_count, newest_date) = db
         .read(|conn| {

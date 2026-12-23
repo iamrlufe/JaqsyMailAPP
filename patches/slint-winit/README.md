@@ -97,6 +97,12 @@ logical pixels for winit, and X11 window switchers show the icon at up to 256
 pixels. Drawn from its SVG at 256 pixels, the icon has the same pixels as the
 PNG, which the same resvg drew from the same SVG.
 
+## A window icon drawn once
+
+Drawing the SVG icon at that size takes a few milliseconds. Slint drew it for
+the attributes of a window shown before the event loop runs, as an
+application's first window is, and drew it again to make the window from them.
+
 ## Maximized windows across scale changes
 
 When the display scale changed while Flectar Mail was maximized on Windows, the
@@ -139,13 +145,31 @@ actions. Slint's default menu bar has only the application menu. Dictation
 also needs winit to report where the cursor is, which the patched winit does
 (Mail #761).
 
+## Line ends on the Windows clipboard
+
+Text on the Windows clipboard ends its lines with CRLF, as the system's
+standard clipboard formats have it, and Slint took it as it was. Text pasted
+into a text input kept a CR at the end of each line. Jaqsy Mail's composer
+laid out each CR as a line end of its own, so the caret and clicks landed on
+the wrong lines. Text copied from a text input had only LF line ends, without
+the CRs Windows apps expect. Qt's Windows clipboard support converts the line
+ends in both directions.
+
+## Translucent areas of a window
+
+A page that fades in, the veil behind a dialog and the inside of a rounded
+rectangle blend one color into whole rows of the window's pixels. Slint 1.19
+takes each pixel apart and puts it together again, which the compiler vectorizes
+only with many extra steps. That took a fifth of the UI thread's time while
+switching between mail and Settings in CPU mode.
+
 ## Sources and adaptation
 
 `crates/i-slint-backend-winit` is the published 1.19.1 archive, revision
-`5d235f5fbf237c74d18c1c6af4dd1821fe46acd0`, plus fifteen patches.
+`5d235f5fbf237c74d18c1c6af4dd1821fe46acd0`, plus eighteen patches.
 `0001-dependency-scanner.patch` lists five dependencies that the release
 declares but does not import, so `cargo machete` can scan the crate. The other
-fourteen are ours.
+seventeen are ours.
 
 `0002-wayland-file-drops.patch` gives the clipboard a drop handler that sends
 each drag to the event loop, which finds the window by its Wayland surface and
@@ -296,6 +320,21 @@ password changes the input type to text, so `LineEdit` keeps correction and
 completion off. The backend treats single-line text fields that opt out of
 both as private.
 
+`0016-windows-clipboard-line-ends.patch` turns each CRLF, and each CR on its
+own, into an LF in text read from the Windows clipboard, and each line end
+into a CRLF in text written to it. The macOS clipboard is left as it was.
+
+`0017-draw-the-window-icon-once.patch` keeps the icon that a window's
+attributes already hold when the window is made, unless the `icon` property
+changed since it was drawn. A window made again after hiding starts from new
+attributes, so its icon is drawn again.
+
+`0018-blend-opaque-rows-byte-by-byte.patch` gives the window's pixel type its
+own `blend_slice()`, which blends a row of opaque pixels as one row of bytes.
+That is about 2.5 times as fast with the SSE2 instructions that every x86-64
+processor has, and the pixels stay the same. A row with a translucent pixel, as
+only a transparent window has, is blended as before.
+
 `Cargo.toml.orig` is kept unchanged for provenance. The standalone lockfile is
 omitted, and the application lockfiles resolve the patched manifest.
 
@@ -307,7 +346,8 @@ pinned to 0.7.2, which uses SCTK 0.19 like winit 0.30. Version 0.7.3 moved to
 SCTK 0.20 and would build a second copy.
 
 The reader's rich-text copy and primary selection still go through arboard
-(`src/reader_clipboard.rs`). Where arboard has no backend, rich copy falls back
+(`src/reader_clipboard.rs`), which gives the copied text CRLF line ends on
+Windows as patch 0016 does. Where arboard has no backend, rich copy falls back
 to plain text through Slint.
 
 ## Verification and removal
@@ -315,6 +355,8 @@ to plain text through Slint.
 ```sh
 python3 scripts/verify-slint-winit.py
 cargo test --locked --test password_field
+cargo test --locked --test windows_clipboard
+cargo test --locked --test fades
 ```
 
 The verifier downloads the checksum-pinned archive, checks its revision,
@@ -338,8 +380,8 @@ lists. The frame patches, the macOS one included, stay until a Slint release
 paces and presents software frames the same way, and the window patches until
 it places windows in the work area, keeps their size and place across hiding
 and gives a size set before showing to the client area. The icon patches stay
-until a Slint release leaves the icon alone where it is not shown and draws an
-SVG icon at the size window switchers show. The scale change patch stays until
+until a Slint release leaves the icon alone where it is not shown, draws an SVG
+icon at the size window switchers show and draws it once. The scale change patch stays until
 a Slint release announces the size of a window that keeps its size in pixels
 through a scale change.
 Patch 0012 goes together with the patched winit, as
@@ -348,5 +390,10 @@ presents a transparent window's software frames with their alpha on Windows.
 Patch 0014 stays until Slint's default menu bar has an Edit menu.
 Patch 0015 stays until the backend protects both masked and revealed passwords
 on macOS. Its input method tests in `tests/password_field.rs` use the patched
-module directly.
+module directly. Patch 0016 stays until a Slint release converts line ends on
+the Windows clipboard, and its tests in `tests/windows_clipboard.rs` use the
+patched module directly too. Patch 0018 goes with Slint 1.20, whose
+`Argb8888Pixel` blends with SIMD instructions
+([Slint #15034](https://github.com/slint-ui/slint/pull/15034)). Its test in
+`tests/fades.rs` uses the patched module as well.
 Remove the vendored crate when none is left.

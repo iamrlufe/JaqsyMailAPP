@@ -458,17 +458,9 @@ pub(super) fn apply_rendered_compose_editor(ui: &ComposerUi<'_>, rendered: Rende
         })
         .collect::<Vec<_>>();
     let tile_count = tiles.len();
-    let retained = ui.get_editor_tiles();
-    let replaced_model = if let Some(model) = retained
-        .as_any()
-        .downcast_ref::<VecModel<ComposeEditorTile>>()
-    {
-        crate::reconcile_model_rows_by(model, tiles, |tile| tile.y.to_bits(), PartialEq::eq);
-        false
-    } else {
-        ui.set_editor_tiles(ModelRc::new(VecModel::from(tiles)));
-        true
-    };
+    let replaced_model = show_tiles(ui.get_editor_tiles(), tiles, |model| {
+        ui.set_editor_tiles(model);
+    });
     ui.set_editor_content_height(rendered.content_height);
     ui.set_editor_caret_x(rendered.caret_x);
     ui.set_editor_caret_y(rendered.caret_y);
@@ -485,6 +477,21 @@ pub(super) fn apply_rendered_compose_editor(ui: &ComposerUi<'_>, rendered: Rende
             started.elapsed().as_secs_f64() * 1000.0
         );
     }
+}
+
+/// Shows `tiles` in the model a surface has. One without a model yet takes it from `start`.
+/// Returns whether it did.
+pub(super) fn show_tiles(
+    shown: ModelRc<ComposeEditorTile>,
+    tiles: Vec<ComposeEditorTile>,
+    start: impl FnOnce(ModelRc<ComposeEditorTile>),
+) -> bool {
+    let Some(rows) = shown.as_any().downcast_ref::<VecModel<ComposeEditorTile>>() else {
+        start(ModelRc::new(VecModel::from(tiles)));
+        return true;
+    };
+    crate::tile_rows::show_tiles(rows, tiles, |tile| (tile.y, tile.height));
+    false
 }
 
 pub(super) fn compose_editor_style(ui: &ComposerUi<'_>) -> ComposeEditorStyle {
@@ -564,10 +571,13 @@ fn color_choice(color: Option<Option<rich_compose::Rgb>>) -> slint::SharedString
 pub(super) fn apply_compose_contacts(
     ui: &ComposerUi<'_>,
     contacts: &[flectar_mail_core::models::Address],
+    local_count: usize,
 ) {
     let rows = contacts
         .iter()
-        .map(|contact| ComposeContact {
+        .enumerate()
+        .map(|(index, contact)| ComposeContact {
+            directory: index >= local_count,
             name: contact.name.clone().unwrap_or_default().into(),
             email: contact.email.clone().into(),
             initials: contact_initials(contact).into(),
@@ -614,35 +624,33 @@ pub(super) fn contact_initials(contact: &flectar_mail_core::models::Address) -> 
 }
 
 pub(super) fn compose_recipient_query(recipients: &str) -> String {
-    let token_start = recipients.rfind([',', ';', '\n']).map_or(0, |index| index + 1);
-    recipients[token_start..].trim().to_owned()
+    recipient_field::split_last_entry(recipients)
+        .1
+        .trim()
+        .to_owned()
 }
 
 pub(super) fn complete_compose_recipient(
     recipients: &str,
     contact: &flectar_mail_core::models::Address,
 ) -> String {
-    if recipients
-        .to_lowercase()
-        .contains(&contact.email.to_lowercase())
+    let (prefix, _) = recipient_field::split_last_entry(recipients);
+    if recipient_field::recipient_entries(prefix)
+        .filter_map(|s| recipient_field::parse_address(s).ok())
+        .any(|a| a.email.eq_ignore_ascii_case(&contact.email))
     {
         return recipients.to_owned();
     }
-    let token_start = recipients.rfind([',', ';', '\n']).map_or(0, |index| index + 1);
-    let prefix = recipients[..token_start].trim_end();
-    let clean_name = contact
+    let prefix = prefix.trim_end();
+    let recipient = if contact
         .name
         .as_deref()
-        .unwrap_or_default()
-        .chars()
-        .filter(|character| !matches!(character, ',' | ';' | '<' | '>'))
-        .collect::<String>();
-    let recipient =
-        if clean_name.trim().is_empty() || clean_name.trim().eq_ignore_ascii_case(&contact.email) {
-            contact.email.clone()
-        } else {
-            format!("{} <{}>", clean_name.trim(), contact.email)
-        };
+        .is_some_and(|name| name.trim().eq_ignore_ascii_case(&contact.email))
+    {
+        contact.email.clone()
+    } else {
+        format_address(contact)
+    };
     if prefix.is_empty() {
         format!("{recipient}, ")
     } else if prefix.ends_with([',', ';']) {
@@ -1082,6 +1090,21 @@ mod tests {
         assert_eq!(compose_recipient_query("ada@example.com, gr"), "gr");
         assert_eq!(compose_recipient_query("ada@example.com; gr"), "gr");
         assert_eq!(compose_recipient_query("ada@example.com\ngr"), "gr");
+    }
+
+    #[test]
+    fn completing_a_quoted_directory_name_preserves_every_other_recipient() {
+        let field = r#""Rex, Jamie" <jamie@example.com>, "Doe, Ja"#;
+        assert_eq!(compose_recipient_query(field), r#""Doe, Ja"#);
+        let jane = address(r#"Doe, Jane "JJ""#, "jane@example.com");
+        let text = complete_compose_recipient(field, &jane);
+        let addresses = recipient_field::recipient_entries(&text)
+            .map(|entry| recipient_field::parse_address(entry).unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(
+            addresses,
+            [address("Rex, Jamie", "jamie@example.com"), jane]
+        );
     }
 
     #[test]
