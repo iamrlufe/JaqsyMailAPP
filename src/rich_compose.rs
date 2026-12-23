@@ -1036,6 +1036,8 @@ impl RichComposeDocument {
 
     /// `key_text` must come from the immediately preceding ordinary key event.
     /// Callers pass an empty string for paste, IME, and unclassified edits.
+    /// The line breaks of `new_text` become LF, which moves `anchor` and `cursor`
+    /// after them: the returned selection is where they are in the text.
     pub fn synchronize_key_edit(
         &mut self,
         new_text: &str,
@@ -1043,6 +1045,15 @@ impl RichComposeDocument {
         cursor: i32,
         key_text: &str,
     ) -> ComposeSelection {
+        // Text pasted from Windows ends its lines with CRLF, and text from elsewhere can have
+        // other line breaks.
+        let mut positions = [
+            valid_offset(new_text, anchor),
+            valid_offset(new_text, cursor),
+        ];
+        let normalized = with_lf_line_breaks_at(new_text, &mut positions);
+        let new_text: &str = &normalized;
+        let (anchor, cursor) = (to_i32(positions[0]), to_i32(positions[1]));
         let continuation = continue_list_edit(&self.text, new_text, valid_offset(new_text, cursor));
         let continued = continuation.is_some();
         let (effective_text, anchor, cursor) = match continuation {
@@ -1200,6 +1211,8 @@ impl RichComposeDocument {
     }
 
     pub fn insert_text(&mut self, value: &str) -> ComposeSelection {
+        let normalized = with_lf_line_breaks(value);
+        let value: &str = &normalized;
         let anchor = valid_offset(&self.text, self.selection.0);
         let cursor = valid_offset(&self.text, self.selection.1);
         let (start, end) = ordered(anchor, cursor);
@@ -1241,6 +1254,8 @@ impl RichComposeDocument {
         revised: &str,
         select: bool,
     ) -> Option<ComposeSelection> {
+        let normalized = with_lf_line_breaks(revised);
+        let revised: &str = &normalized;
         let range = valid_offset(&self.text, to_i32(range.start))
             ..valid_offset(&self.text, to_i32(range.end));
         let mut pieces: Vec<(Range<usize>, String)> = Vec::new();
@@ -1459,6 +1474,11 @@ impl RichComposeDocument {
         }
         if range.is_empty() && block.is_empty() {
             return (self.selection(), None);
+        }
+        // Its line breaks become LF here, not only in the text, as the next swap finds the
+        // signature by the block.
+        if let Some((text, styled)) = with_lf_line_breaks_styled(&block, &runs, &mut []) {
+            (block, runs) = (text, styled);
         }
         let anchor = valid_offset(&self.text, self.selection.0);
         let cursor = valid_offset(&self.text, self.selection.1);
@@ -1684,7 +1704,8 @@ impl RichComposeDocument {
     }
 
     /// Replaces `range` with `text` in the styles of `runs`, which cover it, as one undoable
-    /// edit, and puts the caret at `caret`.
+    /// edit, and puts the caret at `caret`. Line breaks in `text` become LF, which moves a
+    /// caret after them.
     fn replace_runs(
         &mut self,
         range: Range<usize>,
@@ -1692,6 +1713,16 @@ impl RichComposeDocument {
         runs: &[ComposeStyleRun],
         caret: usize,
     ) -> ComposeSelection {
+        let mut moved = [caret.saturating_sub(range.start)];
+        let normalized = with_lf_line_breaks_styled(text, runs, &mut moved);
+        let (text, runs) = normalized.as_ref().map_or((text, runs), |(text, runs)| {
+            (text.as_str(), runs.as_slice())
+        });
+        let caret = if caret < range.start {
+            caret
+        } else {
+            range.start + moved[0]
+        };
         let styles = replaced_style_runs(&self.styles, range.start, range.end, runs);
         let mut replaced = String::with_capacity(self.text.len() - range.len() + text.len());
         replaced.push_str(&self.text[..range.start]);
@@ -1717,14 +1748,14 @@ impl RichComposeDocument {
         cursor: i32,
     ) -> ComposeSelection {
         self.typing_group_active = false;
-        if source != self.text {
-            self.synchronize(source, anchor, cursor);
+        let selection = if source != self.text {
+            self.synchronize(source, anchor, cursor)
         } else {
-            self.update_selection(anchor, cursor);
-        }
+            self.update_selection(anchor, cursor)
+        };
 
-        let anchor = valid_offset(&self.text, anchor);
-        let cursor = valid_offset(&self.text, cursor);
+        let anchor = valid_offset(&self.text, selection.start);
+        let cursor = valid_offset(&self.text, selection.end);
         let (start, end) = ordered(anchor, cursor);
 
         match kind.split_once(':') {
@@ -1997,14 +2028,14 @@ impl RichComposeDocument {
         cursor: i32,
     ) -> ComposeSelection {
         self.typing_group_active = false;
-        if source != self.text {
-            self.synchronize(source, anchor, cursor);
+        let selection = if source != self.text {
+            self.synchronize(source, anchor, cursor)
         } else {
-            self.update_selection(anchor, cursor);
-        }
+            self.update_selection(anchor, cursor)
+        };
 
-        let anchor = valid_offset(&self.text, anchor);
-        let cursor = valid_offset(&self.text, cursor);
+        let anchor = valid_offset(&self.text, selection.start);
+        let cursor = valid_offset(&self.text, selection.end);
         let (start_byte, end_byte) = ordered(anchor, cursor);
         if start_byte == end_byte {
             return ComposeSelection {
@@ -2064,7 +2095,7 @@ impl RichComposeDocument {
             })
             .collect::<Vec<_>>();
         let text = if above_quote {
-            self.text.trim_end_matches(['\r', '\n'])
+            self.text.trim_end_matches('\n')
         } else {
             &self.text
         };
@@ -2098,8 +2129,7 @@ impl RichComposeDocument {
             let skip = block.map_or(indent, |(_, bytes)| bytes);
             // Tab and Indent go no further in, though pasted text can.
             let indent = indent.min(MAX_INDENT);
-            // Text pasted from Windows ends its lines with CRLF.
-            let end = line_start + line.strip_suffix('\r').unwrap_or(line).len();
+            let end = line_start + line.len();
             let content = (line_start + skip).min(end)..end;
             let align = self.paragraph_alignment(line_start);
             match block.map(|(block, _)| block) {
@@ -2189,6 +2219,12 @@ impl RichComposeDocument {
     /// to undo, and the caret at its end. What's written next keeps the
     /// default text style.
     fn reopen(&mut self, text: String, styles: Vec<ComposeStyleRun>) -> ComposeSelection {
+        // A draft's plain text, which its formatting is matched to, can end its lines with
+        // CRLF, as mail does on its way.
+        let (text, styles) = match with_lf_line_breaks_styled(&text, &styles, &mut []) {
+            Some(normalized) => normalized,
+            None => (text, styles),
+        };
         let revision = self.revision.wrapping_add(1);
         *self = Self {
             text,
@@ -2411,6 +2447,10 @@ impl RichComposeDocument {
         }
     }
 
+    /// Makes the lines from `start_byte` to `end_byte` list items or quotes, or plain lines
+    /// again when all of them are of that `kind`. The caret and the ends of a selection stay at
+    /// the text they're at. One in a line's indent or marker goes behind the new marker, where
+    /// the item's text starts.
     fn toggle_block(
         &mut self,
         kind: BlockKind,
@@ -2436,8 +2476,10 @@ impl RichComposeDocument {
             .skip(start_line)
             .take(end_line - start_line + 1)
             .all(|line| block_prefix_text(line).is_some_and(|(current, _)| current == kind));
+        let selection =
+            [self.selection.0, self.selection.1].map(|offset| valid_offset(&self.text, offset));
+        let caret = start_byte == end_byte;
         let before = self.take_snapshot();
-        self.typing_override = None;
         let text_capacity = before
             .text
             .split('\n')
@@ -2458,6 +2500,7 @@ impl RichComposeDocument {
         let mut source_start = 0;
         let mut start = 0;
         let mut end = 0;
+        let [mut anchor, mut cursor] = selection;
         for (index, line) in before.text.split('\n').enumerate() {
             if index > 0 {
                 // A line end keeps its style, which holds an empty paragraph's alignment.
@@ -2473,6 +2516,8 @@ impl RichComposeDocument {
             }
             let selected = (start_line..=end_line).contains(&index);
             let skip = if selected { line_prefix_len(line) } else { 0 };
+            let content_start = source_start + skip;
+            let content_end = source_start + line.len();
             if selected {
                 // The line keeps its indent.
                 let byte = text.len();
@@ -2480,11 +2525,20 @@ impl RichComposeDocument {
                 if !all_target {
                     append_block_marker(&mut text, kind, index - start_line + 1);
                 }
-                push_style_run(&mut styles, byte..text.len(), CharacterStyle::default());
+                let mut style = CharacterStyle::default();
+                if caret && content_start == content_end {
+                    // An empty item holds the paragraph settings of what's typed in it.
+                    style.align = before.typing_style.align;
+                    style.heading = before.typing_style.heading;
+                }
+                push_style_run(&mut styles, byte..text.len(), style);
             }
-            let content_start = source_start + skip;
-            let content_end = source_start + line.len();
             let destination_start = text.len();
+            for (offset, original) in [&mut anchor, &mut cursor].into_iter().zip(selection) {
+                if (source_start..=content_end).contains(&original) {
+                    *offset = destination_start + original.saturating_sub(content_start);
+                }
+            }
             text.push_str(&before.text[content_start..content_end]);
             let first = before
                 .styles
@@ -2505,20 +2559,19 @@ impl RichComposeDocument {
         }
         // Numbered items count on from those above them at their indent.
         let renumbering = list_renumbering(&text, start..end);
-        let mut offsets = [start, end];
+        let mut offsets = [start, end, anchor, cursor];
         splice_plain(&mut text, &mut styles, &renumbering, &mut offsets);
-        let [start, end] = offsets;
+        let [start, end, anchor, cursor] = offsets;
         self.text = text;
         self.styles = styles;
         // Markers come in plain, and take their paragraphs' alignment.
         self.normalize_alignment(start..end);
         self.bump_revision();
-        self.selection = (to_i32(start), to_i32(end));
+        self.selection = (to_i32(anchor), to_i32(cursor));
+        // Formatting chosen at the caret is for what's typed there next.
+        self.typing_override = before.typing_override.filter(|_| caret).map(|_| cursor);
         self.commit_edit(before);
-        ComposeSelection {
-            start: to_i32(start),
-            end: to_i32(end),
-        }
+        self.selection()
     }
 
     /// Moves the paragraphs from `start_byte` to `end_byte` a step in, or out when `outward`, as
@@ -2852,6 +2905,11 @@ impl RichComposeDocument {
     }
 
     fn bump_revision(&mut self) {
+        // The editor lays out and counts lines by LF alone.
+        debug_assert!(
+            !self.text.contains(is_other_line_break),
+            "a line break other than LF got into the text"
+        );
         self.revision = self.revision.wrapping_add(1);
     }
 }
@@ -4812,6 +4870,101 @@ fn to_i32(value: usize) -> i32 {
     i32::try_from(value).unwrap_or(i32::MAX)
 }
 
+/// Whether `character` is a line break that ends a line wherever it is: one Unicode makes
+/// mandatory (VT, FF, NEL, LS and PS), which CSS breaks a line at whatever the white space
+/// style, or a separator from U+001C to U+001E, which starts a paragraph as PS does.
+pub(crate) fn is_forced_line_break(character: char) -> bool {
+    matches!(
+        character,
+        '\u{b}' | '\u{c}' | '\u{1c}'..='\u{1e}' | '\u{85}' | '\u{2028}' | '\u{2029}'
+    )
+}
+
+/// Whether `character` ends a line other than as LF, the only line break the text holds: a
+/// CR, also before an LF, as text from Windows ends its lines, or a forced line break. In text
+/// that isn't plain ASCII, cosmic-text starts a paragraph at a CR, NEL, PS or separator, where
+/// the editor counts no line.
+fn is_other_line_break(character: char) -> bool {
+    character == '\r' || is_forced_line_break(character)
+}
+
+/// `text` with LF for each line break, as the composer's text has them: one for a CRLF, and
+/// one for each other line break [`is_other_line_break`] lists.
+fn with_lf_line_breaks(text: &str) -> Cow<'_, str> {
+    with_lf_line_breaks_at(text, &mut [])
+}
+
+/// [`with_lf_line_breaks`], with each of `offsets` in `text` moved to the same place in the
+/// result. One inside a CRLF goes before its LF, at the end of the line the CRLF ends.
+fn with_lf_line_breaks_at<'a>(text: &'a str, offsets: &mut [usize]) -> Cow<'a, str> {
+    if !text.contains(is_other_line_break) {
+        return Cow::Borrowed(text);
+    }
+    let mut written = String::with_capacity(text.len());
+    // Where each line break that changes starts and ends, and the bytes taken out up to its end.
+    let mut breaks: Vec<(usize, usize, usize)> = Vec::new();
+    let mut removed = 0;
+    let mut copied = 0;
+    let mut characters = text.char_indices().peekable();
+    while let Some((start, character)) = characters.next() {
+        if !is_other_line_break(character) {
+            continue;
+        }
+        let mut end = start + character.len_utf8();
+        if character == '\r' && characters.next_if(|&(_, next)| next == '\n').is_some() {
+            end += 1;
+        }
+        written.push_str(&text[copied..start]);
+        written.push('\n');
+        copied = end;
+        removed += end - start - 1;
+        breaks.push((start, end, removed));
+    }
+    written.push_str(&text[copied..]);
+    for offset in offsets {
+        let before = breaks.partition_point(|&(start, _, _)| start < *offset);
+        if let Some(&(_, end, removed_by_end)) = before.checked_sub(1).map(|index| &breaks[index]) {
+            *offset = if *offset < end {
+                end - 1 - removed_by_end
+            } else {
+                *offset - removed_by_end
+            };
+        }
+    }
+    Cow::Owned(written)
+}
+
+/// `text`, styled by `runs`, with [`with_lf_line_breaks`]'s line breaks, and the runs and each
+/// of `offsets` moved along. `None` when it has no other line breaks. A run that held only the
+/// CR of a CRLF goes.
+fn with_lf_line_breaks_styled(
+    text: &str,
+    runs: &[ComposeStyleRun],
+    offsets: &mut [usize],
+) -> Option<(String, Vec<ComposeStyleRun>)> {
+    if !text.contains(is_other_line_break) {
+        return None;
+    }
+    let mut moved: Vec<usize> = runs
+        .iter()
+        .flat_map(|run| [run.range.start, run.range.end])
+        .chain(offsets.iter().copied())
+        .collect();
+    let text = with_lf_line_breaks_at(text, &mut moved).into_owned();
+    let (bounds, moved_offsets) = moved.split_at(runs.len() * 2);
+    offsets.copy_from_slice(moved_offsets);
+    let runs = runs
+        .iter()
+        .zip(bounds.as_chunks::<2>().0)
+        .filter(|(_, [start, end])| start < end)
+        .map(|(run, &[start, end])| ComposeStyleRun {
+            range: start..end,
+            style: run.style.clone(),
+        })
+        .collect();
+    Some((text, runs))
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
@@ -5679,7 +5832,7 @@ mod tests {
         document.synchronize(plain, 0, 26);
         assert_fixture_state(&document, plain, plain_html, (0, 26), &[(0..26, 0, None)]);
         document.format("bullet", plain, 0, 26);
-        assert_fixture_state(&document, bullet, bullet_html, (0, 38), &[(0..38, 0, None)]);
+        assert_fixture_state(&document, bullet, bullet_html, (4, 38), &[(0..38, 0, None)]);
         let entered = format!("{bullet}\n");
         document.synchronize(&entered, entered.len() as i32, entered.len() as i32);
         assert_fixture_state(
@@ -5690,11 +5843,11 @@ mod tests {
             &[(0..43, 0, None)],
         );
         document.history("undo").unwrap();
-        assert_fixture_state(&document, bullet, bullet_html, (0, 38), &[(0..38, 0, None)]);
+        assert_fixture_state(&document, bullet, bullet_html, (4, 38), &[(0..38, 0, None)]);
         document.history("undo").unwrap();
         assert_fixture_state(&document, plain, plain_html, (0, 26), &[(0..26, 0, None)]);
         document.history("redo").unwrap();
-        assert_fixture_state(&document, bullet, bullet_html, (0, 38), &[(0..38, 0, None)]);
+        assert_fixture_state(&document, bullet, bullet_html, (4, 38), &[(0..38, 0, None)]);
         document.history("redo").unwrap();
         assert_fixture_state(
             &document,
@@ -5709,11 +5862,11 @@ mod tests {
             &document,
             numbered,
             numbered_html,
-            (0, 39),
+            (3, 39),
             &[(0..39, 0, None)],
         );
         document.format("quote", numbered, 0, 39);
-        assert_fixture_state(&document, quoted, quoted_html, (0, 43), &[(0..43, 0, None)]);
+        assert_fixture_state(&document, quoted, quoted_html, (4, 43), &[(0..43, 0, None)]);
         document.history("undo").unwrap();
         assert_fixture_state(
             &document,
@@ -5739,7 +5892,7 @@ mod tests {
             &[(0..39, 0, None)],
         );
         document.history("redo").unwrap();
-        assert_fixture_state(&document, quoted, quoted_html, (0, 43), &[(0..43, 0, None)]);
+        assert_fixture_state(&document, quoted, quoted_html, (4, 43), &[(0..43, 0, None)]);
     }
 
     #[test]
@@ -5825,13 +5978,115 @@ mod tests {
     #[test]
     fn crlf_line_ends_keep_their_blank_lines() {
         let text = "Para one\r\n\r\n1. item\r\nPara two";
+        let html = html_for(text);
         assert_eq!(
-            html_for(text),
+            html,
             "<div>Para one</div><div><br></div><ol><li>item</li></ol><div>Para two</div>"
         );
         let mut document = RichComposeDocument::default();
         document.load(text, 0, 0);
-        assert_eq!(reopened(&document).text(), text);
+        assert_eq!(document.text(), "Para one\n\n1. item\nPara two");
+        assert_eq!(reopened(&document).text(), document.text());
+
+        // A draft's plain text can come back from the server with them, and the start of a
+        // saved reply ends where it does in that text.
+        let mut from_server = RichComposeDocument::default();
+        from_server
+            .load_html(&html, text)
+            .expect("the draft's own HTML");
+        assert_eq!(from_server.text(), document.text());
+        assert_eq!(from_server.body_html(), Some(html.clone()));
+        let saved = format!("{text}\r\n\r\nOn Monday, Pat wrote:\r\n> Hello");
+        let mut start = RichComposeDocument::default();
+        assert_eq!(start.load_html_start(&html, &saved), Some(text.len()));
+        assert_eq!(start.text(), document.text());
+    }
+
+    #[test]
+    fn line_breaks_come_in_as_lf() {
+        for line_break in [
+            "\r\n", "\r", "\u{b}", "\u{c}", "\u{1c}", "\u{1d}", "\u{1e}", "\u{85}", "\u{2028}",
+            "\u{2029}",
+        ] {
+            // Pasted, with the caret after it, as the text input leaves it.
+            let pasted = format!("Café{line_break}next{line_break}{line_break}last");
+            let mut document = RichComposeDocument::default();
+            let end = pasted.len() as i32;
+            let selection = document.synchronize_key_edit(&pasted, end, end, "");
+            assert_eq!(document.text(), "Café\nnext\n\nlast", "{line_break:?}");
+            let end = document.text().len() as i32;
+            assert_eq!(
+                selection,
+                ComposeSelection { start: end, end },
+                "{line_break:?}"
+            );
+            assert_eq!(document.selection(), selection, "{line_break:?}");
+            assert_style_coverage(&document);
+        }
+        // An LF before a CR doesn't go with it, as one after it does.
+        let mut document = RichComposeDocument::default();
+        document.load("a\n\rb\r\r\nc", 0, 0);
+        assert_eq!(document.text(), "a\n\nb\n\nc");
+    }
+
+    #[test]
+    fn a_selection_keeps_its_place_by_line_breaks_that_become_lf() {
+        // The ends of a selection go where they were, after and before line breaks.
+        let mut document = RichComposeDocument::default();
+        document.load("Hi", 2, 2);
+        let pasted = "Hi one\r\ntwo\r\nthree";
+        let selection = document.synchronize_key_edit(pasted, 3, pasted.len() as i32, "");
+        assert_eq!(document.text(), "Hi one\ntwo\nthree");
+        assert_eq!(selection, ComposeSelection { start: 3, end: 16 });
+
+        // Formatting and links find their words in text that still has CRLF, as the text
+        // input can hand it over.
+        let text = "Ask Pat\r\nabout the plan";
+        let mut document = RichComposeDocument::default();
+        document.load(text, 0, 0);
+        let plan = text.find("plan").unwrap() as i32;
+        let selection = document.format("bold", text, plan, plan + 4);
+        assert_eq!(
+            selection,
+            ComposeSelection {
+                start: plan - 1,
+                end: plan + 3
+            }
+        );
+        let about = text.find("about").unwrap() as i32;
+        document.set_link("example.org", text, about, about + 5);
+        assert_eq!(
+            document.body_html().as_deref(),
+            Some(
+                "<div>Ask Pat</div><div><a href=\"https://example.org\">about</a> the <strong>plan</strong></div>"
+            )
+        );
+    }
+
+    #[test]
+    fn inserted_and_replaced_text_comes_in_with_lf() {
+        let mut document = RichComposeDocument::default();
+        document.load("Hi", 2, 2);
+        let selection = document.insert_text(" one\r\ntwo");
+        assert_eq!(document.text(), "Hi one\ntwo");
+        assert_eq!(selection, ComposeSelection { start: 10, end: 10 });
+
+        // A forwarded original keeps its line ends from the message, and the caret goes after
+        // it, or stays before it.
+        let selection = document.replace_unformatted(10..10, "\r\n\r\nPat wrote:\r\n│ Hello", 10);
+        assert_eq!(document.text(), "Hi one\ntwo\n\nPat wrote:\n│ Hello");
+        assert_eq!(selection, ComposeSelection { start: 10, end: 10 });
+        let selection = document.replace_unformatted(0..0, "Fwd\r\n", 5);
+        assert_eq!(document.text(), "Fwd\nHi one\ntwo\n\nPat wrote:\n│ Hello");
+        assert_eq!(selection, ComposeSelection { start: 4, end: 4 });
+        assert_style_coverage(&document);
+
+        let mut document = RichComposeDocument::default();
+        document.load("one two", 7, 7);
+        let selection = document.revise(0..7, "one\r\ntwo", false).unwrap();
+        assert_eq!(document.text(), "one\ntwo");
+        assert_eq!(selection, ComposeSelection { start: 7, end: 7 });
+        assert_style_coverage(&document);
     }
 
     #[test]
@@ -5840,6 +6095,16 @@ mod tests {
             html_for("│ first\n│ second\n│ \nAfter"),
             "<blockquote><div>first</div><div>second</div><div><br></div></blockquote><div>After</div>"
         );
+    }
+
+    #[test]
+    fn offsets_move_with_the_line_breaks_that_become_lf() {
+        // One between a CR and its LF goes to the end of the line they end.
+        let text = "a\r\nb\rc\u{2029}d";
+        let mut offsets: Vec<usize> = (0..=text.len()).collect();
+        assert_eq!(with_lf_line_breaks_at(text, &mut offsets), "a\nb\nc\nd");
+        assert_eq!(offsets, [0, 1, 1, 2, 3, 4, 5, 5, 5, 6, 7]);
+        assert!(matches!(with_lf_line_breaks("a\nb"), Cow::Borrowed("a\nb")));
     }
 
     #[test]
@@ -6092,7 +6357,7 @@ mod tests {
     }
 
     #[test]
-    fn tabs_no_break_spaces_and_crlf_reopen_as_written() {
+    fn tabs_no_break_spaces_and_crlf_reopen_as_loaded() {
         let text = "Qty:\t3\u{a0}boxes\r\nNext line";
         let mut document = RichComposeDocument::default();
         document.load(text, 0, 0);
@@ -6100,11 +6365,25 @@ mod tests {
         document.format("bold", text, boxes as i32, (boxes + 5) as i32);
         let next = text.find("Next").unwrap();
         document.format("italic", text, next as i32, (next + 4) as i32);
+        assert_eq!(document.text(), "Qty:\t3\u{a0}boxes\nNext line");
+        let next = document.text().find("Next").unwrap();
+        assert_eq!(document.style_at(next).unwrap().marks, ITALIC);
+        assert_eq!(document.style_at(next + 4).unwrap().marks, 0);
 
         let reopened = reopened(&document);
-        assert_eq!(reopened.text(), text);
+        assert_eq!(reopened.text(), document.text());
         assert_eq!(reopened.body_html(), document.body_html());
         assert_style_coverage(&reopened);
+
+        // Also from a draft whose plain text came back with CRLF.
+        let html = document.body_html().unwrap();
+        let mut from_server = RichComposeDocument::default();
+        from_server
+            .load_html(&html, text)
+            .expect("the draft's own HTML");
+        assert_eq!(from_server.text(), document.text());
+        assert_eq!(from_server.body_html(), Some(html));
+        assert_style_coverage(&from_server);
     }
 
     #[test]
@@ -7759,6 +8038,109 @@ mod tests {
         assert_eq!(document.text(), "\t1. one\n\t2. two");
         document.format("number", "\t1. one\n\t2. two", 0, 14);
         assert_eq!(document.text(), "\tone\n\ttwo");
+    }
+
+    /// `marked` with its selection taken out: `[` is where it was started and `|` the caret.
+    fn with_selection(marked: &str) -> (String, i32, i32) {
+        let text = marked.replace(['[', '|'], "");
+        let caret = marked.find('|').expect("a caret");
+        let anchor = marked.find('[').unwrap_or(caret);
+        let after = |at: usize, other: usize| to_i32(at - usize::from(other < at));
+        (text, after(anchor, caret), after(caret, anchor))
+    }
+
+    #[test]
+    fn list_and_quote_buttons_keep_the_caret_and_the_selection_on_their_text() {
+        for (before, kind, after) in [
+            // The caret stays where it is in the text.
+            ("Buy milk|", "bullet", "• Buy milk|"),
+            ("Buy milk|", "number", "1. Buy milk|"),
+            ("Buy milk|", "quote", "│ Buy milk|"),
+            ("Buy| milk\nEggs", "bullet", "• Buy| milk\nEggs"),
+            ("One\n|Two", "quote", "One\n│ |Two"),
+            // In an indent or a marker it goes behind the new marker.
+            ("|Buy milk", "bullet", "• |Buy milk"),
+            ("|\tone", "number", "\t1. |one"),
+            ("|• one", "number", "1. |one"),
+            ("•| one", "quote", "│ |one"),
+            ("12|. one", "bullet", "• |one"),
+            // An empty line becomes an empty item.
+            ("|", "bullet", "• |"),
+            ("One\n|", "number", "One\n1. |"),
+            ("One\n|\nTwo", "bullet", "One\n• |\nTwo"),
+            ("\t|", "bullet", "\t• |"),
+            // Off again, and from one kind to another.
+            ("• Buy| milk", "bullet", "Buy| milk"),
+            ("|• Buy milk", "bullet", "|Buy milk"),
+            ("• |", "bullet", "|"),
+            ("\t• on|e", "bullet", "\ton|e"),
+            ("│ on|e", "number", "1. on|e"),
+            // Several lines, in either direction.
+            ("[One\nTwo|", "bullet", "• [One\n• Two|"),
+            ("|One\nTwo[", "bullet", "• |One\n• Two["),
+            ("O[ne\nTw|o\nThree", "number", "1. O[ne\n2. Tw|o\nThree"),
+            ("O|ne\nTw[o\nThree", "quote", "│ O|ne\n│ Tw[o\nThree"),
+            ("[• One\n• T|wo", "number", "1. [One\n2. T|wo"),
+            ("• O|ne\n• Tw[o", "bullet", "O|ne\nTw[o"),
+            ("• One\n•[ Tw|o", "bullet", "• One\n[Tw|o"),
+            // An empty line, or a line end, at the edge.
+            ("[\nTwo|", "bullet", "• [\n• Two|"),
+            ("[One\n|\nThree", "bullet", "• [One\n|\nThree"),
+            ("[One\n\n|Three", "bullet", "• [One\n• \n|Three"),
+            ("One[\nTwo|", "bullet", "• One[\n• Two|"),
+            ("|One\n[Two", "bullet", "• |One\n[Two"),
+            // The numbers around it change, also in how long they are.
+            ("9. a\n• b|\n10. c", "number", "9. a\n10. b|\n11. c"),
+            (
+                "1. a\n\t• [b\n\t• c|\n2. d",
+                "number",
+                "1. a\n\t1. [b\n\t2. c|\n2. d",
+            ),
+        ] {
+            let (text, anchor, cursor) = with_selection(before);
+            let (changed, new_anchor, new_cursor) = with_selection(after);
+            let placed = ComposeSelection {
+                start: new_anchor,
+                end: new_cursor,
+            };
+            let mut document = RichComposeDocument::default();
+            document.load(&text, 0, 0);
+            let selection = document.format(kind, &text, anchor, cursor);
+            assert_eq!(document.text(), changed, "{before:?} {kind}");
+            assert_eq!(selection, placed, "{before:?} {kind}");
+            assert_eq!(document.selection(), placed, "{before:?} {kind}");
+            assert_style_coverage(&document);
+
+            let undone = document.history("undo").unwrap();
+            assert_eq!(document.text(), text, "{before:?} {kind}");
+            assert_eq!((undone.start, undone.end), (anchor, cursor), "{before:?}");
+            assert_eq!(document.history("redo"), Some(placed), "{before:?} {kind}");
+            assert_eq!(document.text(), changed, "{before:?} {kind}");
+        }
+    }
+
+    #[test]
+    fn list_buttons_keep_what_was_chosen_for_typing_next() {
+        for text in ["", "One"] {
+            let mut document = RichComposeDocument::default();
+            let end = text.len() as i32;
+            document.load(text, end, end);
+            document.format("bold", text, end, end);
+            document.format("align:center", text, end, end);
+            let at = document.format("bullet", text, end, end);
+            // The editor reports the caret back.
+            let at = document.update_selection(at.start, at.end);
+            let marks = document.active_marks();
+            assert!(marks.bold && marks.list, "{text:?}");
+            assert_eq!(marks.align, Alignment::Center, "{text:?}");
+            let item = document.text().to_owned();
+            document.synchronize_key_edit(&format!("{item}x"), at.end + 1, at.end + 1, "x");
+            assert_eq!(document.text(), format!("• {text}x"));
+            let marks = document.active_marks();
+            assert!(marks.bold && marks.list, "{text:?}");
+            assert_eq!(marks.align, Alignment::Center, "{text:?}");
+            assert_style_coverage(&document);
+        }
     }
 
     #[test]

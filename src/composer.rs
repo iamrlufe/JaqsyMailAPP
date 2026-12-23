@@ -21,6 +21,7 @@ mod message_spelling;
 mod photos;
 mod placeholders;
 mod plain_text;
+mod suggestions;
 pub(crate) use message_spelling::spelling_changed;
 use message_spelling::{MessageSpelling, apply_spelling_state};
 use photos::MessagePhotos;
@@ -54,8 +55,7 @@ pub(super) struct Composers {
     quote_poll_pending: Cell<bool>,
     /// Files dropped on the main window with no message open there, for the
     /// new one they start. They arrive one at a time.
-    #[cfg(desktop)]
-    dropped: RefCell<Vec<PathBuf>>,
+    dropped: RefCell<Vec<documents::ImportedDocument>>,
 }
 
 /// An original moved into the message's text by Edit.
@@ -89,6 +89,7 @@ pub(super) struct ComposeSession {
     pub(super) document: RefCell<RichComposeDocument>,
     pub(super) editor: RefCell<LazyComposeEditor>,
     contacts: RefCell<Vec<Address>>,
+    contact_lookup: company_directory::Lookup,
     pub(super) intent: RefCell<ComposeIntent>,
     /// Keeps the saved draft this composer edits open, so that the files it
     /// opened stay for its own save when an agent replaces them (#1023).
@@ -107,8 +108,7 @@ pub(super) struct ComposeSession {
     send_action: Cell<Option<i64>>,
     picking: Cell<bool>,
     /// Files dropped on the message, which go in together once the drop ends.
-    #[cfg(desktop)]
-    dropped: RefCell<Vec<PathBuf>>,
+    dropped: RefCell<Vec<documents::ImportedDocument>>,
     /// The signature block this composer inserted, while the user has not
     /// edited it, and the signatures of its sending account.
     signature: RefCell<Option<String>>,
@@ -304,7 +304,6 @@ pub(super) fn install(
         sessions: RefCell::default(),
         quote_wake: UiWake::new(app.as_weak(), |app| app.invoke_refresh_composer_quotes()),
         quote_poll_pending: Cell::new(false),
-        #[cfg(desktop)]
         dropped: RefCell::default(),
     });
     COMPOSERS.with(|slot| *slot.borrow_mut() = Some(Rc::clone(&composers)));
@@ -432,7 +431,6 @@ pub(super) fn edit_signature(app: &AppWindow, account_id: i64, signature: Option
 
 /// Files dragged over the main window, for its open message to show where
 /// they'll go, or the window when they'd start a new one.
-#[cfg(desktop)]
 pub(super) fn files_hovered(hovering: bool) {
     with_composers(|composers| match composers.in_app() {
         Some(session) => {
@@ -450,9 +448,38 @@ pub(super) fn files_hovered(hovering: bool) {
 /// new one.
 #[cfg(desktop)]
 pub(super) fn file_dropped(path: PathBuf) {
+    dropped(documents::ImportedDocument::source(path));
+}
+
+fn dropped(file: documents::ImportedDocument) {
     with_composers(|composers| match composers.in_app() {
-        Some(session) => session.file_dropped(path),
-        None => composers.dropped_for_new_message(path),
+        Some(session) => session.file_dropped(file),
+        None => composers.dropped_for_new_message(file),
+    });
+}
+
+/// Files another app drags over the window, or away from it, as a host
+/// reports them from its own thread.
+pub fn drag_files_hovered(hovering: bool) {
+    let _ = slint::invoke_from_event_loop(move || files_hovered(hovering));
+}
+
+/// Files another app dropped on the window, which the host copied for the app
+/// first, from the host's thread. They go where a desktop's dropped files go,
+/// and each copy is released when the message no longer needs it.
+pub fn files_dropped(files: Vec<documents::ImportedDocument>) {
+    let _ = slint::invoke_from_event_loop(move || {
+        for file in files {
+            dropped(file);
+        }
+    });
+}
+
+/// Files another app dropped that the host couldn't copy, and why, from the
+/// host's thread.
+pub fn files_drop_failed(error: String) {
+    let _ = slint::invoke_from_event_loop(move || {
+        with_composers(|composers| composers.drop_failed(error));
     });
 }
 
@@ -488,6 +515,13 @@ pub(super) fn accounts_changed(app: &AppWindow) {
             let kept = (0..accounts.row_count())
                 .filter_map(|index| accounts.row_data(index))
                 .any(|account| account.id == ui.get_account_id());
+            let id = ui.get_account_id();
+            if !kept
+                || (suggestions::enabled(&ui.get_accounts(), id)
+                    && !suggestions::enabled(&accounts, id))
+            {
+                session.clear_contacts(&ui);
+            }
             ui.set_accounts(accounts);
             if kept || session.disposed.get() {
                 continue;
@@ -937,6 +971,7 @@ impl Composers {
             document: RefCell::default(),
             editor: RefCell::default(),
             contacts: RefCell::default(),
+            contact_lookup: company_directory::Lookup::default(),
             intent: RefCell::default(),
             draft_hold: RefCell::default(),
             quote: RefCell::default(),
@@ -946,7 +981,6 @@ impl Composers {
             edited_quote: RefCell::default(),
             send_action: Cell::new(None),
             picking: Cell::new(false),
-            #[cfg(desktop)]
             dropped: RefCell::default(),
             signature: RefCell::default(),
             signatures: RefCell::default(),
@@ -1022,6 +1056,43 @@ impl Composers {
         }
     }
 
+    /// Directory recipients belong to the selected organization. Never
+    /// replace an existing draft or silently use a different From address.
+    pub(super) fn open_directory_message(
+        self: &Rc<Self>,
+        app: &AppWindow,
+        id: i32,
+        email: &str,
+    ) -> bool {
+        if !self.writes_in_windows(app) && self.in_app().is_some() {
+            return false;
+        }
+        let Some(account) = account_controller::sending_accounts(app)
+            .iter()
+            .find(|a| a.id == id && a.directory_enabled)
+        else {
+            return false;
+        };
+        let Some(session) = self.start(app) else {
+            return false;
+        };
+        let Some(host) = session.host() else {
+            return false;
+        };
+        let ui = host.ui();
+        ui.set_account_id(id);
+        ui.set_from_label(if account.name == account.email {
+            account.email
+        } else {
+            format!("{}  <{}>", account.name, account.email).into()
+        });
+        ui.set_to(email.into());
+        session.show("new", None);
+        #[cfg(desktop)]
+        session.show_window();
+        true
+    }
+
     /// A new message to `to`, which may be empty. A message the main window
     /// already shows stays.
     pub(super) fn open_new(
@@ -1068,7 +1139,6 @@ impl Composers {
 
     /// Shows over the main window that files dropped there start a new
     /// message, while one could.
-    #[cfg(desktop)]
     fn new_message_hint(&self, hovering: bool) {
         let Some(app) = self.app.upgrade() else {
             return;
@@ -1080,10 +1150,9 @@ impl Composers {
     /// A file dropped on the main window with no message open there. The
     /// others of the same drop follow at once, and they start one new
     /// message together.
-    #[cfg(desktop)]
-    fn dropped_for_new_message(self: &Rc<Self>, path: PathBuf) {
+    fn dropped_for_new_message(self: &Rc<Self>, file: documents::ImportedDocument) {
         let mut dropped = self.dropped.borrow_mut();
-        dropped.push(path);
+        dropped.push(file);
         if dropped.len() > 1 {
             return;
         }
@@ -1095,19 +1164,29 @@ impl Composers {
         });
     }
 
-    #[cfg(desktop)]
     fn start_with_dropped(self: &Rc<Self>) {
-        let paths = std::mem::take(&mut *self.dropped.borrow_mut());
+        let files = std::mem::take(&mut *self.dropped.borrow_mut());
         let Some(app) = self.app.upgrade() else {
             return;
         };
         // No event ends the hover once files are dropped.
         app.set_drop_starts_message(false);
-        if paths.is_empty() {
+        if files.is_empty() {
             return;
         }
         if let Some(session) = self.open_new(&app, "") {
-            session.place_files(paths);
+            session.place_files(files);
+        }
+    }
+
+    /// Says why files another app dropped didn't arrive: in the open message,
+    /// as the file picker does, or at the foot of the window.
+    fn drop_failed(&self, error: String) {
+        let message = UiMessage::detail("Could not add attachments: {}", error);
+        if let Some(host) = self.in_app().and_then(|session| session.host()) {
+            host.ui().set_notice(message, true);
+        } else if let Some(app) = self.app.upgrade() {
+            crate::undo::warn(&app, message);
         }
     }
 
@@ -1192,10 +1271,13 @@ impl Composers {
         // text shows its quotes as bars without their quote marks, so a reply
         // quotes the text as it was written instead, marks and all (#544),
         // as it does when the reader shows messages it carries below that
-        // (#257).
+        // (#257). Until a newly selected message shows, the reader has the
+        // text of the one before it, or just a preview.
+        let answered = conversation_message_id.filter(|id| *id == source.message_id);
         let shown_text = reader
             .host(&self.app)
             .and_then(|host| host.upgrade())
+            .filter(|host| answered == Some(i64::from(host.email().get_message_id())))
             .filter(|host| !(host.email().get_plain_text() && !source.text_body.trim().is_empty()))
             .filter(|_| !source.shows_messages)
             .map(|host| host.ui().get_selected_plain_text())
@@ -1526,11 +1608,9 @@ impl Composers {
             })
             .collect();
         apply_compose_files(&ui, &session.files.borrow());
-        // A draft saved as plain text has text and no HTML.
-        let plain = draft
-            .body_html
-            .as_deref()
-            .is_none_or(|html| html.trim().is_empty())
+        // A draft saved as plain text has text and no HTML of its own.
+        let plain = crate::mail::own_html(draft.body_html.as_deref(), Some(&draft.body_text))
+            .is_none()
             && !draft.body_text.trim().is_empty();
         let quote = {
             let mut document = session.document.borrow_mut();
@@ -1762,12 +1842,7 @@ impl ComposeSession {
             if let Err(error) = renderer.configure_resources(composers.runtime.clone(), false) {
                 tracing::warn!(%error, "quoted message images unavailable");
             }
-            // In physical pixels, as the reader prepares a message.
-            renderer.preparation_viewport = (
-                (width * scale).ceil() as u32,
-                (viewport * scale).ceil() as u32,
-                scale,
-            );
+            renderer.prepare_for(width as u32, viewport as u32, scale);
             // Line the quote up with the reply above it, and give unstyled
             // text such as the attribution line the reply's size rather than
             // the reader's 16px default. A plain-text message shows the
@@ -1806,15 +1881,10 @@ impl ComposeSession {
         let Some(renderer) = slot.as_mut() else {
             return;
         };
-        // The quote shows at the editor's width. Content laid out wider, even
-        // zoomed out, is scaled down to it whole rather than squeezed
-        // sideways, so the part in view reaches further down it.
-        let fit = width / renderer.layout_width.max(width);
-        renderer.set_visible_region(
-            ((ui.get_editor_scroll_y() - ui.get_quote_top()) / fit).max(0.0),
-            viewport / fit,
-        );
-        match renderer.render_cpu_if_needed(width as u32, viewport as u32, scale) {
+        // Content laid out wider, even zoomed out, is scaled down to the
+        // editor's width whole rather than squeezed sideways.
+        let top = ui.get_editor_scroll_y() - ui.get_quote_top();
+        match renderer.render_scaled_to_width(top, width as u32, viewport as u32, scale) {
             Ok(Some(rendered)) => {
                 // Tiles come normalized to the laid-out width.
                 let tiles = rendered
@@ -1826,20 +1896,9 @@ impl ComposeSession {
                         height: tile.height * width,
                     })
                     .collect::<Vec<_>>();
-                let retained = ui.get_quote_tiles();
-                if let Some(model) = retained
-                    .as_any()
-                    .downcast_ref::<VecModel<ComposeEditorTile>>()
-                {
-                    crate::reconcile_model_rows_by(
-                        model,
-                        tiles,
-                        |tile| tile.y.to_bits(),
-                        PartialEq::eq,
-                    );
-                } else {
-                    ui.set_quote_tiles(ModelRc::new(VecModel::from(tiles)));
-                }
+                show_tiles(ui.get_quote_tiles(), tiles, |model| {
+                    ui.set_quote_tiles(model)
+                });
                 ui.set_quote_height(width * rendered.height as f32 / rendered.width.max(1) as f32);
             }
             Ok(None) => {}
@@ -1881,7 +1940,7 @@ impl ComposeSession {
         ui.set_improve_shown(crate::ai_features::ready());
         ui.set_ai_prompts(crate::ai_features::prompt_names());
         ui.set_improving(false);
-        apply_compose_contacts(&ui, &[]);
+        self.clear_contacts(&ui);
         ui.set_sending(false);
         ui.set_mode("new".into());
         ui.set_importance(0);
@@ -2106,7 +2165,7 @@ impl ComposeSession {
                 }
                 WindowEvent::DroppedFile(path) => {
                     if let Some(session) = session.upgrade() {
-                        session.file_dropped(path.clone());
+                        session.file_dropped(documents::ImportedDocument::source(path.clone()));
                     }
                 }
                 _ => {}
@@ -2178,6 +2237,7 @@ impl ComposeSession {
         self.clear_spelling();
         self.document.borrow_mut().reset();
         self.editor.borrow_mut().release();
+        self.contact_lookup.cancel();
         self.contacts.borrow_mut().clear();
         *self.intent.borrow_mut() = ComposeIntent::default();
         *self.draft_hold.borrow_mut() = None;
@@ -2502,9 +2562,9 @@ impl ComposeSession {
             }
         });
         let weak = self.reference();
-        ui.on_search_contacts(move |recipients, account_id| {
+        ui.on_search_contacts(move |recipients, account_id, typed| {
             if let Some(session) = weak.upgrade() {
-                session.search_contacts(&recipients, account_id);
+                session.search_contacts(&recipients, account_id, typed);
             }
         });
         let weak = self.reference();
@@ -3805,7 +3865,6 @@ impl ComposeSession {
 
     /// Files dragged over the message's window show where they'll go, until they're dropped
     /// or taken away.
-    #[cfg(desktop)]
     fn files_hovered(&self, hovering: bool) {
         if let Some(host) = self.host() {
             let ui = host.ui();
@@ -3814,10 +3873,9 @@ impl ComposeSession {
     }
 
     /// A file dropped on the message. Several come one after another, and go in together.
-    #[cfg(desktop)]
-    fn file_dropped(self: &Rc<Self>, path: PathBuf) {
+    fn file_dropped(self: &Rc<Self>, file: documents::ImportedDocument) {
         let mut dropped = self.dropped.borrow_mut();
-        dropped.push(path);
+        dropped.push(file);
         if dropped.len() > 1 {
             return;
         }
@@ -3829,16 +3887,14 @@ impl ComposeSession {
         });
     }
 
-    #[cfg(desktop)]
     fn place_dropped_files(self: &Rc<Self>) {
-        let paths = std::mem::take(&mut *self.dropped.borrow_mut());
-        self.place_files(paths);
+        let files = std::mem::take(&mut *self.dropped.borrow_mut());
+        self.place_files(files);
     }
 
     /// Puts dropped pictures in the text at the caret, as pasting does, and attaches the
     /// other files.
-    #[cfg(desktop)]
-    fn place_files(self: &Rc<Self>, paths: Vec<PathBuf>) {
+    fn place_files(self: &Rc<Self>, files: Vec<documents::ImportedDocument>) {
         let Some(host) = self.host() else {
             return;
         };
@@ -3848,10 +3904,10 @@ impl ComposeSession {
             return;
         }
         let mut attachments = Vec::new();
-        for path in paths {
+        for file in files {
             // Plain text holds no pictures, so they're attached.
-            let image = (is_image_name(&path) && !self.plain_text.get())
-                .then(|| read_image_file(&path, self.remaining_image_budget()))
+            let image = (is_image_name(file.path()) && !self.plain_text.get())
+                .then(|| read_image_file(file.path(), self.remaining_image_budget()))
                 .flatten()
                 .and_then(|bytes| crate::rich_compose::InlineImage::from_file_bytes(bytes, ""));
             match image {
@@ -3861,11 +3917,9 @@ impl ComposeSession {
                     }
                 }
                 None => attachments.push(NewAttachment {
-                    filename: path
-                        .file_name()
-                        .map(|name| name.to_string_lossy().into_owned()),
-                    path,
-                    import: None,
+                    path: file.path().to_path_buf(),
+                    filename: file.name(),
+                    import: Some(file),
                 }),
             }
         }
@@ -4009,6 +4063,7 @@ impl ComposeSession {
         host.ui()
             .set_notice(UiMessage::plain("Attaching the original's files…"), false);
         self.count_attaching(true);
+        core.file_core().ask_for_credentials_again();
         let core = core.clone();
         let request: documents::DocumentFuture<FetchedFiles> = Box::pin(async move {
             let mut fetched = Vec::with_capacity(attachments.len());
@@ -4117,40 +4172,6 @@ impl ComposeSession {
         }
     }
 
-    fn search_contacts(&self, recipients: &str, account_id: i32) {
-        let (Some(composers), Some(host)) = (self.composers(), self.host()) else {
-            return;
-        };
-        let ui = host.ui();
-        let query = compose_recipient_query(recipients);
-        let core = composers.core();
-        let (false, Some(core)) = (query.is_empty(), core) else {
-            self.contacts.borrow_mut().clear();
-            apply_compose_contacts(&ui, &[]);
-            return;
-        };
-        let account_id = (account_id > 0).then_some(i64::from(account_id));
-        match composers
-            .runtime
-            .block_on(core.list_contacts(query, account_id, 6))
-        {
-            Ok(mut contacts) => {
-                let existing = recipients.to_lowercase();
-                contacts.retain(|contact| !existing.contains(&contact.email.to_lowercase()));
-                *self.contacts.borrow_mut() = contacts;
-                apply_compose_contacts(&ui, &self.contacts.borrow());
-            }
-            Err(error) => {
-                self.contacts.borrow_mut().clear();
-                apply_compose_contacts(&ui, &[]);
-                ui.set_notice(
-                    UiMessage::detail("Could not load contacts: {}", error),
-                    true,
-                );
-            }
-        }
-    }
-
     fn select_contact(&self, index: i32, current_recipients: SharedString) -> SharedString {
         let Some(host) = self.host() else {
             return current_recipients;
@@ -4162,8 +4183,7 @@ impl ComposeSession {
             return current_recipients;
         };
         let recipients = complete_compose_recipient(current_recipients.as_str(), &contact);
-        self.contacts.borrow_mut().clear();
-        apply_compose_contacts(&host.ui(), &[]);
+        self.clear_contacts(&host.ui());
         recipients.into()
     }
 
@@ -5250,7 +5270,6 @@ fn attachments_notice(added: usize, skipped: usize) -> (UiMessage, bool) {
 }
 
 /// Whether a file's name says it's a picture the text can show.
-#[cfg(desktop)]
 fn is_image_name(path: &std::path::Path) -> bool {
     path.extension()
         .and_then(|extension| extension.to_str())
@@ -5641,6 +5660,269 @@ mod tests {
         assert!(!window.global::<MotionSettings>().get_reduced());
     }
 
+    fn plain_draft(id: i64, body_text: &str, body_html: Option<&str>) -> SaveDraftArgs {
+        SaveDraftArgs {
+            draft_id: Some(id),
+            account_id: 1,
+            from: None,
+            to: vec![Address {
+                name: None,
+                email: "ben@example.test".into(),
+            }],
+            cc: Vec::new(),
+            bcc: Vec::new(),
+            subject: "Notes".into(),
+            body_text: body_text.into(),
+            body_html: body_html.map(str::to_owned),
+            mode: "new".into(),
+            in_reply_to_message_id: None,
+            in_reply_to_header: None,
+            attachments: Vec::new(),
+            request_read_receipt: false,
+            importance: Default::default(),
+        }
+    }
+
+    /// What `session` saves or sends, by way of the arguments the core gets.
+    fn saved(session: &ComposeSession, send: bool) -> SaveDraftArgs {
+        let body = session.host().unwrap().ui().get_body();
+        let (body, body_html) = session.saved_parts(&body, send);
+        let message = ComposeMessage {
+            draft_id: None,
+            account_id: 1,
+            sender_email: None,
+            to: "ben@example.test",
+            cc: "",
+            bcc: "",
+            subject: "Notes",
+            body: &body,
+            body_html: body_html.as_deref(),
+            attachments: &[],
+            mode: "new",
+            in_reply_to_message_id: None,
+            in_reply_to_header: None,
+            request_read_receipt: false,
+            importance: Default::default(),
+        };
+        crate::mail::compose_args(message, true).unwrap()
+    }
+
+    const PLAIN_LINES: &str =
+        "Dear Ben,\nline two\n# not a heading\nVec<String> x\n*stars*\nRegards,\nAnna";
+
+    #[test]
+    fn plain_text_goes_out_as_one_plain_text_part() {
+        use flectar_mail_core::mime::{
+            OutgoingAttachment, OutgoingMessage, build_message, parse_message,
+        };
+        let Setup {
+            app,
+            composers,
+            _runtime,
+            _dir,
+        } = setup();
+        app.invoke_open_compose("".into());
+        let session = composers.in_app().unwrap();
+        let host = session.host().unwrap();
+        let ui = host.ui();
+        ui.invoke_plain_text_chosen(true);
+        let end = PLAIN_LINES.len() as i32;
+        ui.invoke_edit_body(PLAIN_LINES.into(), end, end, "".into());
+
+        let sent = saved(&session, true);
+        let built = |files: Vec<OutgoingAttachment>| {
+            let (_, raw) = build_message(&OutgoingMessage {
+                from: Address {
+                    name: None,
+                    email: "me@example.test".into(),
+                },
+                reply_to: None,
+                to: &sent.to,
+                cc: &[],
+                bcc: &[],
+                subject: &sent.subject,
+                body_text: &sent.body_text,
+                body_html: sent.body_html.as_deref(),
+                in_reply_to: None,
+                references: &[],
+                message_id: None,
+                message_id_domain: "example.test",
+                attachments: files,
+                receipt_to: &[],
+                importance: Default::default(),
+            })
+            .unwrap();
+            let read = parse_message(&raw).unwrap().text.unwrap();
+            assert_eq!(read.replace("\r\n", "\n").trim_end(), PLAIN_LINES);
+            String::from_utf8(raw).unwrap()
+        };
+        let raw = built(Vec::new());
+        assert_eq!(raw.matches("Content-Type:").count(), 1, "{raw}");
+        assert!(raw.contains("Content-Type: text/plain"), "{raw}");
+        let raw = built(vec![OutgoingAttachment {
+            filename: "a.bin".into(),
+            mime_type: "application/octet-stream".into(),
+            bytes: vec![1, 2, 3],
+        }]);
+        assert_eq!(raw.matches("text/plain").count(), 1, "{raw}");
+        assert!(!raw.contains("text/html"), "{raw}");
+        assert!(!raw.contains("multipart/alternative"), "{raw}");
+
+        // Formatted again, it has HTML with the same lines.
+        ui.invoke_plain_text_chosen(false);
+        let html = saved(&session, true).body_html.unwrap();
+        assert!(html.contains("<div>Vec&lt;String&gt; x</div>"), "{html}");
+    }
+
+    #[test]
+    fn a_plain_text_draft_opens_as_plain_text_again() {
+        let Setup {
+            app,
+            composers,
+            _runtime,
+            _dir,
+        } = setup();
+        app.set_compose_in_window(true);
+        // Gmail's sync keeps text-only mail with its text in a <pre> beside it.
+        let in_pre = format!(
+            "<pre>{}</pre>",
+            PLAIN_LINES.replace('<', "&lt;").replace('>', "&gt;")
+        );
+        for (id, html) in [(7, None), (8, Some(in_pre.as_str()))] {
+            composers.show_draft(&app, plain_draft(id, PLAIN_LINES, html));
+            let session = composers.holding_draft(id).unwrap();
+            assert!(session.plain_text.get(), "{html:?}");
+            let draft = saved(&session, false);
+            assert_eq!(draft.body_text, PLAIN_LINES, "{html:?}");
+            assert_eq!(draft.body_html, None, "{html:?}");
+        }
+        // Up to 0.1.0-beta.1 it was saved with HTML made from the text as Markdown. That HTML
+        // reads differently, so the text opens, and what goes out is made from it.
+        let made_up = "<html><body style=\"margin:0\"><p>Dear Ben,\nline two</p>\n\
+                       <h1>not a heading</h1>\n<p>Vec x\n<em>stars</em>\nRegards,\nAnna</p>\
+                       </body></html>";
+        composers.show_draft(&app, plain_draft(9, PLAIN_LINES, Some(made_up)));
+        let session = composers.holding_draft(9).unwrap();
+        assert_eq!(session.document.borrow().text(), PLAIN_LINES);
+        let html = saved(&session, true).body_html.unwrap();
+        assert!(html.contains("<div># not a heading</div>"), "{html}");
+        assert!(html.contains("<div>Vec&lt;String&gt; x</div>"), "{html}");
+    }
+
+    /// The item of `window` that `wanted` picks.
+    fn find_item(
+        window: &slint::Window,
+        wanted: impl Fn(&i_slint_core::item_tree::ItemRc) -> bool,
+    ) -> Option<i_slint_core::item_tree::ItemRc> {
+        use i_slint_core::{item_tree::ItemRc, window::WindowInner};
+        use std::ops::ControlFlow;
+        ItemRc::new_root(WindowInner::from_pub(window).component()).visit_descendants(|item| {
+            if wanted(item) {
+                ControlFlow::Break(item.clone())
+            } else {
+                ControlFlow::Continue(())
+            }
+        })
+    }
+
+    fn press_key(window: &slint::Window, key: impl Into<slint::SharedString>) {
+        let text = key.into();
+        window.dispatch_event(WindowEvent::KeyPressed { text: text.clone() });
+        window.dispatch_event(WindowEvent::KeyReleased { text });
+        slint::platform::update_timers_and_animations();
+    }
+
+    /// Clicks the toolbar button called `label`.
+    fn click_button(window: &slint::Window, label: &str) {
+        use i_slint_core::accessibility::AccessibleStringProperty;
+        let button = find_item(window, |item| {
+            item.is_visible()
+                && item
+                    .accessible_string_property(AccessibleStringProperty::Label)
+                    .as_deref()
+                    == Some(label)
+        })
+        .unwrap_or_else(|| panic!("no {label} button"));
+        let rect = button.geometry();
+        let middle = button.map_to_native_window(rect.origin) + rect.size.to_vector() / 2.0;
+        let position = slint::LogicalPosition::new(middle.x, middle.y);
+        let button = slint::platform::PointerEventButton::Left;
+        window.dispatch_event(WindowEvent::PointerMoved { position });
+        window.dispatch_event(WindowEvent::PointerPressed { position, button });
+        window.dispatch_event(WindowEvent::PointerReleased { position, button });
+        slint::platform::update_timers_and_animations();
+    }
+
+    #[test]
+    fn typing_goes_on_in_the_line_a_list_or_quote_button_changed() {
+        use i_slint_core::{input::FocusReason, items::TextInput, window::WindowInner};
+        use slint::platform::Key;
+        let Setup {
+            app,
+            composers,
+            _runtime,
+            _dir,
+        } = setup();
+        app.set_compose_in_window(true);
+        app.invoke_open_compose("first@example.com".into());
+        let session = composers.sessions.borrow()[0].clone();
+        let host = session.host().unwrap();
+        let (window, ui) = (host.window(), host.ui());
+        // Wide enough for every button to be in the toolbar itself.
+        window.set_size(slint::PhysicalSize::new(1400, 900));
+        window.take_snapshot().unwrap();
+        ui.invoke_edit_body("Buy milk".into(), 8, 8, "".into());
+        let message = find_item(window, |item| {
+            item.downcast::<TextInput>()
+                .is_some_and(|input| input.as_pin_ref().text() == "Buy milk")
+        })
+        .expect("the message's text input");
+        WindowInner::from_pub(window).set_focus_item(&message, true, FocusReason::PointerClick);
+
+        press_key(window, Key::End);
+        click_button(window, "Bulleted list");
+        for key in " and eggs".chars() {
+            press_key(window, key);
+        }
+        assert_eq!(ui.get_body(), "• Buy milk and eggs");
+        // From one kind to another with the caret within the text.
+        for _ in " eggs".chars() {
+            press_key(window, Key::LeftArrow);
+        }
+        click_button(window, "Numbered list");
+        press_key(window, '!');
+        assert_eq!(ui.get_body(), "1. Buy milk and! eggs");
+        // Off again, at the start of the line.
+        press_key(window, Key::Home);
+        click_button(window, "Numbered list");
+        press_key(window, '>');
+        assert_eq!(ui.get_body(), ">Buy milk and! eggs");
+        // An empty line becomes an item.
+        press_key(window, Key::End);
+        press_key(window, Key::Return);
+        click_button(window, "Quote");
+        press_key(window, 'x');
+        assert_eq!(ui.get_body(), ">Buy milk and! eggs\n│ x");
+        assert_eq!(session.document.borrow().text(), ui.get_body().as_str());
+
+        // A selection stays on its text, in the direction it was made in.
+        window.dispatch_event(WindowEvent::KeyPressed {
+            text: Key::Shift.into(),
+        });
+        press_key(window, Key::LeftArrow);
+        window.dispatch_event(WindowEvent::KeyReleased {
+            text: Key::Shift.into(),
+        });
+        click_button(window, "Bulleted list");
+        let end = ui.get_body().len() as i32;
+        assert_eq!(
+            (ui.get_selection_start(), ui.get_selection_end()),
+            (end, end - 1)
+        );
+        press_key(window, 'y');
+        assert_eq!(ui.get_body(), ">Buy milk and! eggs\n• y");
+    }
+
     #[test]
     fn a_draft_an_agent_asks_to_send_opens_in_a_window_of_its_own() {
         let Setup {
@@ -5783,6 +6065,64 @@ mod tests {
         wait_for_the_rest();
         assert!(Rc::ptr_eq(&composers.in_app().unwrap(), &session));
         assert_eq!(names(), ["notes.txt", "plan.pdf", "agenda.txt"]);
+    }
+
+    #[test]
+    fn a_copy_another_app_dropped_keeps_its_name_and_goes_with_the_attachment() {
+        let Setup {
+            app: _app,
+            composers,
+            _runtime,
+            _dir,
+        } = setup();
+        let cache = tempfile::tempdir().unwrap();
+        let copy = cache.path().join("import-7f3a.pdf");
+        std::fs::write(&copy, "%PDF-1.4").unwrap();
+
+        // The host copies a dropped file under a name of its own.
+        dropped(
+            documents::ImportedDocument::temporary(copy.clone(), |path| {
+                let _ = std::fs::remove_file(path);
+            })
+            .with_name("Quarterly plan.pdf"),
+        );
+        std::thread::sleep(Duration::from_millis(40));
+        slint::platform::update_timers_and_animations();
+        let session = composers.in_app().expect("a new message opened");
+        let names = session
+            .files
+            .borrow()
+            .iter()
+            .map(|file| file.filename.clone())
+            .collect::<Vec<_>>();
+        assert_eq!(names, ["Quarterly plan.pdf"]);
+        assert!(copy.exists(), "the message holds the copy");
+
+        session.remove_attachment(0);
+        assert!(!copy.exists(), "the copy goes with its attachment");
+    }
+
+    #[test]
+    fn a_drop_another_app_could_not_hand_over_says_why_in_the_open_message() {
+        let Setup {
+            app,
+            composers,
+            _runtime,
+            _dir,
+        } = setup();
+        app.invoke_open_compose("ana@example.test".into());
+        let session = composers.in_app().unwrap();
+
+        composers.drop_failed("There is not enough free space on this device.".into());
+        let host = session.host().unwrap();
+        let ui = host.ui();
+        assert!(ui.get_notice_is_error());
+        let message = ui.get_message();
+        assert_eq!(message.key, "Could not add attachments: {}");
+        assert_eq!(
+            message.argument,
+            "There is not enough free space on this device."
+        );
     }
 
     #[test]
