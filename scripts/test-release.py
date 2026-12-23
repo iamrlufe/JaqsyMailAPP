@@ -1286,11 +1286,11 @@ else:
             self.assertEqual(sorted(entries), [
                 "Payload/",
                 "Payload/JaqsyMail.app/",
-                "Payload/JaqsyMail.app/JaqsyMail",
                 "Payload/JaqsyMail.app/Frameworks/",
                 "Payload/JaqsyMail.app/Frameworks/PDFium.framework/",
                 "Payload/JaqsyMail.app/Frameworks/PDFium.framework/PDFium",
                 "Payload/JaqsyMail.app/Info.plist",
+                "Payload/JaqsyMail.app/JaqsyMail",
                 "Payload/JaqsyMail.app/Licenses/",
                 "Payload/JaqsyMail.app/Licenses/Jaqsy Mail/",
                 "Payload/JaqsyMail.app/Licenses/Jaqsy Mail/LICENSE",
