@@ -49,6 +49,7 @@ homepage = "https://jaqsy.kz"
 publish = false
 
 [lib]
+name = "flectar_mail_android"
 crate-type = ["cdylib"]
 
 [features]
